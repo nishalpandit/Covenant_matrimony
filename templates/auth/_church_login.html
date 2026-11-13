@@ -1,0 +1,58 @@
+{% load static %}
+            <!-- ═══════════════════════════════════════
+                 CHURCH LOGIN
+            ════════════════════════════════════════ -->
+            <div id="church-login-form" class="form-section">
+
+                <div class="max-w-md mx-auto mt-8">
+                    <div class="text-center mb-8">
+                        <div class="inline-block p-4 rounded-full bg-brand-blue/5 mb-4">
+                            <i class="fa-solid fa-church text-4xl text-brand-gold"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Church Login</h3>
+                        <p class="text-gray-500">Sign in to manage your congregation.</p>
+                    </div>
+                    <form class="space-y-5" method="POST" action="{% url 'partner_login' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="role_tab" value="church">
+                        <input type="hidden" name="next" value="{{ request.GET.next }}">
+                        <div class="relative group">
+                            <i
+                                class="fa-solid fa-envelope absolute left-4 top-3.5 text-gray-400 group-focus-within:text-brand-gold transition-colors"></i>
+                            <input type="text" name="username" placeholder="Email Address or Phone Number" required
+                                class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-gold focus:border-transparent transition-all bg-white">
+                        </div>
+                        <div class="relative group">
+                            <i
+                                class="fa-solid fa-lock absolute left-4 top-3.5 text-gray-400 group-focus-within:text-brand-gold transition-colors"></i>
+                            <input type="password" name="password" placeholder="Password" required
+                                class="w-full pl-12 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-gold focus:border-transparent transition-all bg-white">
+                            <button type="button" onclick="togglePasswordVisibility(this)" class="absolute right-4 top-3.5 text-gray-400 hover:text-brand-gold focus:outline-none transition-colors" title="Toggle password visibility">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <label class="flex items-center text-gray-600 cursor-pointer">
+                                <input type="checkbox"
+                                    class="mr-2 w-4 h-4 text-brand-gold border-gray-300 rounded focus:ring-brand-gold">
+                                Remember me
+                            </label>
+                            <a href="{% url 'forgot_password' %}"
+                                class="text-brand-blue hover:text-brand-gold font-semibold transition-colors">Forgot
+                                Password?</a>
+                        </div>
+                        <button type="submit"
+                            class="w-full bg-brand-blue text-white font-bold py-3.5 rounded-lg hover:bg-slate-800 hover:text-white transition-all transform hover:-translate-y-1 shadow-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                            Sign In
+                        </button>
+                    </form>
+                    <div class="mt-8 text-center">
+                        <p class="text-gray-500 text-sm">Don't have a church account?
+                            <a href="#" onclick="switchMode('register')"
+                                class="text-brand-gold font-semibold hover:underline">Register Now</a>
+                        </p>
+                    </div>
+                </div>
+
+            </div>

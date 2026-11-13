@@ -1,0 +1,60 @@
+{% extends 'User_dashboard/base_dashboard.html' %}
+
+{% block title %}Sent Interests — Covenant Christian Matrimony{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-paper-plane" style="color:var(--gold-500);margin-right:10px"></i> Sent Interests</h2>
+    <p>Interests you have sent to other profiles</p>
+</div>
+
+<div class="section-tabs-row">
+    <button class="section-tab active">Sent Interests <span class="tab-count" id="sentCount"></span></button>
+</div>
+
+<div class="profile-list" id="sentContainer">
+    <!-- Rendered via JS -->
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function renderSent() {
+    const state = dbState;
+    const oppositeProfiles = getOppositeProfiles();
+    
+    const sent = [];
+    oppositeProfiles.forEach(p => {
+        if (state.interestsSent.includes(p.id)) {
+            sent.push(p);
+        }
+    });
+    
+    const countElem = document.getElementById('sentCount');
+    if (countElem) countElem.textContent = `(${sent.length})`;
+    
+    const container = document.getElementById('sentContainer');
+    
+    if (sent.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state" style="text-align: center; padding: 40px;">
+                <i class="fas fa-paper-plane" style="font-size: 40px; color: var(--gray-300); margin-bottom: 15px;"></i>
+                <h4 style="font-size: 18px; color: var(--black-800); margin-bottom: 10px;">No Interests Sent Yet</h4>
+                <p style="color: var(--gray-500);">When you send interest to a profile, it will appear here while awaiting their response.</p>
+            </div>
+        `;
+    } else {
+        container.innerHTML = sent.map(p => buildCard(p, 'pending')).join('');
+    }
+}
+
+function init() {
+    initState();
+    updateBadges();
+    updateSidebarStats();
+    renderSent();
+}
+
+init();
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+/* Covenant Matrimony — Design System Variables */
+@font-face {
+    font-family: 'Bernadette';
+    src: url('../fonts/bernadette/bernadette.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+  /* Primary Colors - Gold/Black (Trust) */
+  --primary-gold: #0A0A0A;
+  --primary-gold-light: #1A1A1A;
+  --primary-gold-pale: #F0F0F0;
+  --primary-black: #000000;
+  
+  /* Primary Colors - Blue (Legacy/Admin) */
+  --primary-blue: #0f172a;
+  --primary-blue-dark: #0a0f1c;
+  --primary-blue-pale: #f8fafc;
+  
+  /* Gold Accent - Ministry Touch */
+  --gold: #D4AF37;
+  --gold-light: #E5C76B;
+  --gold-dark: #B8860B;
+  
+  /* Neutrals - White (Clean) */
+  --white: #FFFFFF;
+  /* Neutrals - White (Clean) */
+  --white: #FFFFFF;
+  --off-white: #f8fafc;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+  --border-light: #E2E8F0;
+  
+  /* Text Colors */
+  --text-primary: #1A1A2E;
+  --text-secondary: #4A5578;
+  --text-muted: #8A95B0;
+  
+  /* Status Colors */
+  --success: #1A7A4A;
+  --success-bg: #E8F5EE;
+  --warning: #8A6200;
+  --warning-bg: #FFF8E1;
+  --danger: #8A1A1A;
+  --danger-bg: #FDEAEA;
+  --pending: #5A4500;
+  --pending-bg: #FFF4CC;
+  
+  /* Status Badge Colors */
+  --status-new: #D4AF37;
+  --status-new-bg: #FDF9EE;
+  --status-verified: #1A7A4A;
+  --status-verified-bg: #E8F5EE;
+  --status-matched: #6B3FA0;
+  --status-matched-bg: #F3EDFC;
+  --status-closed: #5A5A5A;
+  --status-closed-bg: #EEEEEE;
+  --status-pending: #8A6200;
+  --status-pending-bg: #FFF4CC;
+  --status-approved: #1A7A4A;
+  --status-approved-bg: #E8F5EE;
+  --status-rejected: #8A1A1A;
+  --status-rejected-bg: #FDEAEA;
+  
+  /* Typography */
+  --font-heading: 'Montserrat', sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-brand: 'Bernadette', 'CommercialScript BT', 'Great Vibes', cursive;
+  
+  /* Font Sizes */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+  
+  /* Layout */
+  --sidebar-width: 260px;
+  --header-height: 64px;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.2);
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+  
+  /* Z-Index */
+  --z-dropdown: 100;
+  --z-modal: 200;
+  --z-toast: 300;
+}

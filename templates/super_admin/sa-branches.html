@@ -1,0 +1,174 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+
+{% block title %}Branch Management — Super Admin{% endblock %}
+{% block nav_branches %}on{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Branch Management</h1>
+  <p class="header-subtitle">{{ branches.count }} branches registered</p>
+</div>
+{% endblock %}
+
+{% block header_actions %}
+<div class="header-action">
+  <a href="{% url 'sa_create_branch' %}" class="btn btn-gold" style="padding: 8px 16px; border-radius: 8px;"><i class="fa-solid fa-plus" style="margin-right: 8px;"></i>Add New Branch</a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Action Buttons (same pattern as sa-profiles.html for consistency) ── */
+  .action-btn-group {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+  }
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background: white;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .action-btn.btn-activate:hover { background: #dcfce7; color: #16a34a; border-color: #bbf7d0; }
+  .action-btn.btn-deactivate:hover { background: #fef3c7; color: #d97706; border-color: #fde68a; }
+  .action-btn.btn-edit:hover { background: #eef2ff; color: #4f46e5; border-color: #c7d2fe; }
+  .action-btn.btn-delete:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+
+  /* Tooltip */
+  .action-btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary-blue-dark, #1e293b);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.15s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .action-btn:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+  .action-form { margin: 0; display: inline-block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header">
+    <h3 class="card-title">All Branches</h3>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Branch Name</th>
+          <th>City</th>
+          <th>State</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th style="text-align: center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for branch in branches %}
+        <tr>
+          <td><strong>{{ branch.name }}</strong></td>
+          <td>{{ branch.city }}</td>
+          <td>{{ branch.state }}</td>
+          <td>{{ branch.phone|default:"—" }}</td>
+          <td>
+            <span class="badge {% if branch.is_active %}badge-verified{% else %}badge-rejected{% endif %}">
+              {% if branch.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+          </td>
+          <td style="font-size: var(--text-xs); color: var(--text-muted);">{{ branch.created_at|date:"M d, Y" }}</td>
+          <td>
+            <div class="action-btn-group">
+              <a href="{% url 'sa_edit_branch' branch.id %}" class="action-btn btn-edit" data-tooltip="Edit Branch">
+                <i class="fa-solid fa-pen"></i>
+              </a>
+
+              <form class="action-form" method="POST" action="{% url 'sa_toggle_branch_status' branch.id %}"
+                    onsubmit="return confirm('{% if branch.is_active %}Deactivate{% else %}Activate{% endif %} {{ branch.name|escapejs }}?');">
+                {% csrf_token %}
+                <button type="submit"
+                        class="action-btn {% if branch.is_active %}btn-deactivate{% else %}btn-activate{% endif %}"
+                        data-tooltip="{% if branch.is_active %}Deactivate{% else %}Activate{% endif %}">
+                  <i class="fa-solid {% if branch.is_active %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i>
+                </button>
+              </form>
+
+              <form class="action-form" method="POST" action="{% url 'sa_delete_branch' branch.id %}"
+                    onsubmit="return confirm('Permanently delete \'{{ branch.name|escapejs }}\'?\n\nThis cannot be undone. Staff, churches and profiles assigned to this branch will be unassigned, not deleted.');">
+                {% csrf_token %}
+                <button type="submit" class="action-btn btn-delete" data-tooltip="Delete Branch">
+                  <i class="fa-solid fa-trash-alt"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 48px; color: var(--text-muted);">
+            <i class="fa-solid fa-building" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i>
+            <p style="font-weight: 600; margin-bottom: 4px;">No branches created yet</p>
+            <p style="font-size: 13px;">Click "Add New Branch" above to create one.</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div style="padding: 16px 24px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: white;">
+    <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;">
+      Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} items
+    </div>
+    <div style="display: flex; align-items: center; gap: 4px;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; color: var(--text-secondary); background: white; border: 1px solid var(--border-light);">
+        &lsaquo; Prev
+      </a>
+      {% endif %}
+      
+      <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; background: var(--gold); color: white; border: 1px solid var(--gold); box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);">{{ page_obj.number }}</span>
+      
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; color: var(--text-secondary); background: white; border: 1px solid var(--border-light);">
+        Next &rsaquo;
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+{% block title %}Matches — Super Admin{% endblock %}
+{% block nav_matches %}on{% endblock %}
+{% block header_left %}<div><h1 class="header-title">Match Pipeline</h1><p class="header-subtitle">All matches across branches</p></div>{% endblock %}
+
+
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header"><h3 class="card-title">All Matches</h3></div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead><tr><th>Groom</th><th>Bride</th><th>Proposed By</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for match in matches %}
+        <tr>
+          <td><strong>{{ match.profile_groom.full_name }}</strong><br><span class="mono-id" style="font-size: 11px;">{{ match.profile_groom.cm_id }}</span></td>
+          <td><strong>{{ match.profile_bride.full_name }}</strong><br><span class="mono-id" style="font-size: 11px;">{{ match.profile_bride.cm_id }}</span></td>
+          <td>{{ match.proposed_by.get_full_name|default:"System" }}</td>
+          <td><span class="badge {% if match.status == 'confirmed' or match.status == 'closed' %}badge-verified{% elif match.status == 'rejected' %}badge-rejected{% else %}badge-pending{% endif %}">{{ match.get_status_display }}</span></td>
+          <td style="font-size: var(--text-xs); color: var(--text-muted);">{{ match.created_at|date:"M d, Y" }}</td>
+          <td>
+              {% if match.status == 'proposed' %}
+                <span style="font-size: 13px; color: var(--text-muted);">Awaiting User Acceptance</span>
+              {% elif match.status == 'accepted' %}
+                <span style="font-size: 13px; color: var(--text-muted);">Awaiting Meeting Schedule</span>
+              {% elif match.status == 'confirmed' %}
+                <span style="font-size: 13px; color: var(--text-muted);">Match Fixed</span>
+              {% elif match.status == 'rejected' %}
+                <span style="font-size: 13px; color: var(--text-muted);">Rejected by User</span>
+              {% else %}
+                 <span style="font-size: 13px; color: var(--text-muted);">Closed</span>
+              {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align: center; padding: 48px; color: var(--text-muted);"><i class="fa-solid fa-heart" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i><p style="font-weight: 600;">No matches created yet</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  {% if page_obj.has_other_pages %}
+  <div style="padding: 16px 24px; border-top: 1px solid var(--border-light); display: flex; justify-content: center; gap: 8px;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}" style="padding: 6px 12px; border-radius: 4px; border: 1px solid var(--border-light); text-decoration: none; color: var(--text-secondary); font-size: 14px;">&laquo; Previous</a>
+      {% endif %}
+      
+      <span style="padding: 6px 12px; color: var(--text-secondary); font-size: 14px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" style="padding: 6px 12px; border-radius: 4px; border: 1px solid var(--border-light); text-decoration: none; color: var(--text-secondary); font-size: 14px;">Next &raquo;</a>
+      {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,221 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Login — Covenant Matrimony</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#0f172a',
+                            slate: '#1e293b',
+                            gold: '#D4AF37',
+                            goldHover: '#E5C76B',
+                            light: '#f8fafc',
+                            accent: '#3b82f6'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Montserrat', 'sans-serif'],
+                        body: ['DM Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .gold-glow:focus-within {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+            border-color: #D4AF37;
+        }
+    </style>
+
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 overflow-hidden relative">
+
+    <!-- Background Decorative Elements -->
+    <div class="absolute w-[500px] h-[500px] rounded-full bg-brand-gold/5 blur-[100px] top-[-10%] left-[-10%] pointer-events-none"></div>
+    <div class="absolute w-[600px] h-[600px] rounded-full bg-blue-500/5 blur-[120px] bottom-[-15%] right-[-10%] pointer-events-none"></div>
+
+    <!-- Floating Notifications / Toast Messages -->
+    <div class="fixed top-6 right-6 z-[9999] space-y-3 max-w-sm w-full pointer-events-none">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="message-toast pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-2xl border bg-brand-slate text-white animate__animated animate__fadeInRight {% if message.tags == 'error' %}border-l-4 border-red-500{% else %}border-l-4 border-green-500{% endif %}">
+            <div class="flex-shrink-0 mt-0.5">
+                {% if message.tags == 'error' %}
+                <i class="fa-solid fa-circle-exclamation text-red-500 text-lg"></i>
+                {% else %}
+                <i class="fa-solid fa-circle-check text-green-500 text-lg"></i>
+                {% endif %}
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold">{{ message }}</p>
+            </div>
+            <button onclick="this.parentElement.remove()" class="flex-shrink-0 text-gray-400 hover:text-gray-200 transition-colors">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Main Container -->
+    <div class="w-full max-w-md glass-panel rounded-3xl p-8 md:p-10 relative z-10">
+        
+        <!-- Header Section -->
+        <div class="text-center mb-8" id="header-container">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-gold/10 border border-brand-gold/25 mb-4 animate__animated animate__bounceInDown animate__delay-1s">
+                <i class="fa-solid fa-user-shield text-3xl text-brand-gold"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white tracking-tight">Covenant Matrimony</h2>
+            <p class="text-sm text-gray-400 mt-1 uppercase tracking-wider font-semibold">Super Admin Portal</p>
+        </div>
+
+        <!-- Form -->
+        <form class="space-y-6" method="POST" id="login-form" autocomplete="off">
+            {% csrf_token %}
+            
+            <input type="hidden" name="is_submitted" id="is_submitted" value="false">
+            
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <!-- Username Field -->
+            <div class="space-y-2">
+                <label for="username" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Admin Username</label>
+                <div class="relative rounded-xl border border-gray-700 bg-brand-blue/50 transition-all duration-300 gold-glow group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-user-shield text-gray-500 group-focus-within:text-brand-gold transition-colors"></i>
+                    </div>
+                    <input type="text" id="username" name="username" required autocomplete="username"
+                        placeholder="Enter admin username"
+                        class="block w-full pl-11 pr-4 py-3.5 bg-transparent border-0 text-white placeholder-gray-500 focus:ring-0 focus:outline-none text-sm transition-all">
+                </div>
+            </div>
+
+            <!-- Password Field -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center">
+                    <label for="password" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Password</label>
+                </div>
+                <div class="relative rounded-xl border border-gray-700 bg-brand-blue/50 transition-all duration-300 gold-glow group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-lock text-gray-500 group-focus-within:text-brand-gold transition-colors"></i>
+                    </div>
+                    <input type="password" id="password" name="password" required autocomplete="current-password"
+                        placeholder="••••••••"
+                        class="block w-full pl-11 pr-12 py-3.5 bg-transparent border-0 text-white placeholder-gray-500 focus:ring-0 focus:outline-none text-sm transition-all">
+                    <button type="button" onclick="toggleSALoginPassword()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-brand-gold focus:outline-none transition-colors" title="Toggle password visibility">
+                        <i class="fa-solid fa-eye" id="sa-eye-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit"
+                class="w-full bg-gradient-to-r from-brand-gold to-yellow-600 text-brand-blue font-bold py-4 rounded-xl hover:from-yellow-500 hover:to-brand-gold hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 shadow-lg shadow-brand-gold/15 flex items-center justify-center gap-2 text-sm uppercase tracking-wider mt-8">
+                <i class="fa-solid fa-shield-halved"></i>
+                Secure Login
+            </button>
+        </form>
+
+        <!-- Footer link back to website -->
+        <div class="mt-8 text-center border-t border-gray-800 pt-6">
+            <a href="{% url 'index' %}" class="text-xs text-gray-400 hover:text-brand-gold transition-colors inline-flex items-center gap-1.5 font-medium">
+                <i class="fa-solid fa-arrow-left"></i>
+                Return to Matrimony Homepage
+            </a>
+        </div>
+    </div>
+
+    <!-- JS Animation and toast auto-dismiss -->
+    <script>
+        // Intro animation using GSAP
+        gsap.from(".glass-panel", {
+            duration: 0.8,
+            opacity: 0,
+            y: 40,
+            ease: "power3.out"
+        });
+
+        // Set is_submitted to true upon real form submission (triggered via click or Enter keypress)
+        document.getElementById('login-form').addEventListener('submit', function() {
+            document.getElementById('is_submitted').value = 'true';
+        });
+
+        // Toggle password visibility
+        function toggleSALoginPassword() {
+            const pwd = document.getElementById('password');
+            const icon = document.getElementById('sa-eye-icon');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash', 'text-brand-gold');
+            } else {
+                pwd.type = 'password';
+                icon.classList.remove('fa-eye-slash', 'text-brand-gold');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Auto-dismiss notifications after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.message-toast').forEach(toast => {
+                gsap.to(toast, {
+                    x: 100,
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: () => toast.remove()
+                });
+            });
+        }, 5000);
+    </script>
+</body>
+
+</html>

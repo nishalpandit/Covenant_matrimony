@@ -1,0 +1,173 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Convonent Christian Matrimony{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/user_dashboard/styles.css' %}">
+    {% block extra_head %}{% endblock %}
+
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="topbar">
+        <div class="topbar-brand">
+            <button class="mobile-menu-btn" onclick="toggleMobileNav()"><i class="fas fa-bars"></i></button>
+            <span class="cross"><i class="fas fa-cross"></i></span>
+            <h1>Covenant<span>Matrimony</span></h1>
+        </div>
+        <div class="topbar-nav" id="topbarNav">
+            <a class="topnav-item {% if active_tab == 'matches' %}active{% endif %}" href="{% url 'user_matches' %}">
+                <i class="fas fa-heart"></i> My Matches
+                <span class="topnav-badge hidden" id="matchesBadge">0</span>
+            </a>
+            <a class="topnav-item {% if active_tab == 'notifications' %}active{% endif %}"
+                href="{% url 'user_notifications' %}">
+                <i class="fas fa-bell"></i> Alerts
+            </a>
+            <a class="topnav-item logout-mobile" href="{% url 'logout_view' %}">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+        <div class="topbar-actions">
+            <button class="btn-upgrade-top" onclick="showUpgradeModal()"><i class="fas fa-crown"></i> Upgrade</button>
+            <a class="topbar-btn {% if active_tab == 'notifications' %}active{% endif %}"
+                href="{% url 'user_notifications' %}">
+                <i class="fas fa-bell"></i>
+                <span class="dot" id="notifDot"></span>
+            </a>
+            <a class="topbar-btn {% if active_tab == 'profile' %}active{% endif %}" href="{% url 'user_profile' %}"><i
+                    class="fas fa-user"></i></a>
+            <a class="topbar-avatar" id="topAvatar" href="{% url 'user_profile' %}">U</a>
+        </div>
+    </nav>
+
+    <div class="main-wrap">
+
+        <!-- Left Sidebar -->
+        <aside class="left-sidebar">
+            <div class="sidebar-profile">
+                <div class="sidebar-avatar-lg" id="sideAvatar">U</div>
+                <h3 id="sideName">{{ profile.user.first_name|default:profile.full_name }}</h3>
+                <p class="member-id" id="sideMemberId">{{ profile.cm_id }}</p>
+                {% with active_plan=profile.subscriptions.first.plan %}
+                {% if active_plan == 'silver' %}
+                <span class="membership-tag" style="background: #e2e8f0; color: #475569;">Silver Member</span>
+                {% elif active_plan == 'premium' %}
+                <span class="membership-tag" style="background: var(--gold-100); color: var(--gold-700);">Gold
+                    Member</span>
+                {% elif active_plan == 'diamond' %}
+                <span class="membership-tag" style="background: rgba(59, 130, 246, 0.1); color: #2563eb;">Diamond
+                    Member</span>
+                {% else %}
+                <span class="membership-tag">Free Member</span>
+                {% endif %}
+                {% endwith %}
+            </div>
+            <div class="profile-completion">
+                <h4>Profile Completion</h4>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" style="width: {{ profile_completion|default:0 }}%"></div>
+                </div>
+                <p class="progress-text">{{ profile_completion|default:0 }}% Complete — <a
+                        href="{% url 'user_profile' %}">Complete Now</a></p>
+            </div>
+            <div class="sidebar-stats">
+                <div class="sidebar-stat"><span>New Proposals</span><strong id="ssProposals">0</strong></div>
+                <div class="sidebar-stat"><span>Mutual Matches</span><strong id="ssAccepted">0</strong></div>
+            </div>
+            <!-- Photo Privacy Widget -->
+            <div class="sidebar-privacy-box">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                    <span style="font-size:12px; font-weight:600; color:var(--gray-700); display:flex; align-items:center; gap:5px;">
+                        <i class="fas fa-shield-halved" style="color:var(--gold-500);"></i> Photo Privacy
+                    </span>
+                    <span id="sbPrivacyBadge" style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:12px; {% if profile.is_photo_blurred %}background:#fee2e2; color:#991b1b;{% else %}background:#d1fae5; color:#065f46;{% endif %}">
+                        {% if profile.is_photo_blurred %}Blurred{% else %}Visible{% endif %}
+                    </span>
+                </div>
+                <button type="button" class="sidebar-privacy-btn" id="sbPrivacyBtn" onclick="togglePhotoBlur()" title="Toggle whether other users see your photo blurred or unblurred">
+                    <i class="fas {% if profile.is_photo_blurred %}fa-eye{% else %}fa-eye-slash{% endif %}"></i>
+                    <span>{% if profile.is_photo_blurred %}Show Photo (Unblur){% else %}Blur My Photo{% endif %}</span>
+                </button>
+            </div>
+            <div class="sidebar-quick-links">
+                <h4>Quick Links</h4>
+                <a class="quick-link" href="{% url 'user_profile' %}"><i class="fas fa-user-edit"></i> Edit Profile</a>
+                <button class="quick-link" onclick="showUpgradeModal()"><i class="fas fa-crown"></i> Upgrade
+                    Membership</button>
+                <a class="quick-link logout-link" href="{% url 'logout_view' %}"><i class="fas fa-sign-out-alt"></i> Log
+                    Out</a>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="content-main">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-icon" id="modalIcon"><i class="fas fa-check"></i></div>
+            <h3 id="modalTitle">Success</h3>
+            <p id="modalText">Action completed.</p>
+            <button class="modal-btn" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    {% if messages %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            {% for message in messages %}
+            showToast("{{ message|escapejs }}", "{% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %}");
+            {% endfor %}
+        });
+    </script>
+    {% endif %}
+
+    <!-- Bootstrapped Data from Django Database -->
+    <script>
+        const currentUser = {{ current_user_json| safe }};
+        const oppositeProfiles = {{ opposite_profiles_json| safe }};
+
+        // Fallback constants for app.js gender expectations
+        const femaleProfiles = currentUser.gender === 'male' ? oppositeProfiles : [];
+        const maleProfiles = currentUser.gender === 'female' ? oppositeProfiles : [];
+
+        // Bootstrapped state from database
+        const dbState = {
+            suggestedMatches: {{ suggested_ids|safe|default:"[]" }},
+            interestsSent: {{ interests_sent_ids|safe|default:"[]" }},
+            interestsReceived: {{ interests_received_ids|safe|default:"[]" }},
+            mutualMatches: {{ mutual_matches_ids|safe|default:"[]" }},
+            notifications: {{ notifications_json|safe|default:"[]" }},
+            shortlisted: {{ shortlisted_ids|safe|default:"[]" }}
+        };
+
+        const subscriptionPlans = {{ subscription_plans_json|safe|default:"[]" }};
+
+        // Synchronize localStorage with database state on page load
+        localStorage.setItem('convonentState', JSON.stringify(dbState));
+        localStorage.setItem('convonentUser', JSON.stringify(currentUser));
+    </script>
+    <script src="{% static 'js/user_dashboard/app.js' %}?v={% now 'U' %}"></script>
+    <script src="{% static 'js/photo-protection.js' %}?v={% now 'U' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

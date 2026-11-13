@@ -1,0 +1,1258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+
+<!-- contact : nihalpandit000@gmail.com -->
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- HERO SLIDER                                                 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="hero-slider" id="home">
+    <div class="hero-slide active">
+        <img src="{% static 'img/image.png' %}" alt="Covenant Matrimony - Find Your God-Ordained Partner">
+    </div>
+    <div class="hero-slide">
+        <img src="{% static 'img/image2.png' %}" alt="Christian couples united through faith">
+    </div>
+    <div class="hero-slide">
+        <img src="{% static 'img/image3.png' %}" alt="Christian couple celebrating their union">
+    </div>
+
+    <!-- Static overlay: registration card + optional hero text -->
+    <div class="hero-overlay">
+        <div class="container-fluid px-3 px-lg-5 h-100 position-relative">
+            <div class="row h-100 align-items-center justify-content-end">
+
+                <!-- Registration card column -->
+                <div class="col-lg-5 col-md-7 col-sm-10 col-12 py-4 py-lg-0">
+
+                    <div class="reg-card-container ms-lg-auto mx-auto" data-aos="fade-up" data-aos-delay="300">
+
+                        <!-- Dark header band -->
+                        <div class="text-white text-center py-3 px-3">
+                            <i class="fas fa-dove mb-1" style="font-size:18px;"></i>
+                            <h2 class="fs-5 fw-bold mb-0 lh-sm">Create Your Profile</h2>
+                            <p class="mb-0 fw-500" style="font-size:12px; color:#e2e8f0;">
+                                Discover God's Match For You
+                            </p>
+                        </div>
+
+                        <!-- White card body -->
+                        <div class="reg-card-white mx-auto text-start">
+
+                            <div class="d-flex align-items-center mb-1">
+                                <div style="height:1px; background:var(--gold,#D4AF37); flex:1;"></div>
+                                <h3 class="mb-0 mx-2 fw-bold text-dark" style="font-size:13px; white-space:nowrap;">
+                                    Find your God Ordained Partner
+                                </h3>
+                                <div style="height:1px; background:var(--gold,#D4AF37); flex:1;"></div>
+                            </div>
+                            <div class="text-center mb-2" style="color:var(--gold,#D4AF37); font-size:10px;">
+                                <i class="fas fa-heart"></i>
+                            </div>
+
+                            <form action="{% url 'save_lead' %}" method="POST" id="homeRegForm">
+                                {% csrf_token %}
+
+                                <!-- Custom Select Dropdown -->
+                                <div class="custom-select-wrapper mb-3 position-relative">
+                                    <input type="hidden" name="profile_for" id="reg_profile_for" value="">
+                                    <div class="custom-select-trigger" id="dropdownTrigger" style="border:1px solid #94a3b8; border-radius:6px; padding:12px 15px;
+                                                display:flex; justify-content:space-between; align-items:center;
+                                                cursor:pointer; background:white;">
+                                        <span id="dropdown-selected-text" style="color:#334155; font-size:14px;">
+                                            Profile created for
+                                        </span>
+                                        <i class="fas fa-chevron-down chevron-icon" style="color:#64748b;"></i>
+                                    </div>
+                                    <div class="custom-select-options" id="dropdownOptions" style="display:none; position:absolute; width:100%; z-index:10;
+                                                background:white; border:1px solid #cbd5e1; border-radius:6px;
+                                                margin-top:5px; box-shadow:0 4px 6px rgba(0,0,0,0.1);">
+                                        <div class="options-grid p-2 d-flex flex-column gap-1">
+                                            <div class="custom-option" data-value="myself"
+                                                style="padding:6px 12px; cursor:pointer; border-radius:4px;">Myself
+                                            </div>
+                                            <div class="custom-option" data-value="daughter"
+                                                style="padding:6px 12px; cursor:pointer; border-radius:4px;">Daughter
+                                            </div>
+                                            <div class="custom-option" data-value="son"
+                                                style="padding:6px 12px; cursor:pointer; border-radius:4px;">Son</div>
+                                            <div class="custom-option" data-value="sister"
+                                                style="padding:6px 12px; cursor:pointer; border-radius:4px;">Sister
+                                            </div>
+                                            <div class="custom-option" data-value="brother"
+                                                style="padding:6px 12px; cursor:pointer; border-radius:4px;">Brother
+                                            </div>
+                                            <div class="custom-option" data-value="relative"
+                                                style="padding:6px 12px; cursor:pointer; border-radius:4px;">Relative
+                                            </div>
+                                            <div class="custom-option" data-value="friend"
+                                                style="padding:6px 12px; cursor:pointer; border-radius:4px;">Friend
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="dropdownError" style="color:#ef4444; font-size:11px; margin-top:4px; display:none;
+                                                font-weight:500; text-align:left; padding-left:5px;">
+                                        <i class="fas fa-exclamation-circle me-1"></i>
+                                        Please select who the profile is created for
+                                    </div>
+                                </div>
+
+                                <!-- Name -->
+                                <div class="mb-3">
+                                    <input type="text" name="fname" id="reg_fname" class="form-control"
+                                        placeholder="Enter the name" style="border:1px solid #94a3b8; border-radius:6px;
+                                                  padding:12px 15px; font-size:14px;">
+                                </div>
+
+                                <!-- Phone -->
+                                <div class="d-flex mb-4 gap-2">
+                                    <div class="country-code-wrap d-flex align-items-center justify-content-between flex-shrink-0 position-relative" style="border:1px solid #94a3b8; border-radius:6px; padding:12px 10px; background:white; min-width: 75px;">
+                                        <span id="country_code_display" style="font-size:14px; color:#334155; font-weight:500;">+91</span>
+                                        <i class="fas fa-chevron-down ms-1" style="font-size:12px; color:#64748b;"></i>
+                                        <select name="country_code" id="country_code" onchange="updateCountryCode(this)" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; appearance:none; -webkit-appearance:none; -moz-appearance:none;">
+                                            <option data-countryCode="IN" value="+91" selected>+91 (India)</option>
+                                            <optgroup label="Other countries">
+                                                <option data-countryCode="DZ" value="+213">+213 (Algeria)</option>
+                                                <option data-countryCode="AD" value="+376">+376 (Andorra)</option>
+                                                <option data-countryCode="AO" value="+244">+244 (Angola)</option>
+                                                <option data-countryCode="AI" value="+1264">+1264 (Anguilla)</option>
+                                                <option data-countryCode="AG" value="+1268">+1268 (Antigua &amp; Barbuda)</option>
+                                                <option data-countryCode="AR" value="+54">+54 (Argentina)</option>
+                                                <option data-countryCode="AM" value="+374">+374 (Armenia)</option>
+                                                <option data-countryCode="AW" value="+297">+297 (Aruba)</option>
+                                                <option data-countryCode="AU" value="+61">+61 (Australia)</option>
+                                                <option data-countryCode="AT" value="+43">+43 (Austria)</option>
+                                                <option data-countryCode="AZ" value="+994">+994 (Azerbaijan)</option>
+                                                <option data-countryCode="BS" value="+1242">+1242 (Bahamas)</option>
+                                                <option data-countryCode="BH" value="+973">+973 (Bahrain)</option>
+                                                <option data-countryCode="BD" value="+880">+880 (Bangladesh)</option>
+                                                <option data-countryCode="BB" value="+1246">+1246 (Barbados)</option>
+                                                <option data-countryCode="BY" value="+375">+375 (Belarus)</option>
+                                                <option data-countryCode="BE" value="+32">+32 (Belgium)</option>
+                                                <option data-countryCode="BZ" value="+501">+501 (Belize)</option>
+                                                <option data-countryCode="BJ" value="+229">+229 (Benin)</option>
+                                                <option data-countryCode="BM" value="+1441">+1441 (Bermuda)</option>
+                                                <option data-countryCode="BT" value="+975">+975 (Bhutan)</option>
+                                                <option data-countryCode="BO" value="+591">+591 (Bolivia)</option>
+                                                <option data-countryCode="BA" value="+387">+387 (Bosnia Herzegovina)</option>
+                                                <option data-countryCode="BW" value="+267">+267 (Botswana)</option>
+                                                <option data-countryCode="BR" value="+55">+55 (Brazil)</option>
+                                                <option data-countryCode="BN" value="+673">+673 (Brunei)</option>
+                                                <option data-countryCode="BG" value="+359">+359 (Bulgaria)</option>
+                                                <option data-countryCode="BF" value="+226">+226 (Burkina Faso)</option>
+                                                <option data-countryCode="BI" value="+257">+257 (Burundi)</option>
+                                                <option data-countryCode="KH" value="+855">+855 (Cambodia)</option>
+                                                <option data-countryCode="CM" value="+237">+237 (Cameroon)</option>
+                                                <option data-countryCode="CA" value="+1">+1 (Canada)</option>
+                                                <option data-countryCode="CV" value="+238">+238 (Cape Verde Islands)</option>
+                                                <option data-countryCode="KY" value="+1345">+1345 (Cayman Islands)</option>
+                                                <option data-countryCode="CF" value="+236">+236 (Central African Republic)</option>
+                                                <option data-countryCode="CL" value="+56">+56 (Chile)</option>
+                                                <option data-countryCode="CN" value="+86">+86 (China)</option>
+                                                <option data-countryCode="CO" value="+57">+57 (Colombia)</option>
+                                                <option data-countryCode="KM" value="+269">+269 (Comoros)</option>
+                                                <option data-countryCode="CG" value="+242">+242 (Congo)</option>
+                                                <option data-countryCode="CK" value="+682">+682 (Cook Islands)</option>
+                                                <option data-countryCode="CR" value="+506">+506 (Costa Rica)</option>
+                                                <option data-countryCode="HR" value="+385">+385 (Croatia)</option>
+                                                <option data-countryCode="CU" value="+53">+53 (Cuba)</option>
+                                                <option data-countryCode="CY" value="+90392">+90392 (Cyprus North)</option>
+                                                <option data-countryCode="CY" value="+357">+357 (Cyprus South)</option>
+                                                <option data-countryCode="CZ" value="+42">+42 (Czech Republic)</option>
+                                                <option data-countryCode="DK" value="+45">+45 (Denmark)</option>
+                                                <option data-countryCode="DJ" value="+253">+253 (Djibouti)</option>
+                                                <option data-countryCode="DM" value="+1809">+1809 (Dominica)</option>
+                                                <option data-countryCode="DO" value="+1809">+1809 (Dominican Republic)</option>
+                                                <option data-countryCode="EC" value="+593">+593 (Ecuador)</option>
+                                                <option data-countryCode="EG" value="+20">+20 (Egypt)</option>
+                                                <option data-countryCode="SV" value="+503">+503 (El Salvador)</option>
+                                                <option data-countryCode="GQ" value="+240">+240 (Equatorial Guinea)</option>
+                                                <option data-countryCode="ER" value="+291">+291 (Eritrea)</option>
+                                                <option data-countryCode="EE" value="+372">+372 (Estonia)</option>
+                                                <option data-countryCode="ET" value="+251">+251 (Ethiopia)</option>
+                                                <option data-countryCode="FK" value="+500">+500 (Falkland Islands)</option>
+                                                <option data-countryCode="FO" value="+298">+298 (Faroe Islands)</option>
+                                                <option data-countryCode="FJ" value="+679">+679 (Fiji)</option>
+                                                <option data-countryCode="FI" value="+358">+358 (Finland)</option>
+                                                <option data-countryCode="FR" value="+33">+33 (France)</option>
+                                                <option data-countryCode="GF" value="+594">+594 (French Guiana)</option>
+                                                <option data-countryCode="PF" value="+689">+689 (French Polynesia)</option>
+                                                <option data-countryCode="GA" value="+241">+241 (Gabon)</option>
+                                                <option data-countryCode="GM" value="+220">+220 (Gambia)</option>
+                                                <option data-countryCode="GE" value="+995">+995 (Georgia)</option>
+                                                <option data-countryCode="DE" value="+49">+49 (Germany)</option>
+                                                <option data-countryCode="GH" value="+233">+233 (Ghana)</option>
+                                                <option data-countryCode="GI" value="+350">+350 (Gibraltar)</option>
+                                                <option data-countryCode="GR" value="+30">+30 (Greece)</option>
+                                                <option data-countryCode="GL" value="+299">+299 (Greenland)</option>
+                                                <option data-countryCode="GD" value="+1473">+1473 (Grenada)</option>
+                                                <option data-countryCode="GP" value="+590">+590 (Guadeloupe)</option>
+                                                <option data-countryCode="GU" value="+671">+671 (Guam)</option>
+                                                <option data-countryCode="GT" value="+502">+502 (Guatemala)</option>
+                                                <option data-countryCode="GN" value="+224">+224 (Guinea)</option>
+                                                <option data-countryCode="GW" value="+245">+245 (Guinea - Bissau)</option>
+                                                <option data-countryCode="GY" value="+592">+592 (Guyana)</option>
+                                                <option data-countryCode="HT" value="+509">+509 (Haiti)</option>
+                                                <option data-countryCode="HN" value="+504">+504 (Honduras)</option>
+                                                <option data-countryCode="HK" value="+852">+852 (Hong Kong)</option>
+                                                <option data-countryCode="HU" value="+36">+36 (Hungary)</option>
+                                                <option data-countryCode="IS" value="+354">+354 (Iceland)</option>
+                                                <option data-countryCode="ID" value="+62">+62 (Indonesia)</option>
+                                                <option data-countryCode="IR" value="+98">+98 (Iran)</option>
+                                                <option data-countryCode="IQ" value="+964">+964 (Iraq)</option>
+                                                <option data-countryCode="IE" value="+353">+353 (Ireland)</option>
+                                                <option data-countryCode="IL" value="+972">+972 (Israel)</option>
+                                                <option data-countryCode="IT" value="+39">+39 (Italy)</option>
+                                                <option data-countryCode="JM" value="+1876">+1876 (Jamaica)</option>
+                                                <option data-countryCode="JP" value="+81">+81 (Japan)</option>
+                                                <option data-countryCode="JO" value="+962">+962 (Jordan)</option>
+                                                <option data-countryCode="KZ" value="+7">+7 (Kazakhstan)</option>
+                                                <option data-countryCode="KE" value="+254">+254 (Kenya)</option>
+                                                <option data-countryCode="KI" value="+686">+686 (Kiribati)</option>
+                                                <option data-countryCode="KP" value="+850">+850 (Korea North)</option>
+                                                <option data-countryCode="KR" value="+82">+82 (Korea South)</option>
+                                                <option data-countryCode="KW" value="+965">+965 (Kuwait)</option>
+                                                <option data-countryCode="KG" value="+996">+996 (Kyrgyzstan)</option>
+                                                <option data-countryCode="LA" value="+856">+856 (Laos)</option>
+                                                <option data-countryCode="LV" value="+371">+371 (Latvia)</option>
+                                                <option data-countryCode="LB" value="+961">+961 (Lebanon)</option>
+                                                <option data-countryCode="LS" value="+266">+266 (Lesotho)</option>
+                                                <option data-countryCode="LR" value="+231">+231 (Liberia)</option>
+                                                <option data-countryCode="LY" value="+218">+218 (Libya)</option>
+                                                <option data-countryCode="LI" value="+417">+417 (Liechtenstein)</option>
+                                                <option data-countryCode="LT" value="+370">+370 (Lithuania)</option>
+                                                <option data-countryCode="LU" value="+352">+352 (Luxembourg)</option>
+                                                <option data-countryCode="MO" value="+853">+853 (Macao)</option>
+                                                <option data-countryCode="MK" value="+389">+389 (Macedonia)</option>
+                                                <option data-countryCode="MG" value="+261">+261 (Madagascar)</option>
+                                                <option data-countryCode="MW" value="+265">+265 (Malawi)</option>
+                                                <option data-countryCode="MY" value="+60">+60 (Malaysia)</option>
+                                                <option data-countryCode="MV" value="+960">+960 (Maldives)</option>
+                                                <option data-countryCode="ML" value="+223">+223 (Mali)</option>
+                                                <option data-countryCode="MT" value="+356">+356 (Malta)</option>
+                                                <option data-countryCode="MH" value="+692">+692 (Marshall Islands)</option>
+                                                <option data-countryCode="MQ" value="+596">+596 (Martinique)</option>
+                                                <option data-countryCode="MR" value="+222">+222 (Mauritania)</option>
+                                                <option data-countryCode="YT" value="+269">+269 (Mayotte)</option>
+                                                <option data-countryCode="MX" value="+52">+52 (Mexico)</option>
+                                                <option data-countryCode="FM" value="+691">+691 (Micronesia)</option>
+                                                <option data-countryCode="MD" value="+373">+373 (Moldova)</option>
+                                                <option data-countryCode="MC" value="+377">+377 (Monaco)</option>
+                                                <option data-countryCode="MN" value="+976">+976 (Mongolia)</option>
+                                                <option data-countryCode="MS" value="+1664">+1664 (Montserrat)</option>
+                                                <option data-countryCode="MA" value="+212">+212 (Morocco)</option>
+                                                <option data-countryCode="MZ" value="+258">+258 (Mozambique)</option>
+                                                <option data-countryCode="MN" value="+95">+95 (Myanmar)</option>
+                                                <option data-countryCode="NA" value="+264">+264 (Namibia)</option>
+                                                <option data-countryCode="NR" value="+674">+674 (Nauru)</option>
+                                                <option data-countryCode="NP" value="+977">+977 (Nepal)</option>
+                                                <option data-countryCode="NL" value="+31">+31 (Netherlands)</option>
+                                                <option data-countryCode="NC" value="+687">+687 (New Caledonia)</option>
+                                                <option data-countryCode="NZ" value="+64">+64 (New Zealand)</option>
+                                                <option data-countryCode="NI" value="+505">+505 (Nicaragua)</option>
+                                                <option data-countryCode="NE" value="+227">+227 (Niger)</option>
+                                                <option data-countryCode="NG" value="+234">+234 (Nigeria)</option>
+                                                <option data-countryCode="NU" value="+683">+683 (Niue)</option>
+                                                <option data-countryCode="NF" value="+672">+672 (Norfolk Islands)</option>
+                                                <option data-countryCode="NP" value="+670">+670 (Northern Marianas)</option>
+                                                <option data-countryCode="NO" value="+47">+47 (Norway)</option>
+                                                <option data-countryCode="OM" value="+968">+968 (Oman)</option>
+                                                <option data-countryCode="PW" value="+680">+680 (Palau)</option>
+                                                <option data-countryCode="PA" value="+507">+507 (Panama)</option>
+                                                <option data-countryCode="PG" value="+675">+675 (Papua New Guinea)</option>
+                                                <option data-countryCode="PY" value="+595">+595 (Paraguay)</option>
+                                                <option data-countryCode="PE" value="+51">+51 (Peru)</option>
+                                                <option data-countryCode="PH" value="+63">+63 (Philippines)</option>
+                                                <option data-countryCode="PL" value="+48">+48 (Poland)</option>
+                                                <option data-countryCode="PT" value="+351">+351 (Portugal)</option>
+                                                <option data-countryCode="PR" value="+1787">+1787 (Puerto Rico)</option>
+                                                <option data-countryCode="QA" value="+974">+974 (Qatar)</option>
+                                                <option data-countryCode="RE" value="+262">+262 (Reunion)</option>
+                                                <option data-countryCode="RO" value="+40">+40 (Romania)</option>
+                                                <option data-countryCode="RU" value="+7">+7 (Russia)</option>
+                                                <option data-countryCode="RW" value="+250">+250 (Rwanda)</option>
+                                                <option data-countryCode="SM" value="+378">+378 (San Marino)</option>
+                                                <option data-countryCode="ST" value="+239">+239 (Sao Tome &amp; Principe)</option>
+                                                <option data-countryCode="SA" value="+966">+966 (Saudi Arabia)</option>
+                                                <option data-countryCode="SN" value="+221">+221 (Senegal)</option>
+                                                <option data-countryCode="CS" value="+381">+381 (Serbia)</option>
+                                                <option data-countryCode="SC" value="+248">+248 (Seychelles)</option>
+                                                <option data-countryCode="SL" value="+232">+232 (Sierra Leone)</option>
+                                                <option data-countryCode="SG" value="+65">+65 (Singapore)</option>
+                                                <option data-countryCode="SK" value="+421">+421 (Slovak Republic)</option>
+                                                <option data-countryCode="SI" value="+386">+386 (Slovenia)</option>
+                                                <option data-countryCode="SB" value="+677">+677 (Solomon Islands)</option>
+                                                <option data-countryCode="SO" value="+252">+252 (Somalia)</option>
+                                                <option data-countryCode="ZA" value="+27">+27 (South Africa)</option>
+                                                <option data-countryCode="ES" value="+34">+34 (Spain)</option>
+                                                <option data-countryCode="LK" value="+94">+94 (Sri Lanka)</option>
+                                                <option data-countryCode="SH" value="+290">+290 (St. Helena)</option>
+                                                <option data-countryCode="KN" value="+1869">+1869 (St. Kitts)</option>
+                                                <option data-countryCode="SC" value="+1758">+1758 (St. Lucia)</option>
+                                                <option data-countryCode="SD" value="+249">+249 (Sudan)</option>
+                                                <option data-countryCode="SR" value="+597">+597 (Suriname)</option>
+                                                <option data-countryCode="SZ" value="+268">+268 (Swaziland)</option>
+                                                <option data-countryCode="SE" value="+46">+46 (Sweden)</option>
+                                                <option data-countryCode="CH" value="+41">+41 (Switzerland)</option>
+                                                <option data-countryCode="SI" value="+963">+963 (Syria)</option>
+                                                <option data-countryCode="TW" value="+886">+886 (Taiwan)</option>
+                                                <option data-countryCode="TJ" value="+7">+7 (Tajikstan)</option>
+                                                <option data-countryCode="TH" value="+66">+66 (Thailand)</option>
+                                                <option data-countryCode="TG" value="+228">+228 (Togo)</option>
+                                                <option data-countryCode="TO" value="+676">+676 (Tonga)</option>
+                                                <option data-countryCode="TT" value="+1868">+1868 (Trinidad &amp; Tobago)</option>
+                                                <option data-countryCode="TN" value="+216">+216 (Tunisia)</option>
+                                                <option data-countryCode="TR" value="+90">+90 (Turkey)</option>
+                                                <option data-countryCode="TM" value="+7">+7 (Turkmenistan)</option>
+                                                <option data-countryCode="TM" value="+993">+993 (Turkmenistan)</option>
+                                                <option data-countryCode="TC" value="+1649">+1649 (Turks &amp; Caicos Islands)</option>
+                                                <option data-countryCode="TV" value="+688">+688 (Tuvalu)</option>
+                                                <option data-countryCode="UG" value="+256">+256 (Uganda)</option>
+                                                <option data-countryCode="GB" value="+44">+44 (UK)</option>
+                                                <option data-countryCode="UA" value="+380">+380 (Ukraine)</option>
+                                                <option data-countryCode="AE" value="+971">+971 (United Arab Emirates)</option>
+                                                <option data-countryCode="UY" value="+598">+598 (Uruguay)</option>
+                                                <option data-countryCode="US" value="+1">+1 (USA)</option>
+                                                <option data-countryCode="UZ" value="+7">+7 (Uzbekistan)</option>
+                                                <option data-countryCode="VU" value="+678">+678 (Vanuatu)</option>
+                                                <option data-countryCode="VA" value="+379">+379 (Vatican City)</option>
+                                                <option data-countryCode="VE" value="+58">+58 (Venezuela)</option>
+                                                <option data-countryCode="VN" value="+84">+84 (Vietnam)</option>
+                                                <option data-countryCode="VG" value="+1284">+1284 (Virgin Islands - British)</option>
+                                                <option data-countryCode="VI" value="+1340">+1340 (Virgin Islands - US)</option>
+                                                <option data-countryCode="WF" value="+681">+681 (Wallis &amp; Futuna)</option>
+                                                <option data-countryCode="YE" value="+969">+969 (Yemen (North))</option>
+                                                <option data-countryCode="YE" value="+967">+967 (Yemen (South))</option>
+                                                <option data-countryCode="ZM" value="+260">+260 (Zambia)</option>
+                                                <option data-countryCode="ZW" value="+263">+263 (Zimbabwe)</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <input type="tel" name="phone" id="reg_phone" class="form-control w-100"
+                                            placeholder="Enter Number" pattern="[0-9]{5,15}"
+                                            title="Please enter a valid phone number (digits only)" style="border:1px solid #94a3b8; border-radius:6px;
+                                                      padding:12px 15px; font-size:14px;">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn w-100" style="background-color:var(--primary-gold,#D4AF37); color:white;
+                                               border-radius:6px; padding:14px; font-weight:600;
+                                               font-size:16px; border:none; letter-spacing:0.5px;">
+                                    REGISTER FREE &rarr;
+                                </button>
+                            </form>
+
+                            <div class="text-center mt-3" style="font-size:12px; color:#64748b; line-height:1.4;">
+                                *By clicking register free, I agree to the
+                                <a href="{% url 'terms' %}" target="_blank"
+                                    style="color:#64748b; text-decoration:underline;">T&C</a>
+                                and <a href="#" target="_blank"
+                                    style="color:#64748b; text-decoration:underline;">Privacy Policy</a>.
+                            </div>
+                        </div><!-- /reg-card-white -->
+                    </div><!-- /reg-card-container -->
+                </div><!-- /col -->
+
+            </div><!-- /row -->
+        </div><!-- /container-fluid -->
+    </div><!-- /hero-overlay -->
+
+    <div class="slider-dots">
+        <button class="slider-dot active" data-slide="0"></button>
+        <button class="slider-dot" data-slide="1"></button>
+        <button class="slider-dot" data-slide="2"></button>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- WHY CHOOSE US                                               -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="cv-why-section" id="why" style="background-color:#fafbfc; padding:clamp(3rem,8vw,6rem) 0;">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <!-- Sticky left panel — unstick on mobile via CSS -->
+            <div class="col-lg-5" data-aos="fade-right" style="position:sticky; top:120px;">
+                <span class="cv-badge" style="background:rgba(212,170,4,0.1); color:#D4AA04; padding:6px 16px;
+                             border-radius:50px; font-weight:700; font-size:0.85rem;
+                             letter-spacing:1px; text-transform:uppercase;">Our Promise</span>
+                <h2 class="mt-3" style="font-size:clamp(1.8rem,4vw,3rem); font-weight:800;
+                                        color:#111827; line-height:1.2;">
+                    Why Choose<br>
+                    <span class="cv-text-gradient" style="color:#D4AA04">Covenant Matrimony?</span>
+                </h2>
+                <p class="mt-3" style="font-size:clamp(1rem,1.3vw,1.15rem); color:#475569; line-height:1.8;">
+                    Whether you're looking for a partner within your denomination or from another Christian
+                    background, we are the right place to begin your blessed journey toward marriage.
+                </p>
+                <a href="#packages" class="btn-premium-cta d-inline-flex align-items-center mt-4" style="padding:16px 40px; border-radius:50px; text-decoration:none;
+                          font-weight:600; font-size:1.05rem;">
+                    View Membership Plans <i class="fas fa-arrow-right ms-2 btn-icon"></i>
+                </a>
+            </div>
+
+            <div class="col-lg-6 offset-lg-1">
+                <div class="why-feature-list">
+                    <div class="why-feature-item" data-aos="fade-up" data-aos-delay="0">
+                        <div class="feature-icon-wrapper">
+                            <i class="fas fa-pray" style="color:#D4AA04"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h5>God-Centered Matchmaking</h5>
+                            <p>A prayerful, spiritually-led process to help believers find life partners aligned with
+                                God's will and purpose.</p>
+                        </div>
+                    </div>
+                    <div class="why-feature-item" data-aos="fade-up" data-aos-delay="100">
+                        <div class="feature-icon-wrapper icon-orange">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h5>100% Safe &amp; Secure</h5>
+                            <p>Complete privacy protection. Photos are never publicly shown. Manually verified profiles
+                                for a sincere experience.</p>
+                        </div>
+                    </div>
+                    <div class="why-feature-item" data-aos="fade-up" data-aos-delay="200">
+                        <div class="feature-icon-wrapper">
+                            <i class="fas fa-church" style="color:#D4AA04"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h5>Church Verified</h5>
+                            <p>Every profile is verified through documents, photos, and a confirmation letter signed by
+                                the pastor or church elder.</p>
+                        </div>
+                    </div>
+                    <div class="why-feature-item" data-aos="fade-up" data-aos-delay="300">
+                        <div class="feature-icon-wrapper icon-orange">
+                            <i class="fas fa-globe-asia"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h5>Pan-India &amp; Overseas</h5>
+                            <p>Serving Christian communities across India and abroad, welcoming believers from all
+                                denominations.</p>
+                        </div>
+                    </div>
+                    <div class="why-feature-item" data-aos="fade-up" data-aos-delay="400">
+                        <div class="feature-icon-wrapper">
+                            <i class="fas fa-user-tie" style="color:#D4AA04"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h5>Personal Relationship Manager</h5>
+                            <p>Get dedicated support and guidance through every step of your journey to finding your
+                                life partner.</p>
+                        </div>
+                    </div>
+                    <div class="why-feature-item" data-aos="fade-up" data-aos-delay="500">
+                        <div class="feature-icon-wrapper icon-orange">
+                            <i class="fas fa-hand-holding-heart"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h5>Family Involvement</h5>
+                            <p>We encourage families and pastors to be part of the process, ensuring every match
+                                receives proper blessings.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .why-feature-item {
+        display: flex;
+        gap: 25px;
+        margin-bottom: 25px;
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        border: 1px solid rgba(0, 0, 0, 0.03);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .why-feature-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: transparent;
+        transition: background 0.4s ease;
+    }
+
+    .why-feature-item:hover::before {
+        background: #D4AA04;
+    }
+
+    .why-feature-item:nth-child(odd):hover::before {
+        background: #0d6efd;
+    }
+
+    .why-feature-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .why-feature-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.06);
+        border-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .feature-icon-wrapper {
+        flex-shrink: 0;
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.4s ease;
+    }
+
+    .icon-orange {
+        background: linear-gradient(135deg, rgba(212, 170, 4, 0.1), rgba(212, 170, 4, 0.05));
+        color: #D4AA04;
+        border: 1px solid rgba(212, 170, 4, 0.1);
+    }
+
+    .why-feature-item:hover .feature-icon-wrapper {
+        transform: scale(1.1) rotate(-5deg);
+    }
+
+    .feature-content h5 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 10px;
+    }
+
+    .feature-content p {
+        color: #64748b;
+        line-height: 1.6;
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .btn-premium-cta {
+        background: linear-gradient(135deg, #D4AA04, #D4AA04);
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(212, 170, 4, 0.25);
+        border: 2px solid transparent;
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .btn-premium-cta:hover {
+        color: #ffffff;
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(212, 170, 4, 0.35);
+    }
+
+    .btn-premium-cta .btn-icon {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-premium-cta:hover .btn-icon {
+        transform: translateX(5px);
+    }
+
+    @media (max-width: 991.98px) {
+        .cv-why-section .col-lg-5 {
+            position: relative !important;
+            top: 0 !important;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .why-feature-item {
+            flex-direction: column;
+            text-align: center;
+            padding: 24px 16px;
+            align-items: center;
+        }
+
+        .why-feature-item::before {
+            width: 100%;
+            height: 4px;
+        }
+    }
+</style>
+
+
+<!-- ===== FEATURED PROFILES ===== -->
+
+<style>
+    .cv-featured-profiles {
+        padding: 60px 0;
+        background-color: #f8fafc;
+    }
+
+    .featured-profile-card {
+        display: flex;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        gap: 16px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        height: 100%;
+    }
+
+    .featured-profile-img {
+        width: 160px;
+        flex-shrink: 0;
+    }
+
+    .featured-profile-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .featured-profile-info {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .featured-profile-info .info-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 8px;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .featured-profile-info .info-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .featured-profile-info .info-row i {
+        margin-top: 4px;
+        width: 16px;
+        text-align: center;
+    }
+
+    .featured-profile-info .info-text small {
+        font-size: 0.875rem;
+        line-height: 1.2;
+        margin-bottom: 4px;
+    }
+
+    .featured-profile-info .info-text span {
+        font-size: 1rem;
+        color: #334155;
+    }
+    
+    .profile-img-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        -webkit-user-drag: none;
+        user-drag: none;
+        user-select: none;
+    }
+    
+    .profile-blur {
+        filter: blur(10px);
+        transition: filter 0.3s ease;
+        user-select: none;
+    }
+
+    .profile-img-container img {
+        -webkit-user-drag: none !important;
+        user-drag: none !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+    }
+
+    .photo-protection-shield {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: transparent;
+        pointer-events: auto;
+    }
+
+    .cm-screenshot-shield {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background: rgba(10, 22, 40, 0.96);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease-in-out;
+    }
+
+    .cm-screenshot-shield.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .cm-shield-box {
+        text-align: center;
+        max-width: 440px;
+        margin: 20px;
+        padding: 36px 30px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(212, 160, 23, 0.4);
+        border-radius: 18px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        color: #ffffff;
+    }
+
+    .cm-shield-icon {
+        font-size: 52px;
+        color: #d4a017;
+        margin-bottom: 16px;
+        animation: cmShieldPulse 1.4s infinite;
+    }
+
+    @keyframes cmShieldPulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.08); opacity: 0.85; }
+    }
+
+    .cm-shield-box h3 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #ffffff;
+    }
+
+    .cm-shield-box p {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.85);
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    @media print {
+        html, body {
+            display: none !important;
+            visibility: hidden !important;
+        }
+    }
+</style>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- FEATURED PROFILES                                           -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="cv-featured-profiles" id="featured-profiles">
+    <div class="container">
+        <div class="mb-5 text-center">
+            <h2 class="mb-2" style="font-weight: 800;">
+                <span style="color: #0f172a;">Featured</span>
+                <span style="color: #D4AA04;">Profiles</span>
+            </h2>
+            <p class="text-muted mb-0">Meet some of our trusted professionals.</p>
+        </div>
+
+        <div class="row g-4">
+            {% if featured_profiles %}
+                {% for profile in featured_profiles %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="featured-profile-card">
+                        <div class="featured-profile-img">
+                            <div class="profile-img-container" oncontextmenu="return false;" ondragstart="return false;">
+                                {% if profile.profile_photo %}
+                                    <img src="{{ profile.profile_photo.url }}" alt="Profile Photo" class="{% if profile.is_photo_blurred %}profile-blur{% endif %}" draggable="false" oncontextmenu="return false;" onmousedown="return false;" onerror="this.onerror=null;this.src='{% static 'img/recent.png' %}';">
+                                {% else %}
+                                    <img src="{% static 'img/recent.png' %}" alt="Default Avatar" class="{% if profile.is_photo_blurred %}profile-blur{% endif %}" draggable="false" oncontextmenu="return false;" onmousedown="return false;">
+                                {% endif %}
+                                <div class="photo-protection-shield"></div>
+                            </div>
+                        </div>
+                        <div class="featured-profile-info">
+                            <h5 class="fw-bold mb-3" style="color: #0f172a; font-size: 1.25rem;">{{ profile.full_name }}</h5>
+                            <div class="info-row">
+                                <i class="far fa-calendar-alt text-muted"></i>
+                                <div class="info-text">
+                                    <small class="text-muted d-block">Date of Birth</small>
+                                    <span>{{ profile.date_of_birth|date:"d F , Y"|default:"N/A" }}</span>
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <i class="fas fa-graduation-cap text-muted"></i>
+                                <div class="info-text">
+                                    <small class="text-muted d-block">Education Qualification</small>
+                                    <span>{{ profile.education|default:"N/A" }}</span>
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <i class="fas fa-map-marker-alt text-muted"></i>
+                                <div class="info-text">
+                                    <small class="text-muted d-block">Place</small>
+                                    <span>{{ profile.work_location|default:"N/A" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center text-muted">
+                    <p>No featured profiles available at the moment.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SUCCESS STORIES                                             -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="cv-stories-section" id="stories">
+    <div class="container">
+        <div class="cv-section-head" data-aos="fade-up">
+            <span class="cv-badge">Testimonials</span>
+            <h2>Success <span class="cv-text-gradient">Stories</span></h2>
+            <p>They found their soulmate through Covenant Matrimony. Hear from our members.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="0">
+                <div class="cv-story-card">
+                    <div class="cv-story-img-wrap">
+                        <img src="{% static 'img/indian_christian_couple_1.png' %}" alt="Happy Christian couple">
+                    </div>
+                    <div class="cv-story-body">
+                        <div class="cv-story-stars">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <h5>God's timing is always perfect ✝️</h5>
+                        <p>"Through Covenant Matrimony, I met my life partner who shares my faith, values, and
+                            vision for a Christ-centered family."</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="150">
+                <div class="cv-story-card">
+                    <div class="cv-story-img-wrap">
+                        <img src="{% static 'img/indian_christian_couple_2.png' %}" alt="Happy couple">
+                    </div>
+                    <div class="cv-story-body">
+                        <div class="cv-story-stars">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <h5>We found love here ❤️</h5>
+                        <p>"We connected not just emotionally, but spiritually, and we continue to grow together
+                            in His love every day."</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mx-md-auto mx-lg-0" data-aos="fade-up" data-aos-delay="300">
+                <div class="cv-story-card">
+                    <div class="cv-story-img-wrap">
+                        <img src="{% static 'img/indian_christian_couple_3.png' %}" alt="Blessed couple">
+                    </div>
+                    <div class="cv-story-body">
+                        <div class="cv-story-stars">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <h5>Our journey started here</h5>
+                        <p>"The process was smooth, the profiles were genuine, and we found a Christ-loving
+                            partner. Thank you Covenant Matrimony."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STATS COUNTER                                               -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="cv-stats-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="0">
+                <div class="cv-stat-card">
+                    <div class="cv-stat-icon"><i class="fas fa-heart"></i></div>
+                    <div class="cv-stat-number">
+                        <span class="counter" data-target="500">0</span><span class="cv-stat-suffix">+</span>
+                    </div>
+                    <div class="cv-stat-label">Happy Marriages</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="100">
+                <div class="cv-stat-card">
+                    <div class="cv-stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="cv-stat-number">
+                        <span class="counter" data-target="2000">0</span><span class="cv-stat-suffix">+</span>
+                    </div>
+                    <div class="cv-stat-label">Active Members</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="200">
+                <div class="cv-stat-card">
+                    <div class="cv-stat-icon"><i class="fas fa-church"></i></div>
+                    <div class="cv-stat-number">
+                        <span class="counter" data-target="16">0</span><span class="cv-stat-suffix">+</span>
+                    </div>
+                    <div class="cv-stat-label">Years of Service</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="300">
+                <div class="cv-stat-card">
+                    <div class="cv-stat-icon"><i class="fas fa-globe-asia"></i></div>
+                    <div class="cv-stat-number">
+                        <span class="counter" data-target="50">0</span><span class="cv-stat-suffix">+</span>
+                    </div>
+                    <div class="cv-stat-label">Churches Affiliated</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- FAQ                                                         -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="cv-faq-section" id="faq">
+    <div class="container">
+        <div class="row align-items-start g-5">
+            <div class="col-lg-5" data-aos="fade-right">
+                <div class="cv-faq-left">
+                    <span class="cv-badge">Got Questions?</span>
+                    <h2>Frequently Asked<br>Questions</h2>
+                    <p>Stuck on something? We're here to help with all your questions about our Christ-centered
+                        matrimony service.</p>
+                    <a href="{% url 'contact' %}" class="cv-btn-primary">Contact Us <i
+                            class="fas fa-arrow-right ms-2"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-7" data-aos="fade-left">
+                <div class="accordion" id="cvFaqAcc">
+                    <div class="cv-faq-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#cf1">How do I register on Covenant Matrimony?</button>
+                        </h2>
+                        <div id="cf1" class="accordion-collapse collapse show" data-bs-parent="#cvFaqAcc">
+                            <div class="accordion-body">You can register by visiting our Registration page and filling
+                                out the form. Once we receive your profile, we pray over your request and review it
+                                before adding it to our database.</div>
+                        </div>
+                    </div>
+                    <div class="cv-faq-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#cf2">How do I make my profile stand out?</button>
+                        </h2>
+                        <div id="cf2" class="accordion-collapse collapse" data-bs-parent="#cvFaqAcc">
+                            <div class="accordion-body">Make sure your profile is complete, accurate, and includes a
+                                clear photo. Share your faith journey, ministry involvement, and what you're looking for
+                                in a godly spouse.</div>
+                        </div>
+                    </div>
+                    <div class="cv-faq-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#cf3">Are profiles verified on this platform?</button>
+                        </h2>
+                        <div id="cf3" class="accordion-collapse collapse" data-bs-parent="#cvFaqAcc">
+                            <div class="accordion-body">Yes. We manually verify each profile through Family Tree, Age
+                                Proof, Education Proof, and a confirmation letter from church signed by the pastor or
+                                church elder.</div>
+                        </div>
+                    </div>
+                    <div class="cv-faq-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#cf4">Is this service limited to a specific denomination?</button>
+                        </h2>
+                        <div id="cf4" class="accordion-collapse collapse" data-bs-parent="#cvFaqAcc">
+                            <div class="accordion-body">No. Covenant Matrimony is open to all Bible-believing Christians
+                                from any denomination who acknowledge Christ as Lord.</div>
+                        </div>
+                    </div>
+                    <div class="cv-faq-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#cf5">Is my information kept private and secure?</button>
+                        </h2>
+                        <div id="cf5" class="accordion-collapse collapse" data-bs-parent="#cvFaqAcc">
+                            <div class="accordion-body">Absolutely. We respect your privacy. Your profile is shared only
+                                with suitable believers after mutual prayerful consideration, and never made public
+                                without your consent.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- CTA                                                         -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="cv-cta-section p-0 m-0" id="contact">
+    <div class="cv-cta-inner rounded-0">
+        <h2>Ready to Begin Your Journey?</h2>
+        <p>Join thousands of believers who found their God-ordained life partner through Covenant Matrimony.</p>
+        <a href="{% url 'register' %}" class="cv-btn-white mt-4">
+            Register Free <i class="fas fa-arrow-right ms-2"></i>
+        </a>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- MEMBERSHIP PLANS                                            -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="cv-plans-section" id="packages">
+    <div class="container">
+        <div class="cv-section-head" data-aos="fade-up">
+            <span class="cv-badge">Pricing</span>
+            <h2>Membership <span class="cv-text-gradient">Plans</span></h2>
+            <p>Choose the plan that best fits your journey towards a God-centered marriage.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for plan in plans %}
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:forloop.counter0 }}0">
+                <div class="cv-plan-card {% if plan.is_popular %}cv-plan-popular{% endif %}">
+                    {% if plan.is_popular %}
+                    <div class="cv-popular-tag">Most Popular</div>
+                    {% endif %}
+                    <div class="cv-plan-icon"><i class="{{ plan.icon }}"></i></div>
+                    <h5>{{ plan.name }}</h5>
+                    <div class="cv-plan-price">{% if plan.price == 0 %}Free{% else %}₹{{ plan.price|floatformat:"0" }} <span>/ {{ plan.duration }}</span>{% endif %}</div>
+                    <ul class="cv-plan-features">
+                        {% for feature in plan.get_features_list %}
+                        <li><i class="fas fa-check"></i> {{ feature }}</li>
+                        {% endfor %}
+                        {% for feature in plan.get_disabled_features_list %}
+                        <li class="cv-plan-disabled"><i class="fas fa-times"></i> {{ feature }}</li>
+                        {% endfor %}
+                    </ul>
+                    <a href="{% url 'register' %}" class="{% if plan.is_popular %}cv-btn-primary{% else %}cv-btn-outline{% endif %} w-100">{{ plan.button_text }}</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted">
+                <p>No plans available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const trigger = document.getElementById('dropdownTrigger');
+        const optionsContainer = document.getElementById('dropdownOptions');
+        const hiddenInput = document.getElementById('reg_profile_for');
+        const options = document.querySelectorAll('.custom-option');
+        const fnameInput = document.getElementById('reg_fname');
+        const phoneInput = document.getElementById('reg_phone');
+        const form = document.getElementById('homeRegForm');
+        const chevron = trigger.querySelector('.chevron-icon');
+
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const isHidden = optionsContainer.style.display === 'none';
+            optionsContainer.style.display = isHidden ? 'block' : 'none';
+            chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!trigger.contains(e.target) && !optionsContainer.contains(e.target)) {
+                optionsContainer.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        options.forEach(option => {
+            option.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const val = this.getAttribute('data-value');
+                const txt = this.textContent.trim();
+                hiddenInput.value = val;
+                document.getElementById('dropdown-selected-text').textContent = txt;
+                options.forEach(opt => opt.style.backgroundColor = 'transparent');
+                this.style.backgroundColor = '#f1f5f9';
+                optionsContainer.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+                fnameInput.placeholder = val === 'myself' ? 'Enter your name' : `Enter your ${txt}'s name`;
+                const errorMsg = document.getElementById('dropdownError');
+                if (errorMsg) errorMsg.style.display = 'none';
+                trigger.style.borderColor = '#94a3b8';
+                trigger.style.boxShadow = 'none';
+                fnameInput.required = true;
+                phoneInput.required = true;
+                fnameInput.focus();
+            });
+        });
+
+        form.addEventListener('submit', function (e) {
+            if (!hiddenInput.value) {
+                e.preventDefault();
+                const errorMsg = document.getElementById('dropdownError');
+                if (errorMsg) errorMsg.style.display = 'block';
+                trigger.style.borderColor = '#ef4444';
+                trigger.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.1)';
+                trigger.animate([
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(-4px)' },
+                    { transform: 'translateX(4px)' },
+                    { transform: 'translateX(-4px)' },
+                    { transform: 'translateX(4px)' },
+                    { transform: 'translateX(0)' }
+                ], { duration: 350, easing: 'ease-in-out' });
+                setTimeout(() => {
+                    trigger.style.borderColor = '#94a3b8';
+                    trigger.style.boxShadow = 'none';
+                    if (errorMsg) errorMsg.style.display = 'none';
+                }, 3000);
+            }
+        });
+    });
+
+    // ── Country code → phone subscriber length map ──
+    // Values: [minDigits, maxDigits] for the local subscriber number
+    // (not counting the country code itself)
+    const PHONE_LENGTH_MAP = {
+        '+213': [8,  9],   // Algeria
+        '+376': [6,  9],   // Andorra
+        '+244': [9,  9],   // Angola
+        '+54':  [10, 10],  // Argentina
+        '+374': [8,  8],   // Armenia
+        '+61':  [9,  9],   // Australia
+        '+43':  [7,  13],  // Austria
+        '+994': [9,  9],   // Azerbaijan
+        '+973': [8,  8],   // Bahrain
+        '+880': [10, 10],  // Bangladesh
+        '+375': [9,  9],   // Belarus
+        '+32':  [8,  9],   // Belgium
+        '+591': [7,  8],   // Bolivia
+        '+387': [8,  8],   // Bosnia
+        '+55':  [10, 11],  // Brazil
+        '+673': [7,  7],   // Brunei
+        '+1':   [10, 10],  // Canada / USA
+        '+56':  [8,  9],   // Chile
+        '+86':  [11, 11],  // China
+        '+57':  [10, 10],  // Colombia
+        '+385': [8,  9],   // Croatia
+        '+53':  [8,  8],   // Cuba
+        '+45':  [8,  8],   // Denmark
+        '+20':  [10, 10],  // Egypt
+        '+358': [7,  10],  // Finland
+        '+33':  [9,  9],   // France
+        '+995': [9,  9],   // Georgia
+        '+49':  [5,  12],  // Germany
+        '+233': [9,  9],   // Ghana
+        '+30':  [10, 10],  // Greece
+        '+852': [8,  8],   // Hong Kong
+        '+36':  [8,  9],   // Hungary
+        '+91':  [10, 10],  // India
+        '+62':  [8,  12],  // Indonesia
+        '+98':  [10, 10],  // Iran
+        '+964': [8,  10],  // Iraq
+        '+353': [7,  9],   // Ireland
+        '+972': [8,  9],   // Israel
+        '+39':  [6,  11],  // Italy
+        '+81':  [10, 10],  // Japan
+        '+962': [8,  9],   // Jordan
+        '+254': [9,  9],   // Kenya
+        '+965': [8,  8],   // Kuwait
+        '+856': [8,  9],   // Laos
+        '+961': [7,  8],   // Lebanon
+        '+60':  [7,  10],  // Malaysia
+        '+52':  [10, 10],  // Mexico
+        '+212': [9,  9],   // Morocco
+        '+95':  [7,  9],   // Myanmar
+        '+977': [9,  10],  // Nepal
+        '+31':  [9,  9],   // Netherlands
+        '+64':  [8,  10],  // New Zealand
+        '+234': [7,  8],   // Nigeria
+        '+47':  [8,  8],   // Norway
+        '+968': [8,  8],   // Oman
+        '+92':  [10, 10],  // Pakistan
+        '+507': [7,  8],   // Panama
+        '+51':  [9,  9],   // Peru
+        '+63':  [10, 10],  // Philippines
+        '+48':  [9,  9],   // Poland
+        '+351': [9,  9],   // Portugal
+        '+974': [8,  8],   // Qatar
+        '+40':  [9,  9],   // Romania
+        '+7':   [10, 10],  // Russia
+        '+966': [9,  9],   // Saudi Arabia
+        '+65':  [8,  8],   // Singapore
+        '+27':  [9,  9],   // South Africa
+        '+82':  [10, 11],  // South Korea
+        '+34':  [9,  9],   // Spain
+        '+94':  [9,  9],   // Sri Lanka
+        '+249': [9,  9],   // Sudan
+        '+46':  [7,  9],   // Sweden
+        '+41':  [9,  9],   // Switzerland
+        '+963': [9,  9],   // Syria
+        '+886': [9,  9],   // Taiwan
+        '+66':  [9,  9],   // Thailand
+        '+90':  [10, 10],  // Turkey
+        '+971': [9,  9],   // UAE
+        '+44':  [10, 10],  // UK
+        '+380': [9,  9],   // Ukraine
+        '+598': [8,  9],   // Uruguay
+        '+998': [9,  9],   // Uzbekistan
+        '+58':  [10, 10],  // Venezuela
+        '+84':  [9,  10],  // Vietnam
+        '+967': [9,  9],   // Yemen
+        '+260': [9,  9],   // Zambia
+        '+263': [9,  9],   // Zimbabwe
+    };
+
+    function updateCountryCode(select) {
+        const code = select.value;
+        document.getElementById('country_code_display').innerText = code;
+
+        const phoneInput = document.getElementById('reg_phone');
+        const lengths = PHONE_LENGTH_MAP[code] || [5, 15]; // fallback: 5–15
+        const [minLen, maxLen] = lengths;
+
+        // Build pattern: exactly minLen if min==max, else minLen to maxLen
+        const pattern = minLen === maxLen
+            ? `[0-9]{${minLen}}`
+            : `[0-9]{${minLen},${maxLen}}`;
+
+        phoneInput.pattern   = pattern;
+        phoneInput.minLength = minLen;
+        phoneInput.maxLength = maxLen;
+        phoneInput.title     = minLen === maxLen
+            ? `Please enter a valid ${minLen}-digit phone number`
+            : `Please enter a valid ${minLen}–${maxLen} digit phone number`;
+        phoneInput.placeholder = minLen === maxLen
+            ? `Enter ${minLen}-digit number`
+            : `Enter ${minLen}–${maxLen} digit number`;
+    }
+</script>
+<script src="{% static 'js/photo-protection.js' %}"></script>
+{% endblock %}

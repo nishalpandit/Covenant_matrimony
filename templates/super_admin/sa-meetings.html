@@ -1,0 +1,35 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+{% block title %}Meetings — Super Admin{% endblock %}
+{% block nav_meetings %}on{% endblock %}
+{% block header_left %}<div><h1 class="header-title">Meetings</h1><p class="header-subtitle">All scheduled meetings</p></div>{% endblock %}
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <h3 class="card-title">All Meetings</h3>
+    <a href="{% url 'sa_create_meeting' %}" class="btn btn-primary" style="background: var(--primary-blue); color: white; border-radius: 8px; padding: 8px 16px; text-decoration: none; font-size: 13px; font-weight: 600;">
+      <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Schedule Meeting
+    </a>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead><tr><th>Match</th><th>Date</th><th>Time</th><th>Location</th><th>Pastor</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for meeting in meetings %}
+        <tr>
+          <td><strong>{{ meeting.match }}</strong></td>
+          <td>{{ meeting.date|date:"M d, Y" }}</td>
+          <td>{{ meeting.time|time:"g:i A" }}</td>
+          <td>{{ meeting.location }}</td>
+          <td>{{ meeting.assigned_pastor.get_full_name|default:"—" }}</td>
+          <td><span class="badge {% if meeting.status == 'completed' %}badge-verified{% elif meeting.status == 'cancelled' %}badge-rejected{% else %}badge-pending{% endif %}">{{ meeting.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 48px; color: var(--text-muted);"><i class="fa-solid fa-calendar" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i><p style="font-weight: 600;">No meetings scheduled yet</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

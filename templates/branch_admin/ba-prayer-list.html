@@ -1,0 +1,28 @@
+{% extends 'branch_admin/base.html' %}
+{% load static %}
+{% block title %}Prayer List — Branch Admin{% endblock %}
+{% block nav_prayer %}on{% endblock %}
+{% block header_left %}<div><h1 class="header-title">Prayer List</h1><p class="header-subtitle">Spiritual follow-up for your branch</p></div>{% endblock %}
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-hands-praying" style="color: var(--gold); margin-right: 8px;"></i>Prayer Requests</h3></div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead><tr><th>Member</th><th>Request</th><th>Status</th><th>Submitted</th></tr></thead>
+      <tbody>
+        {% for prayer in prayers %}
+        <tr>
+          <td><strong>{{ prayer.profile.full_name }}</strong></td>
+          <td style="max-width: 350px;">{{ prayer.request_text|truncatechars:100 }}</td>
+          <td><span class="badge {% if prayer.is_answered %}badge-verified{% else %}badge-pending{% endif %}">{% if prayer.is_answered %}Answered{% else %}Active{% endif %}</span></td>
+          <td style="font-size: var(--text-xs); color: var(--text-muted);">{{ prayer.created_at|timesince }} ago</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="text-align: center; padding: 48px; color: var(--text-muted);"><i class="fa-solid fa-hands-praying" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i><p style="font-weight: 600;">No prayer requests yet</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

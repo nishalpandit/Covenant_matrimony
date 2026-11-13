@@ -1,0 +1,75 @@
+{% extends 'User_dashboard/base_dashboard.html' %}
+
+{% block title %}Inbox — Covenant Christian Matrimony{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-inbox" style="color:var(--gold-500);margin-right:10px"></i> Inbox</h2>
+    <p>Interests received from other profiles</p>
+</div>
+
+<div class="section-tabs-row">
+    <button class="section-tab active">Received Interests <span class="tab-count" id="inboxCount"></span></button>
+</div>
+
+<div class="profile-list" id="inboxContainer">
+    <!-- Rendered via JS -->
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function acceptMatch(matchId) {
+    window.location.href = `/dashboard/matches/${matchId}/accept/`;
+}
+
+function declineMatch(matchId) {
+    if (confirm("Are you sure you want to decline this match?")) {
+        window.location.href = `/dashboard/matches/${matchId}/decline/`;
+    }
+}
+
+function renderInbox() {
+    const state = dbState;
+    const oppositeProfiles = getOppositeProfiles();
+    
+    const received = [];
+    oppositeProfiles.forEach(p => {
+        if (state.interestsReceived.includes(p.id)) {
+            received.push(p);
+        }
+    });
+    
+    const countElem = document.getElementById('inboxCount');
+    if (countElem) countElem.textContent = `(${received.length})`;
+    
+    const container = document.getElementById('inboxContainer');
+    
+    if (received.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state" style="text-align: center; padding: 40px;">
+                <i class="fas fa-inbox" style="font-size: 40px; color: var(--gray-300); margin-bottom: 15px;"></i>
+                <h4 style="font-size: 18px; color: var(--black-800); margin-bottom: 10px;">No Interests Received Yet</h4>
+                <p style="color: var(--gray-500);">When someone expresses interest in your profile, it will appear here.</p>
+            </div>
+        `;
+    } else {
+        container.innerHTML = received.map(p => {
+            let card = buildCard(p, 'proposal');
+            card = card.replace(/acceptMatch\([^\)]+\)/g, `acceptMatch(${p.id})`);
+            card = card.replace(/declineMatch\([^\)]+\)/g, `declineMatch(${p.id})`);
+            return card;
+        }).join('');
+    }
+}
+
+function init() {
+    initState();
+    updateBadges();
+    updateSidebarStats();
+    renderInbox();
+}
+
+init();
+</script>
+{% endblock %}

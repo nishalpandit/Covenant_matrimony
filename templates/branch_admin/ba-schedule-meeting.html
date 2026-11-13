@@ -1,0 +1,80 @@
+{% extends 'branch_admin/base.html' %}
+{% load static %}
+{% block title %}Schedule Meeting — Branch Admin{% endblock %}
+{% block nav_meetings %}on{% endblock %}
+{% block header_left %}<div><h1 class="header-title">Schedule Meeting</h1><p class="header-subtitle">Set up a meeting for an accepted match</p></div>{% endblock %}
+
+{% block content %}
+<div class="two-column">
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header"><h3 class="card-title">Meeting Details for {{ match.profile_groom.full_name }} & {{ match.profile_bride.full_name }}</h3></div>
+      <div class="card-body">
+        <form method="POST" action="{% url 'branch_admin_schedule_meeting' match.id %}">
+          {% csrf_token %}
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">Date</label>
+              <input type="date" class="form-input" name="date" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Time</label>
+              <input type="time" class="form-input" name="time" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">Location Type</label>
+              <select class="form-select" name="location_type" required>
+                <option value="church">Church</option>
+                <option value="branch_office">Branch Office</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Exact Location</label>
+              <input type="text" class="form-input" name="location" placeholder="e.g. St. Peter's Church, Main Hall" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Assign Pastor</label>
+            <select class="form-select" name="assigned_pastor_id">
+              <option value="">-- Select Pastor (Optional) --</option>
+              {% for pastor in pastors %}
+              <option value="{{ pastor.id }}">{{ pastor.get_full_name|default:pastor.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-6);">
+            <label class="form-label">Notes for Pastor / Families</label>
+            <textarea class="form-input" name="notes" rows="3"></textarea>
+          </div>
+
+          <div style="display: flex; gap: var(--space-3);">
+            <button type="submit" class="btn btn-gold" style="flex: 1;">Schedule Meeting</button>
+            <a href="{% url 'branch_admin_matches' %}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-circle-info" style="color: var(--gold); margin-right: 8px;"></i>Important</h3>
+      </div>
+      <div class="card-body">
+        <ul style="padding-left: 20px; color: var(--text-secondary); line-height: 1.6;">
+          <li>Meetings can only be scheduled for matches that have been <strong>Accepted</strong> by both parties.</li>
+          <li>If you assign a Pastor, they will be able to see this meeting in their portal and provide feedback.</li>
+          <li>After the meeting, you or the assigned pastor can mark it as Completed and add notes on the outcome.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

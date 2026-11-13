@@ -1,0 +1,86 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+
+{% block title %}Church Management — Super Admin{% endblock %}
+{% block nav_churches %}on{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Church Management</h1>
+  <p class="header-subtitle">{{ churches.count }} churches registered</p>
+</div>
+{% endblock %}
+
+{% block header_actions %}
+<div class="header-action">
+  <a href="{% url 'sa_create_church' %}" class="btn btn-gold" style="padding: 8px 16px; border-radius: 8px;"><i class="fa-solid fa-plus" style="margin-right: 8px;"></i>Add New Church</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header">
+    <h3 class="card-title">All Churches</h3>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Church Name</th>
+          <th>Denomination</th>
+          <th>Pastor</th>
+          <th>Branch</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for church in churches %}
+        <tr>
+          <td><strong>{{ church.name }}</strong></td>
+          <td>{{ church.denomination|default:"—" }}</td>
+          <td>{{ church.pastor_name }}</td>
+          <td>{{ church.branch.name|default:"Unassigned" }}</td>
+          <td>
+            <span class="badge {% if church.is_approved %}badge-verified{% else %}badge-pending{% endif %}">
+              {% if church.is_approved %}Approved{% else %}Pending{% endif %}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 48px; color: var(--text-muted);">
+            <i class="fa-solid fa-church" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i>
+            <p style="font-weight: 600; margin-bottom: 4px;">No churches registered yet</p>
+            <p style="font-size: 13px;">Churches will appear when pastors register via the login portal.</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div style="padding: 16px 24px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: white;">
+    <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;">
+      Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} items
+    </div>
+    <div style="display: flex; align-items: center; gap: 4px;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.tab %}&tab={{ request.GET.tab }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month }}{% endif %}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; color: var(--text-secondary); background: white; border: 1px solid var(--border-light);">
+        &lsaquo; Prev
+      </a>
+      {% endif %}
+      
+      <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; background: var(--gold); color: white; border: 1px solid var(--gold); box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);">{{ page_obj.number }}</span>
+      
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if request.GET.tab %}&tab={{ request.GET.tab }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month }}{% endif %}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; color: var(--text-secondary); background: white; border: 1px solid var(--border-light);">
+        Next &rsaquo;
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

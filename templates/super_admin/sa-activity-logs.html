@@ -1,0 +1,145 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+
+{% block title %}Activity Logs — Super Admin{% endblock %}
+
+{% block nav_activity_logs %}on{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Activity Logs</h1>
+  <p class="header-subtitle" style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Real-time audit trail of all admin actions</p>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .log-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .log-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.15s;
+  }
+  .log-entry:hover {
+    background: rgba(0, 59, 115, 0.02);
+  }
+  .log-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .log-icon.login { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+  .log-icon.logout { background: rgba(107, 114, 128, 0.1); color: #6b7280; }
+  .log-icon.approved { background: rgba(22, 163, 74, 0.1); color: #16a34a; }
+  .log-icon.rejected { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
+  .log-icon.created { background: rgba(212, 175, 55, 0.15); color: var(--gold); }
+  .log-icon.default { background: rgba(0, 59, 115, 0.08); color: var(--primary-blue); }
+
+  .log-content {
+    flex: 1;
+  }
+  .log-description {
+    font-size: 14px;
+    color: var(--primary-blue);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .log-description strong {
+    font-weight: 700;
+  }
+  .log-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .log-meta .badge-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: rgba(0, 59, 115, 0.06);
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .empty-logs {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-logs i {
+    font-size: 48px;
+    opacity: 0.3;
+    margin-bottom: 16px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid" style="margin-bottom: var(--space-6);">
+  <div class="stat-card">
+    <div class="stat-card-info">
+      <span class="stat-card-label">Total Actions Today</span>
+      <h2 class="stat-card-value" style="color: var(--primary-blue);">{{ logs|length }}</h2>
+    </div>
+  </div>
+</div>
+
+<div class="premium-card">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left" style="margin-right: 8px; color: var(--gold);"></i>Recent Activity</h3>
+  </div>
+
+  {% if logs %}
+  <div class="log-timeline">
+    {% for log in logs %}
+    <div class="log-entry">
+      <div class="log-icon {% if log.action == 'login' %}login{% elif log.action == 'logout' %}logout{% elif 'approved' in log.action %}approved{% elif 'rejected' in log.action %}rejected{% elif 'added' in log.action or 'created' in log.action %}created{% else %}default{% endif %}">
+        <i class="fa-solid {% if log.action == 'login' %}fa-right-to-bracket{% elif log.action == 'logout' %}fa-right-from-bracket{% elif 'approved' in log.action %}fa-check{% elif 'rejected' in log.action %}fa-xmark{% elif 'added' in log.action %}fa-user-plus{% else %}fa-circle-dot{% endif %}"></i>
+      </div>
+      <div class="log-content">
+        <div class="log-description">
+          <strong>{{ log.actor.get_full_name|default:log.actor.username }}</strong>
+          — {{ log.description|default:log.action }}
+        </div>
+        <div class="log-meta">
+          <span><i class="fa-regular fa-clock"></i> {{ log.timestamp|timesince }} ago</span>
+          <span class="badge-action">{{ log.action }}</span>
+          {% if log.target_id %}
+          <span><i class="fa-solid fa-bullseye"></i> {{ log.target_type }}: {{ log.target_id }}</span>
+          {% endif %}
+          {% if log.ip_address %}
+          <span><i class="fa-solid fa-globe"></i> {{ log.ip_address }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-logs">
+    <i class="fa-solid fa-inbox"></i>
+    <h3 style="font-size: 18px; font-weight: 600; color: var(--primary-blue); margin-bottom: 8px;">No Activity Yet</h3>
+    <p style="font-size: 14px;">Admin actions will appear here as they happen.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

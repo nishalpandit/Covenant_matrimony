@@ -1,0 +1,196 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+{% block title %}Create Church — Super Admin{% endblock %}
+{% block nav_churches %}on{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Create New Church</h1>
+  <p class="header-subtitle">Provision a church and its Pastor account</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="two-column">
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header"><h3 class="card-title">New Church Registration</h3></div>
+      <div class="card-body">
+        <form method="POST" action="{% url 'sa_create_church' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          
+          <h4 style="margin-bottom: var(--space-4); color: var(--primary-blue); font-size: 16px;">1. Church Details</h4>
+          
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Church Name</label>
+            <input type="text" class="form-input" name="name" required>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">Pastor Name</label>
+              <input type="text" class="form-input" name="pastor_name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Denomination</label>
+              <select class="form-input" name="denomination">
+                  <option value="">Select Denomination</option>
+                  <option value="Assemblies of God (AG)">Assemblies of God (AG)</option>
+                  <option value="Indian Pentecostal Church of God (IPC)">Indian Pentecostal Church of God (IPC)</option>
+                  <option value="Sharon Fellowship Church">Sharon Fellowship Church</option>
+                  <option value="Church of God">Church of God</option>
+                  <option value="New Life Fellowship">New Life Fellowship</option>
+                  <option value="Full Gospel Church">Full Gospel Church</option>
+                  <option value="Independent Church">Independent Church</option>
+                  <option value="C&IG Mission">C&IG Mission</option>
+                  <option value="Hebron (Bakht Singh Fellowship)">Hebron (Bakht Singh Fellowship)</option>
+                  <option value="The Pentecostal Mission (TPM)">The Pentecostal Mission (TPM)</option>
+                  <option value="Church of South India (CSI)">Church of South India (CSI)</option>
+                  <option value="Church of North India (CNI)">Church of North India (CNI)</option>
+                  <option value="Baptist">Baptist</option>
+                  <option value="Methodist">Methodist</option>
+                  <option value="Lutheran">Lutheran</option>
+                  <option value="Seventh-day Adventist (SDA)">Seventh-day Adventist (SDA)</option>
+                  <option value="Brethren">Brethren</option>
+                  <option value="Evangelical Church">Evangelical Church</option>
+                  <option value="Anglican">Anglican</option>
+                  <option value="Presbyterian">Presbyterian</option>
+                  <option value="Mar Thoma">Mar Thoma</option>
+                  <option value="Orthodox">Orthodox</option>
+                  <option value="Jacobite">Jacobite</option>
+                  <option value="Roman Catholic">Roman Catholic</option>
+                  <option value="Syro-Malabar Catholic">Syro-Malabar Catholic</option>
+                  <option value="Syro-Malankara Catholic">Syro-Malankara Catholic</option>
+                  <option value="Non-Denominational">Non-Denominational</option>
+                  <option value="Other Denomination">Other Denomination</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">Mobile Number</label>
+              <input type="text" class="form-input" name="phone" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Number of Members</label>
+              <input type="number" class="form-input" name="member_count" value="0">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Full Church Address</label>
+            <textarea class="form-input" name="address" rows="2" required></textarea>
+          </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+              <div class="form-group">
+                <label class="form-label">City</label>
+                <select class="form-input" name="city" id="church_city" required>
+                  <option value="">-- Select City --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">State</label>
+                <select class="form-input" name="state" id="church_state" required>
+                  <option value="">-- Select State --</option>
+                </select>
+              </div>
+            </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Assign to Branch</label>
+            <select class="form-select" name="branch_id">
+              <option value="">-- Auto-assign (Nearest Branch) --</option>
+              {% for branch in branches %}
+              <option value="{{ branch.id }}">{{ branch.name }} ({{ branch.city }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">Pastor Photo (Optional)</label>
+              <input type="file" class="form-input" name="pastor_photo" accept="image/*">
+            </div>
+            <div class="form-group">
+              <label class="form-label">ID Proof / Aadhaar Card</label>
+              <input type="file" class="form-input" name="id_proof" required>
+            </div>
+          </div>
+
+          <hr style="border-top: 1px solid var(--border-light); margin: var(--space-6) 0;">
+          
+          <h4 style="margin-bottom: var(--space-4); color: var(--primary-blue); font-size: 16px;">2. Pastor Account Settings</h4>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">Pastor Username</label>
+              <input type="text" class="form-input" name="admin_username" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pastor Email</label>
+              <input type="email" class="form-input" name="admin_email" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-6);">
+            <label class="form-label">Initial Password</label>
+            <div style="position: relative;">
+              <input type="password" class="form-input" name="admin_password" placeholder="Set a secure initial password" style="padding-right: 42px; width: 100%;" required>
+              <button type="button" onclick="togglePasswordVisibility(this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 16px; padding: 4px;" title="Toggle password visibility">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: var(--space-3);">
+            <button type="submit" class="btn btn-gold" style="flex: 1;">Create Church & Pastor</button>
+            <a href="{% url 'sa_churches' %}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-circle-info" style="color: var(--gold); margin-right: 8px;"></i>Important</h3>
+      </div>
+      <div class="card-body">
+        <ul style="padding-left: 20px; color: var(--text-secondary); line-height: 1.6;">
+          <li>This form automatically creates the <strong>Church</strong> and the <strong>Pastor's login account</strong> in one go.</li>
+          <li>Make sure to securely share the <strong>Username</strong> and <strong>Initial Password</strong> with the Pastor.</li>
+          <li>The Church must be assigned to an existing Branch.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/india_states_cities.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const stateSelect = document.getElementById("church_state");
+    const citySelect = document.getElementById("church_city");
+    if(stateSelect && typeof indiaData !== "undefined") {
+        Object.keys(indiaData).sort().forEach(state => {
+            let opt = document.createElement("option");
+            opt.value = state;
+            opt.textContent = state;
+            stateSelect.appendChild(opt);
+        });
+        stateSelect.addEventListener("change", function() {
+            citySelect.innerHTML = '<option value="">-- Select City --</option>';
+            if(this.value && indiaData[this.value]) {
+                indiaData[this.value].sort().forEach(city => {
+                    let opt = document.createElement("option");
+                    opt.value = city;
+                    opt.textContent = city;
+                    citySelect.appendChild(opt);
+                });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

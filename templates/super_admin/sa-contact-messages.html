@@ -1,0 +1,359 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+
+{% block title %}Contact Messages{% endblock %}
+
+{% block nav_contact_messages %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .modal-backdrop-custom {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(4px);
+    z-index: 999998;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-backdrop-custom.active { display: block; }
+  
+  .modal-custom {
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    z-index: 999999;
+    max-height: 85vh;
+    width: 95%;
+    max-width: 650px;
+    border: 1px solid #e2e8f0;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.25s ease;
+  }
+  .modal-custom.active { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translate(-50%, -45%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+
+  .modal-header-custom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #f8fafc;
+    border-radius: 16px 16px 0 0;
+    flex-shrink: 0;
+  }
+  .modal-header-custom h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal-close {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #475569;
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+  .modal-close:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; transform: scale(1.05); }
+  .modal-body-custom {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+  }
+  .modal-footer-custom {
+    padding: 16px 24px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    background: #f8fafc;
+    border-radius: 0 0 16px 16px;
+    flex-shrink: 0;
+  }
+  
+  .message-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+  .message-meta-item label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 4px;
+    display: block;
+    letter-spacing: 0.5px;
+  }
+  .message-meta-item div {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    word-break: break-word;
+  }
+  
+  .message-content-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #334155;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+  }
+</style>
+{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Contact Messages</h1>
+  <p class="header-subtitle">View and manage messages from the Contact Us page.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+    <h3 style="margin: 0;">All Contact Messages</h3>
+    
+    <form method="GET" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0;">
+      <!-- Status Filter -->
+      <div style="position: relative;">
+        <select name="status" class="form-select" style="width: auto; min-width: 140px; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.02); font-weight: 500; height: 40px; margin: 0;" onchange="this.form.submit()">
+          <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Status</option>
+          <option value="new" {% if current_status == 'new' %}selected{% endif %}>New (Unread)</option>
+          <option value="read" {% if current_status == 'read' %}selected{% endif %}>Read</option>
+        </select>
+      </div>
+      
+      <!-- Month Filter -->
+      <div style="position: relative;">
+        <input type="month" name="month" class="form-control" style="border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.02); font-weight: 500; height: 40px; margin: 0;" value="{{ current_month }}" onchange="this.form.submit()">
+      </div>
+      
+      <!-- Search Input -->
+      <div style="display: flex; flex-direction: row; align-items: center; width: 320px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border-radius: 8px; overflow: hidden; border: 1px solid #cbd5e1; background: white; height: 40px; margin: 0;">
+        <span style="background: white; border: none; padding: 0 12px; color: #94a3b8; display: flex; align-items: center; height: 100%;">
+          <i class="fa-solid fa-search"></i>
+        </span>
+        <input type="text" name="q" placeholder="Search by name, email..." value="{{ search_query }}" style="border: none; box-shadow: none; padding: 0; margin: 0; font-weight: 500; font-size: 14px; height: 100%; flex: 1; outline: none; background: transparent;">
+        <button type="submit" style="background: #d4af37; color: white; border: none; font-weight: 600; padding: 0 20px; font-size: 14px; height: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 0;">Search</button>
+      </div>
+      
+      <!-- Reset Button -->
+      {% if search_query or current_status != 'all' or current_month %}
+        <a href="{% url 'sa_contact_messages' %}" class="btn" style="background: #fff1f2; color: #e11d48; padding: 6px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid #ffe4e6; display: inline-flex; align-items: center; gap: 6px; font-size: 14px;" title="Clear Filters">
+          <i class="fa-solid fa-rotate-left"></i> Reset
+        </a>
+      {% endif %}
+    </form>
+  </div>
+  
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Subject</th>
+          <th>Message</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for msg in messages %}
+        <tr class="{% if not msg.is_read %}fw-bold{% endif %}" style="{% if not msg.is_read %}background: #f8fafc;{% endif %}">
+          <td style="white-space: nowrap; font-size: 13px; color: #64748b;">{{ msg.created_at|date:"M d, Y" }} <br> <span style="font-size: 11px;">{{ msg.created_at|time:"h:i A" }}</span></td>
+          <td style="font-weight: 600; color: #0f172a;">{{ msg.name }}</td>
+          <td>{{ msg.email }}</td>
+          <td>{{ msg.phone|default:"-" }}</td>
+          <td>{{ msg.subject }}</td>
+          <td>
+            <div onclick="openMessageModal('{{ msg.name|escapejs }}', '{{ msg.email|escapejs }}', '{{ msg.phone|default:'-'|escapejs }}', '{{ msg.subject|escapejs }}', '{{ msg.message|escapejs }}', '{{ msg.created_at|date:'M d, Y h:i A'|escapejs }}', {% if not msg.is_read %}'?mark_read={{ msg.id }}'{% else %}null{% endif %})" style="max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; color: var(--primary-blue, #2563eb); font-weight: 500; text-decoration: underline;" title="Click to view full message">
+              <i class="fa-solid fa-envelope-open-text" style="margin-right: 6px; color: #64748b; text-decoration: none;"></i>{{ msg.message }}
+            </div>
+          </td>
+          <td>
+            {% if msg.is_read %}
+              <span class="badge" style="background: #ecfdf5; color: #059669; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">READ</span>
+            {% else %}
+              <span class="badge" style="background: #eef2ff; color: #4f46e5; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">NEW</span>
+            {% endif %}
+          </td>
+          <td style="white-space: nowrap;">
+            <button type="button" onclick="openMessageModal('{{ msg.name|escapejs }}', '{{ msg.email|escapejs }}', '{{ msg.phone|default:'-'|escapejs }}', '{{ msg.subject|escapejs }}', '{{ msg.message|escapejs }}', '{{ msg.created_at|date:'M d, Y h:i A'|escapejs }}', {% if not msg.is_read %}'?mark_read={{ msg.id }}'{% else %}null{% endif %})" style="background: #f1f5f9; color: #334155; padding: 5px 12px; font-size: 12px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer; font-weight: 600; margin-right: 6px; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+              <i class="fa-solid fa-eye" style="color: #64748b; margin-right: 4px;"></i> View
+            </button>
+            {% if not msg.is_read %}
+              <a href="?mark_read={{ msg.id }}" class="btn btn-sm" style="background: var(--primary-blue, #2563eb); color: white; padding: 5px 12px; font-size: 12px; border-radius: 6px; text-decoration: none; font-weight: 600; display: inline-block;">Mark Read</a>
+            {% else %}
+              <span style="color: #059669; font-size: 14px; margin-left: 4px;" title="Already Read"><i class="fa-solid fa-check-double"></i></span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 40px;">
+            <i class="fa-solid fa-envelope-open" style="font-size: 40px; color: #e2e8f0; margin-bottom: 15px; display: block;"></i>
+            <p style="color: #64748b; font-weight: 600; margin: 0; font-size: 15px;">No messages found.</p>
+            {% if search_query or current_status != 'all' %}
+            <a href="{% url 'sa_contact_messages' %}" style="display: inline-block; margin-top: 10px; color: var(--primary-blue); text-decoration: none; font-size: 13px; font-weight: 600;">Clear Filters</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div style="padding: 16px 24px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: white;">
+    <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;">
+      Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} items
+    </div>
+    <div style="display: flex; align-items: center; gap: 4px;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.tab %}&tab={{ request.GET.tab }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month }}{% endif %}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; color: var(--text-secondary); background: white; border: 1px solid var(--border-light);">
+        &lsaquo; Prev
+      </a>
+      {% endif %}
+      
+      <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; background: var(--gold); color: white; border: 1px solid var(--gold); box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);">{{ page_obj.number }}</span>
+      
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if request.GET.tab %}&tab={{ request.GET.tab }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month }}{% endif %}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; color: var(--text-secondary); background: white; border: 1px solid var(--border-light);">
+        Next &rsaquo;
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- View Message Modal -->
+<div class="modal-backdrop-custom" id="msgModalBackdrop" onclick="closeMsgModal()"></div>
+<div class="modal-custom" id="msgModal">
+  <div class="modal-header-custom">
+    <h3><i class="fa-solid fa-envelope" style="color: var(--gold, #d4af37);"></i> Contact Message Details</h3>
+    <button type="button" class="modal-close" onclick="closeMsgModal()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="modal-body-custom">
+    <div class="message-meta-grid">
+      <div class="message-meta-item">
+        <label><i class="fa-solid fa-user" style="margin-right: 4px;"></i> Sender Name</label>
+        <div id="modalMsgName"></div>
+      </div>
+      <div class="message-meta-item">
+        <label><i class="fa-solid fa-calendar-day" style="margin-right: 4px;"></i> Date Received</label>
+        <div id="modalMsgDate"></div>
+      </div>
+      <div class="message-meta-item">
+        <label><i class="fa-solid fa-envelope" style="margin-right: 4px;"></i> Email Address</label>
+        <div><a id="modalMsgEmail" href="#" style="color: #2563eb; text-decoration: underline;"></a></div>
+      </div>
+      <div class="message-meta-item">
+        <label><i class="fa-solid fa-phone" style="margin-right: 4px;"></i> Phone Number</label>
+        <div><a id="modalMsgPhone" href="#" style="color: #334155; text-decoration: none;"></a></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <label style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px; display: block; margin-bottom: 6px;"><i class="fa-solid fa-tag" style="margin-right: 4px;"></i> Subject</label>
+      <div id="modalMsgSubject" style="font-size: 16px; font-weight: 700; color: #0f172a; background: #f1f5f9; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0;"></div>
+    </div>
+
+    <div>
+      <label style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px; display: block; margin-bottom: 6px;"><i class="fa-solid fa-message" style="margin-right: 4px;"></i> Full Message</label>
+      <div id="modalMsgContent" class="message-content-box"></div>
+    </div>
+  </div>
+  <div class="modal-footer-custom">
+    <button type="button" onclick="closeMsgModal()" style="padding: 8px 18px; border-radius: 8px; border: 1px solid #cbd5e1; background: white; font-weight: 600; color: #475569; cursor: pointer;">Close</button>
+    <a id="modalMarkReadBtn" href="#" style="padding: 8px 20px; border-radius: 8px; background: var(--primary-blue, #2563eb); color: white; text-decoration: none; font-weight: 600; display: none; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25);"><i class="fa-solid fa-check"></i> Mark as Read</a>
+  </div>
+</div>
+<script>
+  function openMessageModal(name, email, phone, subject, message, dateStr, markReadUrl) {
+    document.getElementById('modalMsgName').innerText = name || '-';
+    document.getElementById('modalMsgDate').innerText = dateStr || '-';
+    
+    const emailElem = document.getElementById('modalMsgEmail');
+    emailElem.innerText = email || '-';
+    emailElem.href = email ? 'mailto:' + email : '#';
+    
+    const phoneElem = document.getElementById('modalMsgPhone');
+    phoneElem.innerText = phone || '-';
+    if (phone && phone !== '-') {
+      phoneElem.href = 'tel:' + phone;
+      phoneElem.style.color = '#2563eb';
+      phoneElem.style.textDecoration = 'underline';
+    } else {
+      phoneElem.href = '#';
+      phoneElem.style.color = '#334155';
+      phoneElem.style.textDecoration = 'none';
+    }
+    
+    document.getElementById('modalMsgSubject').innerText = subject || '-';
+    document.getElementById('modalMsgContent').innerText = message || '';
+    
+    const markReadBtn = document.getElementById('modalMarkReadBtn');
+    if (markReadUrl) {
+      markReadBtn.href = markReadUrl;
+      markReadBtn.style.display = 'inline-flex';
+    } else {
+      markReadBtn.style.display = 'none';
+    }
+    
+    document.getElementById('msgModalBackdrop').classList.add('active');
+    document.getElementById('msgModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  
+  function closeMsgModal() {
+    document.getElementById('msgModalBackdrop').classList.remove('active');
+    document.getElementById('msgModal').classList.remove('active');
+    document.body.style.overflow = 'auto';
+  }
+  
+  // Close modal on escape key
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      closeMsgModal();
+    }
+  });
+</script>
+{% endblock %}

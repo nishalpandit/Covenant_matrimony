@@ -1,0 +1,354 @@
+{% extends 'branch_admin/base.html' %}
+{% load static %}
+{% block title %}Verify Profile {{ profile.cm_id }} — Branch Admin{% endblock %}
+{% block nav_verification %}on{% endblock %}
+
+{% block header_left %}
+<div class="flex items-center gap-4">
+    <a href="{% url 'branch_admin_verification' %}" class="btn btn-icon btn-ghost">
+        <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    <div>
+        <h1 class="header-title">Verify Profile</h1>
+        <p class="header-subtitle">Reviewing CM-ID: {{ profile.cm_id }}</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- LEFT COLUMN: Profile Summary & Photos -->
+    <div class="lg:col-span-1 space-y-6">
+        <div class="premium-card text-center p-8">
+            <div class="relative inline-block mb-6">
+                {% if profile.profile_photo %}
+                <img src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}" class="w-40 h-40 rounded-2xl object-cover border-4 border-white shadow-xl mx-auto">
+                {% else %}
+                <div class="w-40 h-40 rounded-2xl bg-brand-blue/5 flex items-center justify-center border-4 border-white shadow-xl mx-auto">
+                    <i class="fa-solid fa-user text-6xl text-brand-gold/30"></i>
+                </div>
+                {% endif %}
+                <span class="absolute -bottom-2 -right-2 badge badge-pending shadow-lg px-4 py-1.5">{{ profile.get_status_display }}</span>
+            </div>
+            <h2 class="text-2xl font-bold text-brand-blue mb-1">{{ profile.full_name }}</h2>
+            <p class="text-brand-gold font-semibold mb-4">{{ profile.cm_id }}</p>
+            
+            <div class="grid grid-cols-2 gap-4 pt-6 border-t border-gray-100">
+                <div class="text-left">
+                    <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Gender</span>
+                    <p class="font-semibold text-gray-700">{{ profile.get_gender_display }}</p>
+                </div>
+                <div class="text-left">
+                    <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Age</span>
+                    <p class="font-semibold text-gray-700">{{ profile.age|default:"N/A" }} Yrs</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="premium-card">
+            <div class="card-header">
+                <h3 class="card-title">Payment Verification</h3>
+            </div>
+            <div class="p-6">
+                {% if subscription and subscription.payment_screenshot %}
+                <div class="rounded-xl overflow-hidden border border-gray-100 mb-4">
+                    <img src="{{ subscription.payment_screenshot.url }}" alt="Payment Proof" class="w-full h-auto cursor-pointer" onclick="window.open(this.src)">
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-500">Status:</span>
+                    <span class="font-bold text-brand-gold uppercase">{{ subscription.payment_status }}</span>
+                </div>
+                {% else %}
+                <div class="p-4 bg-gray-50 rounded-xl text-center text-gray-400">
+                    <i class="fa-solid fa-receipt text-3xl mb-2 opacity-30"></i>
+                    <p class="text-xs">No payment screenshot found</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Detailed Information & Actions -->
+    <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Complete Profile Details -->
+        <div class="premium-card">
+            <div class="card-header border-b border-gray-100">
+                <h3 class="card-title">Full Profile Details</h3>
+            </div>
+            <div class="p-8 space-y-8">
+                <!-- Section 1: Basic & Personal -->
+                <div>
+                    <h4 class="text-xs font-bold text-brand-gold uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span class="w-8 h-px bg-brand-gold/20"></span> Personal Information
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Full Name</span>
+                            <span class="font-semibold text-gray-700">{{ profile.full_name }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Phone</span>
+                            <span class="font-semibold text-gray-700">{{ profile.phone }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Email</span>
+                            <span class="font-semibold text-gray-700">{{ profile.email|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Date of Birth</span>
+                            <span class="font-semibold text-gray-700">{{ profile.date_of_birth }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Gender</span>
+                            <span class="font-semibold text-gray-700">{{ profile.get_gender_display }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Marital Status</span>
+                            <span class="font-semibold text-gray-700">{{ profile.get_marital_status_display }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Height</span>
+                            <span class="font-semibold text-gray-700">{{ profile.height }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Weight</span>
+                            <span class="font-semibold text-gray-700">{{ profile.weight|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Complexion</span>
+                            <span class="font-semibold text-gray-700">{{ profile.complexion|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Profile Created For</span>
+                            <span class="font-semibold text-gray-700 capitalize">{{ profile.profile_for }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Spiritual -->
+                <div>
+                    <h4 class="text-xs font-bold text-brand-gold uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span class="w-8 h-px bg-brand-gold/20"></span> Spiritual Details
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Denomination</span>
+                            <span class="font-semibold text-gray-700">{{ profile.denomination }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Parish / Church Name</span>
+                            <span class="font-semibold text-gray-700">{{ profile.church_name|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Is Baptized?</span>
+                            <span class="font-semibold text-gray-700">{% if profile.is_baptized %}Yes{% else %}No{% endif %}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Mother Tongue</span>
+                            <span class="font-semibold text-gray-700">{{ profile.mother_tongue|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Nationality</span>
+                            <span class="font-semibold text-gray-700">{{ profile.nationality }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Languages Known</span>
+                            <span class="font-semibold text-gray-700">{{ profile.languages_known|default:"—" }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Family -->
+                <div>
+                    <h4 class="text-xs font-bold text-brand-gold uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span class="w-8 h-px bg-brand-gold/20"></span> Family & Background
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Father's Name</span>
+                            <span class="font-semibold text-gray-700">{{ profile.father_name|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Father's Occupation</span>
+                            <span class="font-semibold text-gray-700">{{ profile.father_occupation|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Mother's Name</span>
+                            <span class="font-semibold text-gray-700">{{ profile.mother_name|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Mother's Occupation</span>
+                            <span class="font-semibold text-gray-700">{{ profile.mother_occupation|default:"—" }}</span>
+                        </div>
+                        <div class="md:col-span-2 pt-2">
+                            <span class="text-gray-400 text-sm block mb-1">Sibling Details</span>
+                            <p class="p-4 bg-gray-50 rounded-lg text-gray-700 italic border border-gray-100">
+                                {{ profile.sibling_details|default:"—" }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Education & Career -->
+                <div>
+                    <h4 class="text-xs font-bold text-brand-gold uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span class="w-8 h-px bg-brand-gold/20"></span> Education & Career
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Education</span>
+                            <span class="font-semibold text-gray-700">{{ profile.education|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Additional Qualifications</span>
+                            <span class="font-semibold text-gray-700">{{ profile.additional_qualifications|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Relocate After Marriage</span>
+                            <span class="font-semibold text-gray-700">{{ profile.willingness_to_relocate|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Profession</span>
+                            <span class="font-semibold text-gray-700">{{ profile.profession|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Job Title</span>
+                            <span class="font-semibold text-gray-700">{{ profile.job_title|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Company</span>
+                            <span class="font-semibold text-gray-700">{{ profile.company|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Monthly Income</span>
+                            <span class="font-semibold text-gray-700">{{ profile.monthly_income|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Work Location</span>
+                            <span class="font-semibold text-gray-700">{{ profile.work_location|default:"—" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 text-sm">Food Preference</span>
+                            <span class="font-semibold text-gray-700 capitalize">{{ profile.food_preference|default:"—" }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5: Bio & Preferences -->
+                <div>
+                    <h4 class="text-xs font-bold text-brand-gold uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span class="w-8 h-px bg-brand-gold/20"></span> Bio & Preferences
+                    </h4>
+                    <div class="space-y-6">
+                        <div>
+                            <span class="text-gray-400 text-sm block mb-2">About Me</span>
+                            <p class="p-4 bg-gray-50 rounded-lg text-gray-700 leading-relaxed border border-gray-100">{{ profile.about_me }}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 text-sm block mb-2">Partner Preferences</span>
+                            <p class="p-4 bg-gray-50 rounded-lg text-gray-700 leading-relaxed border border-gray-100">{{ profile.partner_preferences }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Photos for Viewing -->
+        <div class="premium-card mb-6">
+            <div class="card-header border-b border-gray-100">
+                <h3 class="card-title">Photos for Viewing</h3>
+            </div>
+            <div class="p-6">
+                {% if photos %}
+                <div class="flex flex-wrap gap-4">
+                    {% for doc in photos %}
+                    <div class="group relative rounded-xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-all" style="width: 120px;">
+                        <div style="width: 120px; height: 120px; overflow: hidden; position: relative;">
+                            <img src="{{ doc.file.url }}" alt="{{ doc.get_doc_type_display }}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-brand-blue/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center">
+                                <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-gold" style="font-size: 10px; padding: 4px 8px;">View Full</a>
+                            </div>
+                        </div>
+                        <div class="p-2 bg-white text-[10px] text-center font-bold text-gray-500 truncate uppercase border-t border-gray-100" title="{{ doc.get_doc_type_display }}">
+                            {{ doc.get_doc_type_display }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-12 text-gray-400">
+                    <i class="fa-solid fa-images text-4xl mb-3 opacity-20"></i>
+                    <p>No additional viewing photos uploaded yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Document Gallery -->
+        <div class="premium-card mb-6">
+            <div class="card-header border-b border-gray-100">
+                <h3 class="card-title">Uploaded Identity Documents</h3>
+            </div>
+            <div class="p-6">
+                {% if identity_documents %}
+                <div class="flex flex-wrap gap-4">
+                    {% for doc in identity_documents %}
+                    <div class="group relative rounded-xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-all" style="width: 120px;">
+                        <div style="width: 120px; height: 120px; overflow: hidden; position: relative;">
+                            <img src="{{ doc.file.url }}" alt="{{ doc.get_doc_type_display }}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-brand-blue/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center">
+                                <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-gold" style="font-size: 10px; padding: 4px 8px;">View Full</a>
+                            </div>
+                        </div>
+                        <div class="p-2 bg-white text-[10px] text-center font-bold text-gray-500 truncate uppercase border-t border-gray-100" title="{{ doc.get_doc_type_display }}">
+                            {{ doc.get_doc_type_display }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-12 text-gray-400">
+                    <i class="fa-solid fa-folder-open text-4xl mb-3 opacity-20"></i>
+                    <p>No verification documents uploaded yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Action Toolbar (Verification Actions on bottom) -->
+        <div class="premium-card p-6 bg-gradient-to-r from-brand-blue to-brand-accent">
+            <div class="flex flex-wrap items-center justify-between gap-6">
+                <div>
+                    <h3 class="text-white font-bold text-lg">Verification Actions</h3>
+                    <p class="text-blue-100 text-sm opacity-80">Decide the status of this profile</p>
+                </div>
+                <div class="flex gap-3">
+                    <form method="POST" class="inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="request_docs">
+                        <button type="submit" class="btn bg-white/10 hover:bg-white/20 text-white border-white/20 flex items-center gap-2">
+                            <i class="fa-solid fa-file-signature"></i> Request Docs
+                        </button>
+                    </form>
+                    <form method="POST" class="inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+                        <button type="submit" class="btn bg-red-500/10 hover:bg-red-500/20 text-red-100 border-red-500/20 flex items-center gap-2">
+                            <i class="fa-solid fa-xmark"></i> Reject
+                        </button>
+                    </form>
+                    <form method="POST" class="inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="btn bg-brand-gold hover:bg-yellow-500 text-brand-blue font-bold flex items-center gap-2 shadow-lg transform hover:-translate-y-1 transition-all">
+                            <i class="fa-solid fa-check-double"></i> Approve & Verify
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

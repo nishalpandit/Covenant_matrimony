@@ -1,0 +1,157 @@
+{% extends 'branch_admin/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — Branch Admin{% endblock %}
+
+{% block nav_dashboard %}on{% endblock %}
+
+{% block header_left %}
+<div>
+<h1 class="header-title" id="greeting">Welcome Back, <span class="username-highlight">{% if request.user.staff_profile.branch.relationship_manager_name %}{{ request.user.staff_profile.branch.relationship_manager_name }}{% elif request.user.staff_profile.branch.name %}{{ request.user.staff_profile.branch.name }}{% else %}{{ request.user.first_name|default:request.user.username }}{% endif %}</span>!</h1>
+  <p class="header-subtitle">Branch Operations Overview</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Quick Stats -->
+<div class="stats-grid">
+  <div class="stat-card total-profiles">
+    <div class="stat-icon-wrapper blue">
+      <i class="fa-solid fa-users"></i>
+    </div>
+    <div class="stat-card-info">
+      <span class="stat-label">Total Profiles</span>
+      <h2 class="stat-number">{{ total_profiles }}</h2>
+      <span class="stat-trend neutral">In this branch</span>
+    </div>
+  </div>
+
+  <div class="stat-card verified-members">
+    <div class="stat-icon-wrapper green">
+      <i class="fa-solid fa-check-circle"></i>
+    </div>
+    <div class="stat-card-info">
+      <span class="stat-label">Verified Members</span>
+      <h2 class="stat-number">{{ verified_profiles }}</h2>
+      <span class="stat-trend positive">Fully verified</span>
+    </div>
+  </div>
+
+  <div class="stat-card active-matches">
+    <div class="stat-icon-wrapper gold">
+      <i class="fa-solid fa-heart"></i>
+    </div>
+    <div class="stat-card-info">
+      <span class="stat-label">Active Matches</span>
+      <h2 class="stat-number">{{ active_matches }}</h2>
+      <span class="stat-trend neutral">In pipeline</span>
+    </div>
+  </div>
+</div>
+
+<div class="two-column">
+  <!-- Main Column -->
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header">
+        <h3 class="card-title">Recent Registrations</h3>
+        <a href="{% url 'branch_admin_profiles' %}" class="btn btn-sm btn-ghost">View All</a>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>CM-ID</th>
+              <th>Member Name</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for profile in recent_profiles %}
+            <tr>
+              <td><span class="mono-id">{{ profile.cm_id }}</span></td>
+              <td><strong>{{ profile.full_name }}</strong></td>
+              <td>
+                <span class="badge {% if profile.status == 'verified' %}badge-verified{% elif profile.status == 'pending' %}badge-pending{% elif profile.status == 'rejected' %}badge-rejected{% else %}badge-new{% endif %}">
+                  {{ profile.get_status_display }}
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" style="text-align: center; padding: 32px; color: var(--text-muted);">
+                <i class="fa-solid fa-inbox" style="font-size: 24px; opacity: 0.3; display: block; margin-bottom: 8px;"></i>
+                No profiles in your branch yet
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="premium-card">
+      <div class="card-header">
+        <h3 class="card-title">Upcoming Meetings</h3>
+        <a href="{% url 'branch_admin_meetings' %}" class="btn btn-sm btn-ghost">View Calendar</a>
+      </div>
+      <div class="card-body">
+        <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+          {% for meeting in upcoming_meetings %}
+          <div style="display: flex; gap: var(--space-4); align-items: flex-start; padding-bottom: var(--space-4); border-bottom: 1px solid var(--border-light);">
+            <div style="width: 50px; text-align: center; background: var(--primary-blue-pale); padding: 8px; border-radius: var(--radius-md);">
+              <div style="font-size: 10px; font-weight: 700; color: var(--primary-blue); text-transform: uppercase;">{{ meeting.date|date:"M" }}</div>
+              <div style="font-size: 18px; font-weight: 700; color: var(--primary-blue);">{{ meeting.date|date:"d" }}</div>
+            </div>
+            <div>
+              <div style="font-weight: 600; color: var(--primary-blue);">{{ meeting.match }}</div>
+              <div style="font-size: var(--text-xs); color: var(--text-muted); margin-top: 2px;">
+                <i class="fa-solid fa-clock" style="margin-right: 4px;"></i> {{ meeting.time|time:"g:i A" }} • <i class="fa-solid fa-location-dot" style="margin-left: 8px; margin-right: 4px;"></i> {{ meeting.location }}
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div style="text-align: center; padding: 24px; color: var(--text-muted);">
+            <i class="fa-solid fa-calendar-xmark" style="font-size: 24px; opacity: 0.3; display: block; margin-bottom: 8px;"></i>
+            No upcoming meetings
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Column -->
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header">
+        <h3 class="card-title">Quick Actions</h3>
+      </div>
+      <div class="card-body" style="display: flex; flex-direction: column; gap: var(--space-3);">
+        <a href="{% url 'branch_admin_matches' %}" class="quick-action-btn">
+          <i class="fa-solid fa-heart-circle-check"></i>
+          <span>Match Pipeline</span>
+        </a>
+
+        <a href="{% url 'branch_admin_churches' %}" class="quick-action-btn">
+          <i class="fa-solid fa-church"></i>
+          <span>Churches</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Greeting
+  (function () { 
+    var h = new Date().getHours(); 
+    var g = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening'; 
+    var greetingEl = document.getElementById('greeting');
+    var name = "{% if request.user.staff_profile.branch.relationship_manager_name %}{{ request.user.staff_profile.branch.relationship_manager_name|escapejs }}{% elif request.user.staff_profile.branch.name %}{{ request.user.staff_profile.branch.name|escapejs }}{% else %}{{ request.user.first_name|default:request.user.username|escapejs }}{% endif %}";
+    if (greetingEl) greetingEl.innerHTML = g + ', <span class="username-highlight">' + name + '</span>!'; 
+  })();
+</script>
+{% endblock %}

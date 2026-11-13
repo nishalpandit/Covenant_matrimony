@@ -1,0 +1,104 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+{% block title %}Manage Subscription Plans — Super Admin{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Manage Subscription Plans</h1>
+  <p class="header-subtitle">Edit pricing, features, and plan details shown to users</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="plans-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding-top: 16px;">
+  
+  {% for plan in plans %}
+  <div class="premium-card" style="margin-top: 12px;">
+    
+    <div class="card-header" style="border-bottom: 1px solid var(--border-light); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+      <h3 class="card-title" style="display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px;">
+        <i class="{{ plan.icon }}" style="color: var(--gold); font-size: 18px;"></i>
+        {{ plan.name }}
+      </h3>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="font-size: 12px; color: {% if plan.is_active %}#10b981{% else %}#ef4444{% endif %}; font-weight: 600;">
+          {% if plan.is_active %}Active{% else %}Inactive{% endif %}
+        </div>
+        {% if plan.is_popular %}
+          <span style="background: var(--gold); color: white; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">Most Popular</span>
+        {% endif %}
+      </div>
+    </div>
+    
+    <div style="padding: 16px;">
+      <form method="POST" action="{% url 'sa_manage_plans' %}">
+        {% csrf_token %}
+        <input type="hidden" name="plan_id" value="{{ plan.id }}">
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Plan Name</label>
+            <input type="text" name="name" value="{{ plan.name }}" class="form-control" required style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Price (₹)</label>
+            <input type="number" step="0.01" name="price" value="{{ plan.price }}" class="form-control" required style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Duration</label>
+            <input type="text" name="duration" value="{{ plan.duration }}" class="form-control" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;" placeholder="e.g. 3 Months">
+          </div>
+          <div>
+            <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Icon (FA)</label>
+            <input type="text" name="icon" value="{{ plan.icon }}" class="form-control" required style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Button Text</label>
+          <input type="text" name="button_text" value="{{ plan.button_text }}" class="form-control" required style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Features (Enabled) - Pipe | Separated</label>
+          <textarea name="features" class="form-control" rows="2" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 12px; resize: vertical;">{{ plan.features }}</textarea>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Disabled Features (with ✗) - Pipe | Separated</label>
+          <textarea name="disabled_features" class="form-control" rows="1" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 12px; resize: vertical;">{{ plan.disabled_features }}</textarea>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding: 8px; background: var(--bg-body); border-radius: 6px; border: 1px dashed var(--border-light);">
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">
+            <input type="checkbox" name="is_popular" {% if plan.is_popular %}checked{% endif %} style="width: 14px; height: 14px; accent-color: var(--gold);">
+            "Most Popular"
+          </label>
+          
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">
+            <input type="checkbox" name="is_active" {% if plan.is_active %}checked{% endif %} style="width: 14px; height: 14px; accent-color: #10b981;">
+            Active
+          </label>
+        </div>
+        
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <label style="font-size: 11px; font-weight: 600; color: var(--text-muted);">Sort:</label>
+            <input type="number" name="sort_order" value="{{ plan.sort_order }}" style="width: 50px; padding: 4px; border: 1px solid var(--border-light); border-radius: 4px; font-size: 12px;">
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="background: var(--primary-blue); color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;">
+            <i class="fa-solid fa-floppy-disk" style="margin-right: 4px;"></i> Save
+          </button>
+        </div>
+        
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+  
+</div>
+{% endblock %}

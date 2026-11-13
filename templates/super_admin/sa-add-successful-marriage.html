@@ -1,0 +1,67 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+{% block title %}Record Successful Marriage — Super Admin{% endblock %}
+{% block nav_successful_marriages %}on{% endblock %}
+{% block header_left %}<div><h1 class="header-title">Record Marriage</h1><p class="header-subtitle">Select a matched bride and groom to finalize</p></div>{% endblock %}
+
+{% block content %}
+<div class="two-column">
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header"><h3 class="card-title">Successful Marriage Form</h3></div>
+      <div class="card-body">
+        <form method="POST" action="{% url 'sa_add_successful_marriage' %}">
+          {% csrf_token %}
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Select Bride (Female)</label>
+            <select class="form-select" name="bride_id" required>
+              <option value="">-- Select Bride --</option>
+              {% for bride in brides %}
+              <option value="{{ bride.id }}">{{ bride.cm_id }} - {{ bride.full_name }} ({{ bride.age|default:'N/A' }} yrs)</option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Select Groom (Male)</label>
+            <select class="form-select" name="groom_id" required>
+              <option value="">-- Select Groom --</option>
+              {% for groom in grooms %}
+              <option value="{{ groom.id }}">{{ groom.cm_id }} - {{ groom.full_name }} ({{ groom.age|default:'N/A' }} yrs)</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Date of Marriage (Optional)</label>
+            <input type="date" class="form-input" name="marriage_date">
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-6);">
+            <label class="form-label">Success Notes / Testimony (Optional)</label>
+            <textarea class="form-input" name="notes" rows="3" placeholder="Any beautiful testimony or notes regarding this match?"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-gold w-100">Record Successful Marriage</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-lightbulb" style="color: var(--gold); margin-right: 8px;"></i>Important Guidelines</h3>
+      </div>
+      <div class="card-body">
+        <ul style="padding-left: 20px; color: var(--text-secondary); line-height: 1.6;">
+          <li>Select a Bride and a Groom from the list. The list includes profiles that have not been marked as closed.</li>
+          <li>Once you record this marriage, both the bride and groom profiles will be <strong>Closed</strong>.</li>
+          <li>They will <strong>no longer appear</strong> in active match-making lists or dropdowns.</li>
+          <li>This action helps maintain the platform's success metrics and keeps the active user pool clean.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

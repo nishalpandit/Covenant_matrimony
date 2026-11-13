@@ -1,0 +1,141 @@
+{% extends 'User_dashboard/base_dashboard.html' %}
+
+{% block title %}My Matches — Covenant Christian Matrimony{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-heart" style="color:var(--gold-500);margin-right:10px"></i> My Matches</h2>
+    <p>Matches proposed by the Admin. Once both you and your partner accept, the Pastor will coordinate a meeting.</p>
+</div>
+
+<div class="section-tabs-row">
+    <button class="section-tab active" onclick="switchMatchTab('all', this)">All Matches <span class="tab-count" id="countAll"></span></button>
+    <button class="section-tab" onclick="switchMatchTab('mutual', this)">Mutual Matches <span class="tab-count" id="countMutual"></span></button>
+</div>
+
+<div id="matchesContainer">
+    <!-- Rendered via JS -->
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let currentMatchTab = 'all';
+
+function switchMatchTab(tab, btnElement) {
+    currentMatchTab = tab;
+    document.querySelectorAll('.section-tab').forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+    renderMatchesList();
+}
+
+function acceptMatch(matchId) {
+    window.location.href = `/dashboard/matches/${matchId}/accept/`;
+}
+
+function declineMatch(matchId) {
+    if (confirm("Are you sure you want to decline this match?")) {
+        window.location.href = `/dashboard/matches/${matchId}/decline/`;
+    }
+}
+
+function renderMatchesList() {
+    const state = dbState; // Use fresh dbState directly
+    const oppositeProfiles = getOppositeProfiles();
+    
+    const suggested = [];
+    const interestsReceived = [];
+    const interestsSent = [];
+    const mutualMatches = [];
+    
+    oppositeProfiles.forEach(p => {
+        if (state.mutualMatches.includes(p.id)) {
+            mutualMatches.push(p);
+        } else if (state.interestsReceived.includes(p.id)) {
+            interestsReceived.push(p);
+        } else if (state.interestsSent.includes(p.id)) {
+            interestsSent.push(p);
+        } else if (state.suggestedMatches.includes(p.id)) {
+            suggested.push(p);
+        }
+    });
+
+    const countAllElem = document.getElementById('countAll');
+    if (countAllElem) countAllElem.textContent = `(${suggested.length + interestsReceived.length + interestsSent.length})`;
+    
+    const countMutualElem = document.getElementById('countMutual');
+    if (countMutualElem) countMutualElem.textContent = `(${mutualMatches.length})`;
+    
+    const container = document.getElementById('matchesContainer');
+    let html = '';
+    
+    // Helper to override buildCard actions without touching app.js
+    function customBuildCard(p, context) {
+        let originalHtml = buildCard(p, context);
+        // Replace match_id with profile id since our new backend takes target_id
+        originalHtml = originalHtml.replace(/acceptMatch\([^\)]+\)/g, `acceptMatch(${p.id})`);
+        originalHtml = originalHtml.replace(/declineMatch\([^\)]+\)/g, `declineMatch(${p.id})`);
+        return originalHtml;
+    }
+    
+    if (currentMatchTab === 'all') {
+        if (interestsReceived.length > 0) {
+            html += `<h3 style="margin-top: 20px; margin-bottom: 15px; color: var(--blue-900);">Interests Received</h3>`;
+            html += `<div class="profile-list">`;
+            html += interestsReceived.map(p => customBuildCard(p, 'proposal')).join('');
+            html += `</div>`;
+        }
+        
+        if (suggested.length > 0) {
+            html += `<h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--blue-900);">Suggested Matches</h3>`;
+            html += `<p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 20px;">These profiles match your preferences.</p>`;
+            html += `<div class="profile-list">`;
+            html += suggested.map(p => {
+                // For suggestions, we want to show Send Interest button
+                let card = buildCard(p, 'other'); // 'other' defaults to standard view
+                // Make sure the action says "Send Interest" and goes to accept route
+                card = card.replace(/sendInterest\([^\)]+\)/g, `acceptMatch(${p.id})`);
+                card = card.replace(/Connect Now/g, 'Send Interest');
+                return card;
+            }).join('');
+            html += `</div>`;
+        }
+        
+        if (interestsSent.length > 0) {
+            html += `<h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--blue-900);">Interests Sent (Pending)</h3>`;
+            html += `<div class="profile-list">`;
+            html += interestsSent.map(p => customBuildCard(p, 'pending')).join('');
+            html += `</div>`;
+        }
+    } else if (currentMatchTab === 'mutual') {
+        if (mutualMatches.length > 0) {
+            html += `<div class="profile-list" style="margin-top: 20px;">`;
+            html += mutualMatches.map(p => customBuildCard(p, 'mutual')).join('');
+            html += `</div>`;
+        }
+    }
+    
+    if (html === '') {
+        html = `
+            <div class="empty-state" style="text-align: center; padding: 40px;">
+                <i class="fas fa-heart" style="font-size: 40px; color: var(--gray-300); margin-bottom: 15px;"></i>
+                <h4 style="font-size: 18px; color: var(--black-800); margin-bottom: 10px;">No ${currentMatchTab === 'mutual' ? 'Mutual Matches' : 'Matches'} Found</h4>
+                <p style="color: var(--gray-500);">${currentMatchTab === 'mutual' ? "You don't have any mutual matches yet. Keep sending interests!" : "We couldn't find any profiles that strictly match your preferences at the moment."}</p>
+            </div>
+        `;
+    }
+    
+    container.innerHTML = html;
+}
+
+function init() {
+    initState();
+    updateBadges();
+    updateSidebarStats();
+    renderMatchesList();
+}
+
+init();
+</script>
+{% endblock %}

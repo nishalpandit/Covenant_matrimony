@@ -1,0 +1,135 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+{% block title %}Edit Branch — Super Admin{% endblock %}
+{% block nav_branches %}on{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Edit Branch</h1>
+  <p class="header-subtitle">Update details for {{ branch.name }}</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="two-column">
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header"><h3 class="card-title">Branch Details</h3></div>
+      <div class="card-body">
+        <form method="POST" action="{% url 'sa_edit_branch' branch.id %}">
+          {% csrf_token %}
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Branch Name</label>
+            <input type="text" class="form-input" name="name" value="{{ branch.name }}" placeholder="e.g. Mumbai Central" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Relationship Manager Name</label>
+            <input type="text" class="form-input" name="relationship_manager_name" value="{{ branch.relationship_manager_name|default:'' }}" placeholder="e.g. John Doe">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">City</label>
+              <select class="form-input" name="city" id="branch_city" data-original="{{ branch.city }}" required>
+                <option value="{{ branch.city }}">{{ branch.city }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">State</label>
+              <select class="form-input" name="state" id="branch_state" data-original="{{ branch.state }}" required>
+                <option value="{{ branch.state }}">{{ branch.state }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Phone (Optional)</label>
+            <input type="text" class="form-input" name="phone" value="{{ branch.phone|default:'' }}">
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Address (Optional)</label>
+            <textarea class="form-input" name="address" rows="2">{{ branch.address|default:'' }}</textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-6); display: flex; align-items: center; gap: var(--space-2);">
+            <input type="checkbox" name="is_active" id="branch_is_active" {% if branch.is_active %}checked{% endif %} style="width: 18px; height: 18px;">
+            <label class="form-label" for="branch_is_active" style="margin: 0;">Branch is Active</label>
+          </div>
+
+          <div style="display: flex; gap: var(--space-3);">
+            <button type="submit" class="btn btn-gold" style="flex: 1;">Save Changes</button>
+            <a href="{% url 'sa_branches' %}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-circle-info" style="color: var(--gold); margin-right: 8px;"></i>Important</h3>
+      </div>
+      <div class="card-body">
+        <ul style="padding-left: 20px; color: var(--text-secondary); line-height: 1.6;">
+          <li>Deactivating a branch hides it from the auto-assignment logic used during registration, but does <strong>not</strong> remove existing staff, churches, or profiles already linked to it.</li>
+          <li>Use the toggle on the branch list for a quick Active/Inactive switch — this page is for editing the branch's details.</li>
+          <li>To permanently remove a branch, use the Delete action on the branch list instead.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/india_states_cities.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const stateSelect = document.getElementById("branch_state");
+    const citySelect = document.getElementById("branch_city");
+    const originalState = stateSelect.getAttribute("data-original");
+    const originalCity = citySelect.getAttribute("data-original");
+
+    if (stateSelect && typeof indiaData !== "undefined") {
+        stateSelect.innerHTML = '<option value="">-- Select State --</option>';
+        Object.keys(indiaData).sort().forEach(state => {
+            let opt = document.createElement("option");
+            opt.value = state;
+            opt.textContent = state;
+            if (state === originalState) opt.selected = true;
+            stateSelect.appendChild(opt);
+        });
+
+        function populateCities(stateValue, cityValue) {
+            citySelect.innerHTML = '<option value="">-- Select City --</option>';
+            if (stateValue && indiaData[stateValue]) {
+                indiaData[stateValue].sort().forEach(city => {
+                    let opt = document.createElement("option");
+                    opt.value = city;
+                    opt.textContent = city;
+                    if (city === cityValue) opt.selected = true;
+                    citySelect.appendChild(opt);
+                });
+            }
+            // Keep the original city selectable even if it's not in the static list
+            if (cityValue && !Array.from(citySelect.options).some(o => o.value === cityValue)) {
+                let opt = document.createElement("option");
+                opt.value = cityValue;
+                opt.textContent = cityValue + " (Current)";
+                opt.selected = true;
+                citySelect.appendChild(opt);
+            }
+        }
+
+        if (originalState) {
+            populateCities(originalState, originalCity);
+        }
+
+        stateSelect.addEventListener("change", function() {
+            populateCities(this.value, "");
+        });
+    }
+});
+</script>
+{% endblock %}

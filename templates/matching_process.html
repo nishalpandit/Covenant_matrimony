@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}How Our Matching Process Works - Covenant Matrimony{% endblock %}
+
+{% block content %}
+<style>
+    .page-header { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%) !important; }
+</style>
+
+<!-- Page Header -->
+<div class="page-header position-relative overflow-hidden" style="padding: 120px 0 80px 0;">
+    <div class="container text-center position-relative z-1">
+        <h1 class="display-3 fw-bold text-white mb-3">Matching Process</h1>
+        <p class="lead text-white-50 mb-0" style="letter-spacing: 2px; text-transform: uppercase; font-size: 0.9rem;">
+            How Our Matching Process Works
+        </p>
+    </div>
+</div>
+
+<!-- MATCHING PROCESS STEPS -->
+<section class="cv-process-section" id="process" style="background-color:#fafbfc; padding:clamp(3rem,8vw,6rem) 0;">
+    <div class="container">
+        <div class="cv-section-head text-center mb-5" data-aos="fade-up">
+            <span class="cv-badge" style="background:rgba(212,170,4,0.1); color:#D4AA04; padding:8px 20px;
+                border-radius:50px; font-weight:700; font-size:0.9rem; letter-spacing:1.5px;
+                text-transform:uppercase; display:inline-block; margin-bottom:15px;">Our Process</span>
+            <h2 style="font-weight:800; color:#111827; line-height:1.2;">
+                The Matching <span class="cv-text-gradient" style="color:#D4AA04">Process</span>
+            </h2>
+            <p style="font-size:clamp(0.95rem,1.5vw,1.2rem); color:#475569; margin-top:20px;
+                       max-width:700px; margin-left:auto; margin-right:auto;">
+                A dedicated and prayerful journey to finding your life partner.
+            </p>
+        </div>
+
+        <div class="row justify-content-center g-4">
+            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="0">
+                <div class="process-card p-0">
+                    <img src="{% static 'img/card_01_submit_your_profile.png' %}" alt="Submit Your Profile" class="img-fluid w-100" style="object-fit: cover; border-radius: 20px 20px 0 0;">
+                    <div class="p-4">
+                        <h3 class="process-title" style="font-size: 1.25rem;">1. Submit Your Profile</h3>
+                        <p class="process-desc mb-0">Create your profile by providing accurate personal, family, spiritual, and partner preference details</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="process-card p-0">
+                    <img src="{% static 'img/card_02_prayer_support.png' %}" alt="Prayer Support" class="img-fluid w-100" style="object-fit: cover; border-radius: 20px 20px 0 0;">
+                    <div class="p-4">
+                        <h3 class="process-title" style="font-size: 1.25rem;">2. Prayer Support</h3>
+                        <p class="process-desc mb-0">Every registered member is covered in prayer. We seek God's guidance and wisdom in finding the right life partner according to His will.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="process-card p-0">
+                    <img src="{% static 'img/card_03_profile_verification.png' %}" alt="Profile Verification" class="img-fluid w-100" style="object-fit: cover; border-radius: 20px 20px 0 0;">
+                    <div class="p-4">
+                        <h3 class="process-title" style="font-size: 1.25rem;">3. Profile Verification</h3>
+                        <p class="process-desc mb-0">To maintain authenticity and trust, profiles undergo careful verification including age, education, and church recommendation checks.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="0">
+                <div class="process-card p-0">
+                    <img src="{% static 'img/card_04_pre_martial_training.png' %}" alt="Pre-Marital Training" class="img-fluid w-100" style="object-fit: cover; border-radius: 20px 20px 0 0;">
+                    <div class="p-4">
+                        <h3 class="process-title" style="font-size: 1.25rem;">4. Pre-Marital Training</h3>
+                        <p class="process-desc mb-0">Members receive biblical guidance and practical teaching on marriage, communication, responsibility, family life, and building a Christ-centered relationship.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="process-card p-0">
+                    <img src="{% static 'img/card_05_receive_suitable_matches.png' %}" alt="Receive Suitable Matches" class="img-fluid w-100" style="object-fit: cover; border-radius: 20px 20px 0 0;">
+                    <div class="p-4">
+                        <h3 class="process-title" style="font-size: 1.25rem;">5. Receive Suitable Matches</h3>
+                        <p class="process-desc mb-0">Based on your profile details and preferences, suitable matches are carefully shared with you through the admin panel for further consideration.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="process-card p-0">
+                    <img src="{% static 'img/card_06_express_interest.png' %}" alt="Express Interest" class="img-fluid w-100" style="object-fit: cover; border-radius: 20px 20px 0 0;">
+                    <div class="p-4">
+                        <h3 class="process-title" style="font-size: 1.25rem;">6. Express Interest</h3>
+                        <p class="process-desc mb-0">Once you find a suitable profile, you can express your interest and take the next step prayerfully with proper guidance and support.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="process-card p-0">
+                    <img src="{% static 'img/card_07_family_meeting.png' %}" alt="Family Meeting" class="img-fluid w-100" style="object-fit: cover; border-radius: 20px 20px 0 0;">
+                    <div class="p-4">
+                        <h3 class="process-title" style="font-size: 1.25rem;">7. Family Meeting</h3>
+                        <p class="process-desc mb-0">After mutual interest, we help arrange a family meeting with pastoral guidance to ensure clarity, respect, and meaningful communication between both families.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .process-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 40px 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(0, 0, 0, 0.02);
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .process-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 50px rgba(212, 170, 4, 0.1);
+        border-color: rgba(212, 170, 4, 0.2);
+    }
+
+    .process-step-num {
+        position: absolute;
+        top: -15px;
+        right: -10px;
+        font-size: 8rem;
+        font-weight: 900;
+        color: rgba(212, 170, 4, 0.04);
+        line-height: 1;
+        z-index: -1;
+        transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        user-select: none;
+    }
+
+    .process-card:hover .process-step-num {
+        color: rgba(212, 170, 4, 0.08);
+        transform: scale(1.05) translate(-10px, 10px);
+    }
+
+    .process-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, rgba(212, 170, 4, 0.1), rgba(212, 170, 4, 0.05));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: #D4AA04;
+        margin-bottom: 25px;
+        transition: all 0.4s ease;
+        border: 1px solid rgba(212, 170, 4, 0.1);
+    }
+
+    .process-card:hover .process-icon {
+        background: linear-gradient(135deg, #D4AA04, #b89400);
+        color: #ffffff;
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 10px 20px rgba(212, 170, 4, 0.3);
+        border-color: transparent;
+    }
+
+    .process-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 15px;
+    }
+
+    .process-card:hover .process-title {
+        color: #000;
+    }
+
+    .process-desc {
+        color: #64748b;
+        font-size: 1.05rem;
+        line-height: 1.7;
+        margin: 0;
+        flex-grow: 1;
+    }
+
+    .process-card-horizontal {
+        flex-direction: row;
+        align-items: center;
+        padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.5rem, 5vw, 3.75rem);
+    }
+
+    .process-card-horizontal .process-step-num {
+        top: 50%;
+        right: 30px;
+        transform: translateY(-50%);
+        font-size: clamp(6rem, 10vw, 12rem);
+    }
+
+    .process-card-horizontal:hover .process-step-num {
+        transform: translateY(-50%) scale(1.05) translate(-10px, 0);
+    }
+
+    @media (max-width: 767.98px) {
+        .process-card {
+            padding: 30px 20px;
+        }
+
+        .process-card-horizontal {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .process-card-horizontal .process-step-num {
+            top: -15px;
+            right: -10px;
+            transform: none;
+            font-size: 8rem;
+        }
+
+        .process-card-horizontal:hover .process-step-num {
+            transform: scale(1.05) translate(-10px, 10px);
+        }
+    }
+</style>
+
+{% endblock %}

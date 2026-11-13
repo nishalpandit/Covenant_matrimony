@@ -1,0 +1,299 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+{% block title %}Verify Profile {{ profile.cm_id }} — Super Admin{% endblock %}
+{% block nav_verifications %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Flexbox & layout utility overrides for consistency with custom CSS */
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  .detail-label {
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .detail-value {
+    font-weight: 600;
+    color: var(--primary-blue-dark);
+  }
+  .bio-box {
+    padding: var(--space-4);
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-light);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .profile-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+  }
+  @media (max-width: 768px) {
+    .profile-details-grid {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .grid-full-width {
+      grid-column: span 1 !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block header_left %}
+<div style="display: flex; align-items: center; gap: 16px;">
+  <a href="{% url 'sa_verifications' %}" class="btn btn-secondary btn-sm" style="padding: 8px 12px; border-radius: 8px;">
+    <i class="fa-solid fa-arrow-left"></i>
+  </a>
+  <div>
+    <h1 class="header-title">Verify Profile</h1>
+    <p class="header-subtitle">Reviewing CM-ID: {{ profile.cm_id }} ({{ profile.get_user_type_display }})</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  
+  <!-- LEFT COLUMN: Profile Summary & Photos -->
+  <div class="col-12 col-lg-4">
+    <div class="premium-card text-center" style="padding: var(--space-6); margin-bottom: var(--space-4);">
+      <div style="position: relative; display: inline-block; margin-bottom: var(--space-4);">
+        {% if profile.profile_photo %}
+        <img src="{{ profile.profile_photo.url }}" alt="{{ profile.full_name }}" style="width: 150px; height: 150px; border-radius: 20px; object-fit: cover; border: 4px solid white; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+        {% else %}
+        <div style="width: 150px; height: 150px; border-radius: 20px; background: rgba(79, 70, 229, 0.05); display: flex; align-items: center; justify-content: center; border: 4px solid white; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+          <i class="fa-solid fa-user" style="font-size: 60px; color: rgba(212, 175, 55, 0.3);"></i>
+        </div>
+        {% endif %}
+        <span class="badge badge-pending" style="position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); box-shadow: 0 4px 10px rgba(0,0,0,0.1); padding: 6px 12px;">{{ profile.get_status_display }}</span>
+      </div>
+      <h2 style="font-size: 20px; font-weight: 800; color: var(--primary-blue-dark); margin-bottom: 4px;">{{ profile.full_name }}</h2>
+      <p style="color: var(--gold); font-weight: 700; font-family: var(--font-mono); margin-bottom: 20px;">{{ profile.cm_id }}</p>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 16px; border-top: 1px solid var(--border-light);">
+        <div style="text-align: left;">
+          <span style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Gender</span>
+          <p style="font-weight: 700; color: var(--text-secondary); margin: 0;">{{ profile.get_gender_display }}</p>
+        </div>
+        <div style="text-align: left;">
+          <span style="font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Age</span>
+          <p style="font-weight: 700; color: var(--text-secondary); margin: 0;">{{ profile.age|default:"N/A" }} Yrs</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment screenshot -->
+    <div class="premium-card">
+      <div class="card-header">
+        <h3 class="card-title">Payment Verification</h3>
+      </div>
+      <div style="padding: var(--space-4);">
+        {% if subscription and subscription.payment_screenshot %}
+        <div style="border-radius: 12px; overflow: hidden; border: 1px solid var(--border-light); margin-bottom: 12px;">
+          <img src="{{ subscription.payment_screenshot.url }}" alt="Payment Proof" style="width: 100%; height: auto; cursor: pointer;" onclick="window.open(this.src)">
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
+          <span style="color: var(--text-muted);">Status:</span>
+          <span style="font-weight: 800; color: var(--gold); text-transform: uppercase;">{{ subscription.payment_status }}</span>
+        </div>
+        {% else %}
+        <div style="padding: var(--space-4); background: var(--surface); border-radius: 12px; text-align: center; color: var(--text-muted);">
+          <i class="fa-solid fa-receipt" style="font-size: 30px; margin-bottom: 8px; opacity: 0.3;"></i>
+          <p style="font-size: 12px; margin: 0;">No payment receipt found</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Detailed Profile Information & Action Form -->
+  <div class="col-12 col-lg-8">
+    
+    <!-- Complete Profile Details -->
+    <div class="premium-card" style="margin-bottom: 24px;">
+      <div class="card-header">
+        <h3 class="card-title">Full Profile Details</h3>
+      </div>
+      <div style="padding: 24px; display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Personal Information -->
+        <div>
+          <h4 style="font-size: 12px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px; margin-bottom: 12px;">Personal Information</h4>
+          <div class="profile-details-grid">
+            <div class="detail-row"><span class="detail-label">Full Name</span><span class="detail-value">{{ profile.full_name }}</span></div>
+            <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value">{{ profile.phone }}</span></div>
+            <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">{{ profile.email|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Date of Birth</span><span class="detail-value">{{ profile.date_of_birth }}</span></div>
+            <div class="detail-row"><span class="detail-label">Gender</span><span class="detail-value">{{ profile.get_gender_display }}</span></div>
+            <div class="detail-row"><span class="detail-label">Marital Status</span><span class="detail-value">{{ profile.get_marital_status_display }}</span></div>
+            <div class="detail-row"><span class="detail-label">Height</span><span class="detail-value">{{ profile.height }}</span></div>
+            <div class="detail-row"><span class="detail-label">Weight</span><span class="detail-value">{{ profile.weight|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Complexion</span><span class="detail-value">{{ profile.complexion|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Profile Created For</span><span class="detail-value" style="text-transform: capitalize;">{{ profile.profile_for }}</span></div>
+            <div class="detail-row"><span class="detail-label">Physical Disability</span><span class="detail-value">{{ profile.physical_disability|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Current Address</span><span class="detail-value">{{ profile.current_address|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Permanent Address</span><span class="detail-value">{{ profile.permanent_address|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">City</span><span class="detail-value">{{ profile.city|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">State</span><span class="detail-value">{{ profile.state|default:"—" }}</span></div>
+            <div class="detail-row grid-full-width" style="grid-column: span 2; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;"><span class="detail-label">Hobbies and Interests</span><span class="detail-value" style="font-weight: 500;">{{ profile.hobbies_interests|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Family Values</span><span class="detail-value">{{ profile.family_values|default:"—" }}</span></div>
+          </div>
+        </div>
+
+        <!-- Spiritual Details -->
+        <div>
+          <h4 style="font-size: 12px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px; margin-bottom: 12px;">Spiritual Details</h4>
+          <div class="profile-details-grid">
+            <div class="detail-row"><span class="detail-label">Denomination</span><span class="detail-value">{{ profile.denomination }}</span></div>
+            <div class="detail-row"><span class="detail-label">Parish / Church Name</span><span class="detail-value">{{ profile.church_name|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Is Baptized?</span><span class="detail-value">{% if profile.is_baptized %}Yes{% else %}No{% endif %}</span></div>
+            <div class="detail-row"><span class="detail-label">Mother Tongue</span><span class="detail-value">{{ profile.mother_tongue|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Nationality</span><span class="detail-value">{{ profile.nationality }}</span></div>
+            <div class="detail-row"><span class="detail-label">Languages Known</span><span class="detail-value">{{ profile.languages_known|default:"—" }}</span></div>
+          </div>
+        </div>
+
+        <!-- Family Information -->
+        <div>
+          <h4 style="font-size: 12px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px; margin-bottom: 12px;">Family Details</h4>
+          <div class="profile-details-grid">
+            <div class="detail-row"><span class="detail-label">Father's Name</span><span class="detail-value">{{ profile.father_name|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Father's Occupation</span><span class="detail-value">{{ profile.father_occupation|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Mother's Name</span><span class="detail-value">{{ profile.mother_name|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Mother's Occupation</span><span class="detail-value">{{ profile.mother_occupation|default:"—" }}</span></div>
+            <div class="detail-row grid-full-width" style="grid-column: span 2; flex-direction: column; align-items: flex-start; border: none; padding-bottom: 0; margin-bottom: 0;"><span class="detail-label" style="margin-bottom: 6px;">Sibling Details</span><span class="detail-value" style="font-weight: normal; font-size: 13.5px; color: var(--text-secondary);">{{ profile.sibling_details|default:"—" }}</span></div>
+            <div class="detail-row grid-full-width" style="grid-column: span 2; flex-direction: column; align-items: flex-start; border: none; padding-bottom: 0; margin-bottom: 0;"><span class="detail-label" style="margin-bottom: 6px;">Family Background</span><span class="detail-value" style="font-weight: normal; font-size: 13.5px; color: var(--text-secondary);">{{ profile.family_background|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Native Place</span><span class="detail-value">{{ profile.native_place|default:"—" }}</span></div>
+            <div class="detail-row grid-full-width" style="grid-column: span 2; flex-direction: column; align-items: flex-start; border: none; padding-bottom: 0; margin-bottom: 0;"><span class="detail-label" style="margin-bottom: 6px;">Family's Current Address</span><span class="detail-value" style="font-weight: normal; font-size: 13.5px; color: var(--text-secondary);">{{ profile.family_current_address|default:"—" }}</span></div>
+          </div>
+        </div>
+
+        <!-- Education & Career -->
+        <div>
+          <h4 style="font-size: 12px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px; margin-bottom: 12px;">Education & Career</h4>
+          <div class="profile-details-grid">
+            <div class="detail-row"><span class="detail-label">Education</span><span class="detail-value">{{ profile.education|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Additional Qualifications</span><span class="detail-value">{{ profile.additional_qualifications|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Relocate After Marriage</span><span class="detail-value">{{ profile.willingness_to_relocate|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Profession</span><span class="detail-value">{{ profile.profession|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Job Title</span><span class="detail-value">{{ profile.job_title|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Company</span><span class="detail-value">{{ profile.company|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Monthly Income</span><span class="detail-value">{{ profile.monthly_income|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Work Location</span><span class="detail-value">{{ profile.work_location|default:"—" }}</span></div>
+            <div class="detail-row"><span class="detail-label">Food Preference</span><span class="detail-value" style="text-transform: capitalize;">{{ profile.food_preference|default:"—" }}</span></div>
+          </div>
+        </div>
+
+        <!-- Bio & Preferences -->
+        <div>
+          <h4 style="font-size: 12px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px; margin-bottom: 12px;">Bio & Preferences</h4>
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div>
+              <span class="detail-label" style="display: block; margin-bottom: 6px;">About Me</span>
+              <div class="bio-box">{{ profile.about_me }}</div>
+            </div>
+            <div>
+              <span class="detail-label" style="display: block; margin-bottom: 6px;">Partner Preferences</span>
+              <div class="bio-box">{{ profile.partner_preferences }}</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Photos for Viewing -->
+    <div class="premium-card" style="margin-bottom: 24px;">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-images" style="color: var(--gold); margin-right: 8px;"></i> Photos for Viewing</h3>
+      </div>
+      <div style="padding: 20px;">
+        {% if photos %}
+        <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+          {% for doc in photos %}
+          <div style="width: 120px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-light); box-shadow: 0 4px 6px rgba(0,0,0,0.02); background: white; transition: 0.2s; display: flex; flex-direction: column;">
+            <div style="width: 120px; height: 120px; overflow: hidden; position: relative;">
+              <img src="{{ doc.file.url }}" alt="{{ doc.get_doc_type_display }}" style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;" onclick="window.open(this.src)">
+            </div>
+            <div style="padding: 6px; text-align: center; border-top: 1px solid var(--border-light); background: #f8fafc;">
+              <div style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-bottom: 2px;" title="{{ doc.get_doc_type_display }}">{{ doc.get_doc_type_display }}</div>
+              <a href="{{ doc.file.url }}" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 8px; padding: 2px 6px; line-height: 1;">Open <i class="fa-solid fa-external-link" style="font-size: 7px; margin-left: 1px;"></i></a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+          <i class="fa-solid fa-images" style="font-size: 36px; opacity: 0.2; display: block; margin-bottom: 8px;"></i>
+          <p style="font-size: 13px; margin: 0;">No additional viewing photos uploaded yet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Document Gallery -->
+    <div class="premium-card" style="margin-bottom: 24px;">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-file-shield" style="color: var(--gold); margin-right: 8px;"></i> Uploaded Identity Documents</h3>
+      </div>
+      <div style="padding: 20px;">
+        {% if identity_documents %}
+        <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+          {% for doc in identity_documents %}
+          <div style="width: 120px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-light); box-shadow: 0 4px 6px rgba(0,0,0,0.02); background: white; transition: 0.2s; display: flex; flex-direction: column;">
+            <div style="width: 120px; height: 120px; overflow: hidden; position: relative;">
+              <img src="{{ doc.file.url }}" alt="{{ doc.get_doc_type_display }}" style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;" onclick="window.open(this.src)">
+            </div>
+            <div style="padding: 6px; text-align: center; border-top: 1px solid var(--border-light); background: #f8fafc;">
+              <div style="font-size: 9px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-bottom: 2px;" title="{{ doc.get_doc_type_display }}">{{ doc.get_doc_type_display }}</div>
+              <a href="{{ doc.file.url }}" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 8px; padding: 2px 6px; line-height: 1;">Open <i class="fa-solid fa-external-link" style="font-size: 7px; margin-left: 1px;"></i></a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+          <i class="fa-solid fa-folder-open" style="font-size: 36px; opacity: 0.2; display: block; margin-bottom: 8px;"></i>
+          <p style="font-size: 13px; margin: 0;">No verification documents uploaded yet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Action Panel (Verification decision on bottom) -->
+    <div class="premium-card" style="background: linear-gradient(135deg, var(--primary-blue-dark) 0%, #1e1b4b 100%); color: white; padding: 24px; border: none; margin-bottom: 24px;">
+      <form method="POST" style="display: flex; flex-direction: column; gap: 16px;">
+        {% csrf_token %}
+        <div>
+          <h3 style="color: white; font-weight: 800; font-size: 18px; margin-bottom: 4px;">Verification Decision</h3>
+          <p style="color: rgba(255,255,255,0.7); font-size: 13px; margin: 0;">Review documents offline and confirm below</p>
+        </div>
+        <div>
+          <label style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: rgba(255,255,255,0.6); display: block; margin-bottom: 6px;">Notes / Rejection Reason</label>
+          <textarea name="notes" placeholder="Enter reason for rejection or approval remarks..." style="width: 100%; min-height: 80px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white; padding: 12px; font-size: 13px; outline: none; transition: 0.2s;" onfocus="this.style.borderColor='var(--gold)';" onblur="this.style.borderColor='rgba(255,255,255,0.2)';"></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap;">
+          <button type="submit" name="action" value="request_docs" class="btn btn-secondary" style="background: rgba(255,255,255,0.15); border: none; color: white;">
+            <i class="fa-solid fa-file-signature me-1"></i> Request Docs
+          </button>
+          <button type="submit" name="action" value="reject" class="btn btn-danger">
+            <i class="fa-solid fa-xmark me-1"></i> Reject Profile
+          </button>
+          <button type="submit" name="action" value="approve" class="btn" style="background: var(--gold); color: var(--primary-blue-dark); font-weight: 700;">
+            <i class="fa-solid fa-check-double me-1"></i> Approve & Verify
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

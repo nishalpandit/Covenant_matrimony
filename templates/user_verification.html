@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Verification — Covenant Matrimony</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #0f172a;
+            --gold: #b8860b;
+            --white: #ffffff;
+            --text-muted: #64748b;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'DM Sans', sans-serif;
+            background: #f8fafc;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .container {
+            max-width: 500px;
+            padding: 40px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .icon-circle {
+            width: 100px;
+            height: 100px;
+            background: #f0fdf4;
+            color: #16a34a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 24px;
+        }
+        .icon-circle.pending {
+            background: #fffbeb;
+            color: #d97706;
+        }
+        .icon-circle.rejected {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--primary-blue);
+            margin-bottom: 12px;
+        }
+        p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 32px;
+            background: var(--primary-blue);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: var(--gold);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if profile.status == 'rejected' %}
+            <div class="icon-circle rejected">
+                <i class="fa-solid fa-circle-xmark"></i>
+            </div>
+            <h1>Verification Rejected</h1>
+            <p>Your account verification has been rejected by the Super Admin. Please contact support or the branch office for further assistance.</p>
+        {% elif profile.status == 'closed' %}
+            <div class="icon-circle rejected">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h1>Account Closed</h1>
+            <p>Your account has been deactivated or closed. If you believe this is a mistake, please contact our support team.</p>
+        {% else %}
+            <div class="icon-circle pending">
+                <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+            <h1>Verification Pending</h1>
+            <p>Your account is currently under review by our Super Admin. This process ensures the safety and authenticity of our community. Please check back later.</p>
+        {% endif %}
+        
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <a href="{% url 'logout_view' %}" class="btn">Logout</a>
+            <a href="javascript:location.reload();" style="color: var(--text-muted); font-size: 14px; text-decoration: none;"><i class="fa-solid fa-rotate-right"></i> Refresh Status</a>
+        </div>
+    </div>
+</body>
+</html>

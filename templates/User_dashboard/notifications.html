@@ -1,0 +1,130 @@
+{% extends 'User_dashboard/base_dashboard.html' %}
+
+{% block title %}Alerts — Covenant Christian Matrimony{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-bell" style="color:var(--gold-500);margin-right:10px"></i> Alerts</h2>
+    <p>Recent activity, profile views, and interest updates</p>
+</div>
+
+<div class="section-tabs-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <button class="section-tab active">All Notifications <span class="tab-count" id="notifCount"></span></button>
+    <button class="pca-btn pca-chat" onclick="markAllAsRead()" style="padding: 8px 16px; font-size:12px; margin-bottom:10px;"><i class="fas fa-check-double"></i> Mark all as read</button>
+</div>
+
+<div class="profile-list" id="notifList"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function renderNotifications() {
+    const state = getState();
+    const list = state.notifications || [];
+    
+    document.getElementById('notifCount').textContent = '(' + list.length + ')';
+    
+    const container = document.getElementById('notifList');
+    if (list.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-bell-slash"></i>
+                <h4>No notifications yet</h4>
+                <p>We'll alert you here when there is activity on your profile.</p>
+            </div>
+        `;
+    } else {
+        container.innerHTML = list.map((n, idx) => {
+            const unreadClass = n.unread ? 'unread' : '';
+            let iconClass = 'nd-match';
+            let icon = 'fa-heart';
+            if (n.type === 'interest') {
+                iconClass = 'nd-interest';
+                icon = 'fa-paper-plane';
+            } else if (n.type === 'view') {
+                iconClass = 'nd-view';
+                icon = 'fa-eye';
+            } else if (n.type === 'accept') {
+                iconClass = 'nd-accept';
+                icon = 'fa-check-double';
+            }
+            
+            return `
+            <div class="notif-item ${unreadClass}" onclick="markAsRead(${idx})" style="cursor: pointer; transition: background 0.2s; position: relative;">
+                <div class="notif-dot ${iconClass}"><i class="fas ${icon}"></i></div>
+                <div class="notif-body">
+                    <h4 style="font-weight: ${n.unread ? '700' : '500'};">${n.text}</h4>
+                    <p>${n.time}</p>
+                </div>
+                ${n.unread ? '<div style="width: 8px; height: 8px; background: var(--blue-500); border-radius: 50%; align-self: center; margin-left: 10px; flex-shrink: 0;"></div>' : ''}
+            </div>`;
+        }).join('');
+    }
+}
+
+function markAsRead(idx) {
+    const state = getState();
+    const notif = state.notifications[idx];
+    if (notif && notif.unread) {
+        notif.unread = false;
+        saveState(state);
+        updateBadges();
+        renderNotifications();
+        
+        // Notify backend
+        fetch('/dashboard/notifications/mark-read/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ ids: [notif.id] })
+        }).catch(err => console.error(err));
+        
+        showToast('Notification marked as read', 'fa-check');
+    }
+}
+
+function markAllAsRead() {
+    const state = getState();
+    let updated = false;
+    let ids = [];
+    state.notifications.forEach(n => {
+        if (n.unread) {
+            n.unread = false;
+            ids.push(n.id);
+            updated = true;
+        }
+    });
+    
+    if (updated) {
+        saveState(state);
+        updateBadges();
+        renderNotifications();
+        
+        // Notify backend
+        fetch('/dashboard/notifications/mark-read/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ ids: ids })
+        }).catch(err => console.error(err));
+        
+        showToast('All notifications marked as read', 'fa-check-double');
+    } else {
+        showToast('No unread notifications', 'fa-info-circle');
+    }
+}
+
+function init() {
+    initState();
+    updateBadges();
+    updateSidebarStats();
+    renderNotifications();
+}
+
+init();
+</script>
+{% endblock %}

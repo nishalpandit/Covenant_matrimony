@@ -1,0 +1,48 @@
+{% extends 'church_admin/base.html' %}
+{% load static %}
+{% block title %}Meetings — Pastor Portal{% endblock %}
+{% block nav_meetings %}active{% endblock %}
+
+{% block header_left %}
+<h1 class="header-title">Scheduled Meetings</h1>
+{% endblock %}
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <h3 class="card-title">Meetings Assigned to You</h3>
+    <a href="{% url 'church_admin_create_meeting' %}" class="btn btn-primary" style="background: var(--gold); color: white; border-radius: 8px; padding: 8px 16px; text-decoration: none; font-size: 13px; font-weight: 600;">
+      <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Schedule Meeting
+    </a>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead><tr><th>Match</th><th>Date</th><th>Time</th><th>Location</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for meeting in meetings %}
+        <tr>
+          <td><strong>{{ meeting.match.profile_groom.full_name }} & {{ meeting.match.profile_bride.full_name }}</strong></td>
+          <td>{{ meeting.date|date:"M d, Y" }}</td>
+          <td>{{ meeting.time|time:"g:i A" }}</td>
+          <td>{{ meeting.location }}</td>
+          <td><span class="badge {% if meeting.status == 'completed' %}badge-verified{% elif meeting.status == 'cancelled' %}badge-rejected{% else %}badge-pending{% endif %}">{{ meeting.get_status_display }}</span></td>
+          <td>
+            {% if meeting.status == 'scheduled' %}
+            <form method="POST" action="{% url 'church_admin_update_meeting' meeting.id %}" style="display: flex; gap: var(--space-2); align-items: center;">
+              {% csrf_token %}
+              <input type="text" name="feedback" class="form-input" placeholder="Feedback..." style="width: 150px; padding: 4px 8px; min-height: unset; height: 32px;" required>
+              <button type="submit" class="btn btn-sm btn-gold">Complete</button>
+            </form>
+            {% else %}
+              <span style="font-size: var(--text-xs); color: var(--text-muted);">{{ meeting.feedback|default:"No feedback"|truncatechars:30 }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 48px; color: var(--text-muted);"><i class="fa-solid fa-calendar" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i><p style="font-weight: 600;">No meetings assigned</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1287 @@
+{% extends 'User_dashboard/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}My Profile — Covenant Christian Matrimony{% endblock %}
+
+{% block extra_head %}
+<style>
+    .profile-input,
+    .profile-select,
+    .profile-textarea {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid var(--gray-300);
+        border-radius: 6px;
+        font-size: 13.5px;
+        font-family: 'Inter', sans-serif;
+        color: var(--gray-800);
+        background-color: var(--white);
+        outline: none;
+        box-sizing: border-box;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        margin-top: 5px;
+    }
+
+    .profile-input:focus,
+    .profile-select:focus,
+    .profile-textarea:focus {
+        border-color: var(--blue-500);
+        box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+    }
+
+    .profile-textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .pdc-grid {
+        margin-bottom: 8px;
+    }
+
+    @media (max-width: 768px) {
+        .pdc-item-full {
+            grid-column: span 1 !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+    <div class="page-header" style="margin-bottom: 0;">
+        <h2><i class="fas fa-user-edit" style="color:var(--gold-500);margin-right:10px"></i> My Profile</h2>
+        <p>Manage your details, preferences, and account settings</p>
+    </div>
+    <div>
+        <button id="btnEdit" class="pca-btn pca-chat" onclick="toggleEditMode(true)" style="padding: 10px 20px;"><i class="fas fa-edit"></i> Edit Profile</button>
+        <div id="editActions" style="display: none; gap: 10px;">
+            <button class="pca-btn pca-accept" onclick="saveProfile()"><i class="fas fa-check"></i> Save Changes</button>
+            <button class="pca-btn pca-decline" onclick="toggleEditMode(false)"><i class="fas fa-times"></i> Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Header Details -->
+<div class="profile-page-header">
+    <div class="profile-page-avatar" id="profilePageAvatar">U</div>
+    <div class="profile-page-info">
+        <h2 id="profilePageName">{{ profile.full_name }}</h2>
+        <p id="profilePageTagline">{{ profile.profession|default:'Matrimony Member' }} | {{ profile.work_location|default:profile.branch_city }}</p>
+        {% with active_plan=profile.subscriptions.first.plan %}
+        {% if active_plan == 'silver' %}
+        <span class="mem-badge" style="background: #e2e8f0; color: #475569;">Silver Member</span>
+        {% elif active_plan == 'premium' %}
+        <span class="mem-badge" style="background: var(--gold-100); color: var(--gold-700);">Gold Member</span>
+        {% elif active_plan == 'diamond' %}
+        <span class="mem-badge" style="background: rgba(59, 130, 246, 0.1); color: #2563eb;">Diamond Member</span>
+        {% else %}
+        <span class="mem-badge">Free Member</span>
+        {% endif %}
+        {% endwith %}
+    </div>
+</div>
+
+<!-- Photo Privacy & Visibility Card -->
+<div class="profile-details-card" id="cardPhotoPrivacy" style="border-left: 4px solid var(--gold-500); margin-bottom: 24px;">
+    <div class="pdc-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <span><i class="fas fa-shield-halved" style="color:var(--gold-500); margin-right:8px;"></i> Profile Photo Visibility & Privacy</span>
+        <span id="privacyStatusBadge" class="mem-badge" style="padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; {% if profile.is_photo_blurred %}background:#fee2e2; color:#991b1b; border:1px solid #fecaca;{% else %}background:#d1fae5; color:#065f46; border:1px solid #a7f3d0;{% endif %}">
+            <i class="fas {% if profile.is_photo_blurred %}fa-eye-slash{% else %}fa-eye{% endif %}" style="margin-right:4px;"></i>
+            <span>{% if profile.is_photo_blurred %}Blurred to Others{% else %}Visible / Unblurred (Default){% endif %}</span>
+        </span>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 8px 0;">
+        <div style="flex: 1; min-width: 260px;">
+            <p style="margin: 0 0 6px; font-size: 14.5px; font-weight: 600; color: var(--gray-800);">Control how other members view your profile photo</p>
+            <p style="margin: 0; font-size: 13px; color: var(--gray-600); line-height: 1.5;" id="privacyStatusDescription">
+                {% if profile.is_photo_blurred %}
+                Your profile photo is currently <strong>blurred</strong> to other users searching for matches. Only mutual matches can view it unblurred.
+                {% else %}
+                Your profile photo is currently <strong>visible (unblurred)</strong> to other members looking for matches. This is the default setting.
+                {% endif %}
+            </p>
+        </div>
+        <div>
+            <button type="button" class="pca-btn" id="btnTogglePhotoPrivacy" onclick="togglePhotoBlur()" style="padding: 10px 20px; font-weight: 600; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; {% if profile.is_photo_blurred %}background:var(--blue-600); color:white; border:none;{% else %}background:var(--white); color:var(--gray-800); border:1px solid var(--gray-300);{% endif %}">
+                <i class="fas {% if profile.is_photo_blurred %}fa-eye{% else %}fa-eye-slash{% endif %}"></i>
+                <span id="btnTogglePhotoPrivacyText">{% if profile.is_photo_blurred %}Show Photo (Unblur){% else %}Blur My Profile Photo{% endif %}</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Card 1: Personal Details -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-user"></i> Personal Details</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Full Name</label>
+            <div id="c-view-fullName"><p id="v-fullName">{{ profile.full_name }}</p></div>
+            <div id="c-edit-fullName" style="display: none;"><input type="text" id="i-fullName" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Date of Birth</label>
+            <div id="c-view-dob"><p id="v-dob">{% if profile.date_of_birth %}{{ profile.date_of_birth|date:'M d, Y' }} ({{ profile.age }} yrs){% else %}Not specified{% endif %}</p></div>
+            <div id="c-edit-dob" style="display: none;"><input type="date" id="i-dob" class="profile-input" value="{{ profile.date_of_birth|date:'Y-m-d' }}"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Height</label>
+            <div id="c-view-height"><p id="v-height">{{ profile.height|default:'Not specified' }}</p></div>
+            <div id="c-edit-height" style="display: none;">
+                <select id="i-height" class="profile-select">
+                    <option value="">Select Height</option>
+                    <option value="4'0&quot;">4'0"</option>
+                    <option value="4'6&quot;">4'6"</option>
+                    <option value="5'0&quot;">5'0"</option>
+                    <option value="5'2&quot;">5'2"</option>
+                    <option value="5'4&quot;">5'4"</option>
+                    <option value="5'6&quot;">5'6"</option>
+                    <option value="5'8&quot;">5'8"</option>
+                    <option value="5'10&quot;">5'10"</option>
+                    <option value="6'0&quot;">6'0"</option>
+                    <option value="6'2&quot;">6'2"</option>
+                    <option value="6'4&quot;">6'4"</option>
+                    <option value="6'6&quot;">6'6"</option>
+                    <option value="6'8&quot;">6'8"</option>
+                    <option value="7'0&quot;">7'0"</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Weight</label>
+            <div id="c-view-weight"><p id="v-weight">{{ profile.weight|default:'Not specified' }}</p></div>
+            <div id="c-edit-weight" style="display: none;"><input type="text" id="i-weight" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Complexion</label>
+            <div id="c-view-complexion"><p id="v-complexion">{{ profile.complexion|default:'Not specified' }}</p></div>
+            <div id="c-edit-complexion" style="display: none;">
+                <select id="i-complexion" class="profile-select">
+                    <option value="">Select Complexion</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Wheatish">Wheatish</option>
+                    <option value="Dark">Dark</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Marital Status</label>
+            <div id="c-view-maritalStatus"><p id="v-maritalStatus">{{ profile.get_marital_status_display|default:'Not specified' }}</p></div>
+            <div id="c-edit-maritalStatus" style="display: none;">
+                <select id="i-maritalStatus" class="profile-select">
+                    <option value="never_married">Never Married</option>
+                    <option value="divorced">Divorced</option>
+                    <option value="widowed">Widowed</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Food Preference</label>
+            <div id="c-view-foodPreference"><p id="v-foodPreference">{{ profile.get_food_preference_display|default:'Not specified' }}</p></div>
+            <div id="c-edit-foodPreference" style="display: none;">
+                <select id="i-foodPreference" class="profile-select">
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="non_vegetarian">Non-Vegetarian</option>
+                    <option value="eggetarian">Eggetarian</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Mother Tongue</label>
+            <div id="c-view-motherTongue"><p id="v-motherTongue">{{ profile.mother_tongue|default:'Not specified' }}</p></div>
+            <div id="c-edit-motherTongue" style="display: none;"><input type="text" id="i-motherTongue" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Physical Disability</label>
+            <div id="c-view-physicalDisability"><p id="v-physicalDisability">{{ profile.physical_disability|default:'None' }}</p></div>
+            <div id="c-edit-physicalDisability" style="display: none;"><input type="text" id="i-physicalDisability" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Current Address</label>
+            <div id="c-view-currentAddress"><p id="v-currentAddress">{{ profile.current_address|default:'Not specified' }}</p></div>
+            <div id="c-edit-currentAddress" style="display: none;"><textarea id="i-currentAddress" class="profile-textarea" style="min-height: 40px;"></textarea></div>
+        </div>
+        <div class="pdc-item">
+            <label>Permanent Address</label>
+            <div id="c-view-permanentAddress"><p id="v-permanentAddress">{{ profile.permanent_address|default:'Not specified' }}</p></div>
+            <div id="c-edit-permanentAddress" style="display: none;"><textarea id="i-permanentAddress" class="profile-textarea" style="min-height: 40px;"></textarea></div>
+        </div>
+        <div class="pdc-item">
+            <label>State</label>
+            <div id="c-view-state"><p id="v-state">{{ profile.state|default:'Not specified' }}</p></div>
+            <div id="c-edit-state" style="display: none;">
+                <select id="i-state" class="profile-select" data-original="{{ profile.state|default:'' }}">
+                    <option value="">Select State</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>City</label>
+            <div id="c-view-city"><p id="v-city">{{ profile.city|default:'Not specified' }}</p></div>
+            <div id="c-edit-city" style="display: none;">
+                <select id="i-city" class="profile-select" data-original="{{ profile.city|default:'' }}">
+                    <option value="">Select City</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Hobbies and Interests</label>
+            <div id="c-view-hobbiesInterests"><p id="v-hobbiesInterests">{{ profile.hobbies_interests|default:'Not specified' }}</p></div>
+            <div id="c-edit-hobbiesInterests" style="display: none;"><textarea id="i-hobbiesInterests" class="profile-textarea"></textarea></div>
+        </div>
+        <div class="pdc-item">
+            <label>Family Values</label>
+            <div id="c-view-familyValues"><p id="v-familyValues">{{ profile.family_values|default:'Not specified' }}</p></div>
+            <div id="c-edit-familyValues" style="display: none;">
+                <select id="i-familyValues" class="profile-select">
+                    <option value="">Select Family Values</option>
+                    <option value="Traditional">Traditional</option>
+                    <option value="Moderate">Moderate</option>
+                    <option value="Liberal">Liberal</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Gender</label>
+            <div id="c-view-gender"><p id="v-gender">{{ profile.gender|title }}</p></div>
+            <div id="c-edit-gender" style="display: none;">
+                <select id="i-gender" class="profile-select">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Profile Photo</label>
+            <div id="c-view-photo">
+                <div id="v-photo-img-wrap" style="margin-top: 5px; position:relative; display:inline-block;" oncontextmenu="return false;" ondragstart="return false;">
+                    {% if profile.profile_photo %}
+                    <img id="v-photo-img" src="{{ profile.profile_photo.url }}" draggable="false" oncontextmenu="return false;" onmousedown="return false;" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--gray-300);">
+                    <div class="photo-protection-shield"></div>
+                    {% else %}
+                    <p style="color: var(--gray-400); font-style: italic; margin-top: 5px;">No photo uploaded</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div id="c-edit-photo" style="display: none;">
+                <input type="file" id="i-photo" class="profile-input" accept="image/*" onchange="previewPhoto(event)">
+                <div id="edit-photo-preview-wrap" style="margin-top: 5px; display: none; position:relative;" oncontextmenu="return false;">
+                    <img id="edit-photo-preview" draggable="false" oncontextmenu="return false;" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--gray-300);">
+                </div>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Photo Privacy</label>
+            <div id="c-view-isPhotoBlurred">
+                <p id="v-isPhotoBlurred" style="display:flex; align-items:center; gap:6px; margin-top:5px;">
+                    {% if profile.is_photo_blurred %}
+                    <span style="color:#b91c1c; font-weight:600;"><i class="fas fa-eye-slash"></i> Blurred to others</span>
+                    {% else %}
+                    <span style="color:#047857; font-weight:600;"><i class="fas fa-eye"></i> Visible / Unblurred (Default)</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div id="c-edit-isPhotoBlurred" style="display: none;">
+                <select id="i-isPhotoBlurred" class="profile-select">
+                    <option value="False" {% if not profile.is_photo_blurred %}selected{% endif %}>Visible / Unblurred (Default)</option>
+                    <option value="True" {% if profile.is_photo_blurred %}selected{% endif %}>Blurred to Other Members</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>About Me</label>
+            <div id="c-view-about"><p id="v-about" style="line-height: 1.6;">{{ profile.about_me|default:'Not specified' }}</p></div>
+            <div id="c-edit-about" style="display: none;"><textarea id="i-about" class="profile-textarea"></textarea></div>
+        </div>
+    </div>
+</div>
+
+<!-- Card 2: Spiritual Background -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-church"></i> Spiritual Background</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Denomination</label>
+            <div id="c-view-denomination"><p id="v-denomination">{{ profile.denomination|default:'Not specified' }}</p></div>
+            <div id="c-edit-denomination" style="display: none;">
+                <select id="i-denomination" class="profile-select">
+                    <option value="">Select Denomination</option>
+                    <option value="Assemblies of God (AG)">Assemblies of God (AG)</option>
+                    <option value="Indian Pentecostal Church of God (IPC)">Indian Pentecostal Church of God (IPC)</option>
+                    <option value="Sharon Fellowship Church">Sharon Fellowship Church</option>
+                    <option value="Church of God">Church of God</option>
+                    <option value="New Life Fellowship">New Life Fellowship</option>
+                    <option value="Full Gospel Church">Full Gospel Church</option>
+                    <option value="Independent Church">Independent Church</option>
+                    <option value="C&IG Mission">C&IG Mission</option>
+                    <option value="Hebron (Bakht Singh Fellowship)">Hebron (Bakht Singh Fellowship)</option>
+                    <option value="The Pentecostal Mission (TPM)">The Pentecostal Mission (TPM)</option>
+                    <option value="Church of South India (CSI)">Church of South India (CSI)</option>
+                    <option value="Church of North India (CNI)">Church of North India (CNI)</option>
+                    <option value="Baptist">Baptist</option>
+                    <option value="Methodist">Methodist</option>
+                    <option value="Lutheran">Lutheran</option>
+                    <option value="Seventh-day Adventist (SDA)">Seventh-day Adventist (SDA)</option>
+                    <option value="Brethren">Brethren</option>
+                    <option value="Evangelical Church">Evangelical Church</option>
+                    <option value="Anglican">Anglican</option>
+                    <option value="Presbyterian">Presbyterian</option>
+                    <option value="Mar Thoma">Mar Thoma</option>
+                    <option value="Orthodox">Orthodox</option>
+                    <option value="Jacobite">Jacobite</option>
+                    <option value="Roman Catholic">Roman Catholic</option>
+                    <option value="Syro-Malabar Catholic">Syro-Malabar Catholic</option>
+                    <option value="Syro-Malankara Catholic">Syro-Malankara Catholic</option>
+                    <option value="Non-Denominational">Non-Denominational</option>
+                    <option value="Other Denomination">Other Denomination</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Parish / Church</label>
+            <div id="c-view-parish"><p id="v-parish">{{ profile.church_name|default:'Not specified' }}</p></div>
+            <div id="c-edit-parish" style="display: none;"><input type="text" id="i-parish" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Baptized?</label>
+            <div id="c-view-isBaptized"><p id="v-isBaptized">{% if profile.is_baptized %}Yes{% else %}No{% endif %}</p></div>
+            <div id="c-edit-isBaptized" style="display:none;">
+                <select id="i-isBaptized" class="profile-select">
+                    <option value="True">Yes</option>
+                    <option value="False">No</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Nationality</label>
+            <div id="c-view-nationality"><p id="v-nationality">{{ profile.nationality|default:'Indian' }}</p></div>
+            <div id="c-edit-nationality" style="display:none;"><input type="text" id="i-nationality" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Languages Known</label>
+            <div id="c-view-languagesKnown"><p id="v-languagesKnown">{{ profile.languages_known|default:'Not specified' }}</p></div>
+            <div id="c-edit-languagesKnown" style="display:none;"><input type="text" id="i-languagesKnown" class="profile-input"></div>
+        </div>
+        
+        <!-- NEW SPIRITUAL DETAILS -->
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Salvation Experience</label>
+            <div id="c-view-salvationExperience"><p id="v-salvationExperience" style="line-height: 1.6;">{{ profile.salvation_experience|default:'Not specified' }}</p></div>
+            <div id="c-edit-salvationExperience" style="display: none;"><textarea id="i-salvationExperience" class="profile-textarea"></textarea></div>
+        </div>
+        <div class="pdc-item">
+            <label>Church Name & Address</label>
+            <div id="c-view-churchNameAddress"><p id="v-churchNameAddress">{{ profile.church_name_address|default:'Not specified' }}</p></div>
+            <div id="c-edit-churchNameAddress" style="display: none;"><input type="text" id="i-churchNameAddress" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Pastor's Details</label>
+            <div id="c-view-pastorDetails"><p id="v-pastorDetails">{{ profile.pastor_details|default:'Not specified' }}</p></div>
+            <div id="c-edit-pastorDetails" style="display: none;"><input type="text" id="i-pastorDetails" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Church Membership Status</label>
+            <div id="c-view-churchMembershipStatus"><p id="v-churchMembershipStatus">{{ profile.church_membership_status|default:'Not specified' }}</p></div>
+            <div id="c-edit-churchMembershipStatus" style="display: none;">
+                <select id="i-churchMembershipStatus" class="profile-select">
+                    <option value="">Select Status</option>
+                    <option value="Member">Member</option>
+                    <option value="Regular Attender">Regular Attender</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Church Attendance Frequency</label>
+            <div id="c-view-churchAttendanceFrequency"><p id="v-churchAttendanceFrequency">{{ profile.church_attendance_frequency|default:'Not specified' }}</p></div>
+            <div id="c-edit-churchAttendanceFrequency" style="display: none;">
+                <select id="i-churchAttendanceFrequency" class="profile-select">
+                    <option value="">Select Frequency</option>
+                    <option value="Regular">Regular</option>
+                    <option value="Occasional">Occasional</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Ministry Involvement</label>
+            <div id="c-view-ministryInvolvement"><p id="v-ministryInvolvement">{{ profile.ministry_involvement|default:'Not specified' }}</p></div>
+            <div id="c-edit-ministryInvolvement" style="display: none;"><input type="text" id="i-ministryInvolvement" class="profile-input" placeholder="e.g. No, or Choir, Youth, etc."></div>
+        </div>
+        <div class="pdc-item">
+            <label>Willing for Premarital Training?</label>
+            <div id="c-view-willingPremaritalTraining"><p id="v-willingPremaritalTraining">{{ profile.willing_premarital_training|default:'Yes' }}</p></div>
+            <div id="c-edit-willingPremaritalTraining" style="display: none;">
+                <select id="i-willingPremaritalTraining" class="profile-select">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Card 2a: Family Details -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-users"></i> Family Details</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Father's Name</label>
+            <div id="c-view-fatherName"><p id="v-fatherName">{{ profile.father_name|default:'Not specified' }}</p></div>
+            <div id="c-edit-fatherName" style="display: none;"><input type="text" id="i-fatherName" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Father's Occupation</label>
+            <div id="c-view-fatherOccupation"><p id="v-fatherOccupation">{{ profile.father_occupation|default:'Not specified' }}</p></div>
+            <div id="c-edit-fatherOccupation" style="display: none;"><input type="text" id="i-fatherOccupation" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Mother's Name</label>
+            <div id="c-view-motherName"><p id="v-motherName">{{ profile.mother_name|default:'Not specified' }}</p></div>
+            <div id="c-edit-motherName" style="display: none;"><input type="text" id="i-motherName" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Mother's Occupation</label>
+            <div id="c-view-motherOccupation"><p id="v-motherOccupation">{{ profile.mother_occupation|default:'Not specified' }}</p></div>
+            <div id="c-edit-motherOccupation" style="display: none;"><input type="text" id="i-motherOccupation" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Have Siblings?</label>
+            <div id="c-view-hasSiblings"><p id="v-hasSiblings">{% if profile.has_siblings %}Yes{% else %}No{% endif %}</p></div>
+            <div id="c-edit-hasSiblings" style="display:none;">
+                <select id="i-hasSiblings" class="profile-select" onchange="toggleSiblingCounts(this.value === 'True')">
+                    <option value="False">No</option>
+                    <option value="True">Yes</option>
+                </select>
+            </div>
+        </div>
+        <div id="sibling-counts-container" class="pdc-item pdc-item-full" style="grid-column: span 2; display:none;">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Brothers Married</label>
+                    <input type="number" id="i-brothersMarried" class="profile-input" min="0">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Brothers Unmarried</label>
+                    <input type="number" id="i-brothersUnmarried" class="profile-input" min="0">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Sisters Married</label>
+                    <input type="number" id="i-sistersMarried" class="profile-input" min="0">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Sisters Unmarried</label>
+                    <input type="number" id="i-sistersUnmarried" class="profile-input" min="0">
+                </div>
+            </div>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Sibling Details</label>
+            <div id="c-view-siblingDetails"><p id="v-siblingDetails" style="line-height: 1.6;">{{ profile.sibling_details|default:'Not specified' }}</p></div>
+            <div id="c-edit-siblingDetails" style="display: none;"><textarea id="i-siblingDetails" class="profile-textarea" rows="4"></textarea></div>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Family Background</label>
+            <div id="c-view-familyBackground"><p id="v-familyBackground" style="line-height: 1.6;">{{ profile.family_background|default:'Not specified' }}</p></div>
+            <div id="c-edit-familyBackground" style="display: none;"><textarea id="i-familyBackground" class="profile-textarea" rows="2"></textarea></div>
+        </div>
+        <div class="pdc-item">
+            <label>Native Place</label>
+            <div id="c-view-nativePlace"><p id="v-nativePlace">{{ profile.native_place|default:'Not specified' }}</p></div>
+            <div id="c-edit-nativePlace" style="display: none;"><input type="text" id="i-nativePlace" class="profile-input"></div>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Family's Current Address</label>
+            <div id="c-view-familyCurrentAddress"><p id="v-familyCurrentAddress" style="line-height: 1.6;">{{ profile.family_current_address|default:'Not specified' }}</p></div>
+            <div id="c-edit-familyCurrentAddress" style="display: none;"><textarea id="i-familyCurrentAddress" class="profile-textarea" rows="2"></textarea></div>
+        </div>
+    </div>
+</div>
+
+<!-- Card 2b: Partner Preferences -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-heart"></i> Partner Preferences</div>
+    <div class="pdc-grid">
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Partner Preferences</label>
+            <div id="c-view-partnerPreferences"><p id="v-partnerPreferences" style="line-height: 1.6;">{{ partner_preferences_text|default:'Not specified' }}</p></div>
+            <div id="c-edit-partnerPreferences" style="display: none;"><textarea id="i-partnerPreferences" class="profile-textarea" rows="4"></textarea></div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred Age Min</label>
+            <div id="c-view-prefAgeMin"><p id="v-prefAgeMin">{{ profile.pref_age_min|default:'18' }}</p></div>
+            <div id="c-edit-prefAgeMin" style="display: none;"><input type="number" id="i-prefAgeMin" class="profile-input" min="18" max="70"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred Age Max</label>
+            <div id="c-view-prefAgeMax"><p id="v-prefAgeMax">{{ profile.pref_age_max|default:'70' }}</p></div>
+            <div id="c-edit-prefAgeMax" style="display: none;"><input type="number" id="i-prefAgeMax" class="profile-input" min="18" max="70"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred Height Min</label>
+            <div id="c-view-prefHeightMin"><p id="v-prefHeightMin">{{ profile.pref_height_min|default:'4\'0"' }}</p></div>
+            <div id="c-edit-prefHeightMin" style="display: none;">
+                <select id="i-prefHeightMin" class="profile-select">
+                    <option value="4'0&quot;">4'0"</option>
+                    <option value="4'6&quot;">4'6"</option>
+                    <option value="5'0&quot;">5'0"</option>
+                    <option value="5'2&quot;">5'2"</option>
+                    <option value="5'4&quot;">5'4"</option>
+                    <option value="5'6&quot;">5'6"</option>
+                    <option value="5'8&quot;">5'8"</option>
+                    <option value="5'10&quot;">5'10"</option>
+                    <option value="6'0&quot;">6'0"</option>
+                    <option value="6'2&quot;">6'2"</option>
+                    <option value="6'4&quot;">6'4"</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred Height Max</label>
+            <div id="c-view-prefHeightMax"><p id="v-prefHeightMax">{{ profile.pref_height_max|default:'7\'0"' }}</p></div>
+            <div id="c-edit-prefHeightMax" style="display: none;">
+                <select id="i-prefHeightMax" class="profile-select">
+                    <option value="4'0&quot;">4'0"</option>
+                    <option value="4'6&quot;">4'6"</option>
+                    <option value="5'0&quot;">5'0"</option>
+                    <option value="5'2&quot;">5'2"</option>
+                    <option value="5'4&quot;">5'4"</option>
+                    <option value="5'6&quot;">5'6"</option>
+                    <option value="5'8&quot;">5'8"</option>
+                    <option value="5'10&quot;">5'10"</option>
+                    <option value="6'0&quot;">6'0"</option>
+                    <option value="6'2&quot;">6'2"</option>
+                    <option value="6'4&quot;">6'4"</option>
+                    <option value="7'0&quot;">7'0"</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred Marital Status</label>
+            <div id="c-view-prefMaritalStatus"><p id="v-prefMaritalStatus">{{ profile.get_pref_marital_status_display|default:'Any / No Preference' }}</p></div>
+            <div id="c-edit-prefMaritalStatus" style="display: none;">
+                <select id="i-prefMaritalStatus" class="profile-select">
+                    <option value="any">Any / No Preference</option>
+                    <option value="never_married">Never Married</option>
+                    <option value="divorced">Divorced</option>
+                    <option value="widowed">Widowed</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred Employment Status</label>
+            <div id="c-view-prefEmploymentStatus"><p id="v-prefEmploymentStatus">{{ profile.get_pref_employment_status_display|default:'Any / No Preference' }}</p></div>
+            <div id="c-edit-prefEmploymentStatus" style="display: none;">
+                <select id="i-prefEmploymentStatus" class="profile-select">
+                    <option value="any">Any / No Preference</option>
+                    <option value="employed">Employed</option>
+                    <option value="self_employed">Self-Employed</option>
+                    <option value="business">Business</option>
+                    <option value="government">Government Job</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred Denomination (Optional)</label>
+            <div id="c-view-prefDenomination"><p id="v-prefDenomination">{{ profile.pref_denomination|default:'Any / No Preference' }}</p></div>
+            <div id="c-edit-prefDenomination" style="display: none;">
+                <select id="i-prefDenomination" class="profile-select">
+                    <option value="">Any / No Preference</option>
+                    <option value="Assemblies of God (AG)">Assemblies of God (AG)</option>
+                    <option value="Indian Pentecostal Church of God (IPC)">Indian Pentecostal Church of God (IPC)</option>
+                    <option value="Sharon Fellowship Church">Sharon Fellowship Church</option>
+                    <option value="Church of God">Church of God</option>
+                    <option value="New Life Fellowship">New Life Fellowship</option>
+                    <option value="Full Gospel Church">Full Gospel Church</option>
+                    <option value="Independent Church">Independent Church</option>
+                    <option value="C&IG Mission">C&IG Mission</option>
+                    <option value="Hebron (Bakht Singh Fellowship)">Hebron (Bakht Singh Fellowship)</option>
+                    <option value="The Pentecostal Mission (TPM)">The Pentecostal Mission (TPM)</option>
+                    <option value="Roman Catholic">Roman Catholic</option>
+                    <option value="Syro-Malabar Catholic">Syro-Malabar Catholic</option>
+                    <option value="Syro-Malankara Catholic">Syro-Malankara Catholic</option>
+                    <option value="Non-Denominational">Non-Denominational</option>
+                    <option value="Other Denomination">Other Denomination</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred Mother Tongue (Optional)</label>
+            <div id="c-view-prefMotherTongue"><p id="v-prefMotherTongue">{{ profile.pref_mother_tongue|default:'Any / No Preference' }}</p></div>
+            <div id="c-edit-prefMotherTongue" style="display: none;">
+                <input type="text" id="i-prefMotherTongue" class="profile-input" placeholder="e.g. Malayalam, English">
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred State</label>
+            <div id="c-view-prefState"><p id="v-prefState">{{ profile.pref_state|default:'Any' }}</p></div>
+            <div id="c-edit-prefState" style="display: none;">
+                <select id="i-prefState" class="profile-select" data-original="{{ profile.pref_state|default:'Any' }}">
+                    <option value="Any">Any</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Preferred City</label>
+            <div id="c-view-prefCity"><p id="v-prefCity">{{ profile.pref_city|default:'Any' }}</p></div>
+            <div id="c-edit-prefCity" style="display: none;">
+                <select id="i-prefCity" class="profile-select" data-original="{{ profile.pref_city|default:'Any' }}">
+                    <option value="Any">Any</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Photo Gallery (Extra Photos) -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-images"></i> Additional Photos</div>
+    <div id="c-view-extra-photos">
+        <div class="pdc-grid" id="extra-photos-container" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 5px;">
+            <!-- Filled by JS -->
+        </div>
+    </div>
+    <div id="c-edit-extra-photos" style="display: none; margin-top: 10px;">
+        <input type="file" id="i-extra-photos" class="profile-input" accept="image/*" multiple>
+        <p style="font-size: 12px; color: var(--gray-500); margin-top: 5px;">Upload more photos for viewing (Optional)</p>
+    </div>
+</div>
+
+<!-- Card 3: Professional & Location Details -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-briefcase"></i> Professional & Location Details</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Education</label>
+            <div id="c-view-education"><p id="v-education">{{ profile.education|default:'Not specified' }}</p></div>
+            <div id="c-edit-education" style="display: none;">
+                <select id="i-education" class="profile-select">
+                    <option value="">Select Qualification</option>
+                    <option value="Below 10th">Below 10th</option>
+                    <option value="10th (SSLC)">10th (SSLC)</option>
+                    <option value="12th (HSC)">12th (HSC)</option>
+                    <option value="ITI / Diploma">ITI / Diploma</option>
+                    <option value="B.A.">B.A. (Bachelor of Arts)</option>
+                    <option value="B.Sc.">B.Sc. (Bachelor of Science)</option>
+                    <option value="B.Com.">B.Com. (Bachelor of Commerce)</option>
+                    <option value="BBA">BBA (Bachelor of Business Administration)</option>
+                    <option value="BCA">BCA (Bachelor of Computer Applications)</option>
+                    <option value="B.Tech / B.E.">B.Tech / B.E. (Engineering)</option>
+                    <option value="B.Ed.">B.Ed. (Bachelor of Education)</option>
+                    <option value="B.Pharm">B.Pharm (Pharmacy)</option>
+                    <option value="BDS">BDS (Dental Surgery)</option>
+                    <option value="MBBS">MBBS (Medicine)</option>
+                    <option value="B.Arch">B.Arch (Architecture)</option>
+                    <option value="LLB">LLB (Law)</option>
+                    <option value="B.Nursing">B.Nursing</option>
+                    <option value="M.A.">M.A. (Master of Arts)</option>
+                    <option value="M.Sc.">M.Sc. (Master of Science)</option>
+                    <option value="M.Com.">M.Com. (Master of Commerce)</option>
+                    <option value="MBA">MBA (Master of Business Administration)</option>
+                    <option value="MCA">MCA (Master of Computer Applications)</option>
+                    <option value="M.Tech / M.E.">M.Tech / M.E. (Engineering)</option>
+                    <option value="M.Ed.">M.Ed. (Master of Education)</option>
+                    <option value="MD / MS">MD / MS (Medical PG)</option>
+                    <option value="LLM">LLM (Master of Law)</option>
+                    <option value="M.Phil">M.Phil</option>
+                    <option value="Ph.D.">Ph.D. (Doctorate)</option>
+                    <option value="CA">CA (Chartered Accountant)</option>
+                    <option value="CS">CS (Company Secretary)</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Additional Qualifications</label>
+            <div id="c-view-additionalQualifications"><p id="v-additionalQualifications">{{ profile.additional_qualifications|default:'Not specified' }}</p></div>
+            <div id="c-edit-additionalQualifications" style="display:none;"><input type="text" id="i-additionalQualifications" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Willingness to Relocate After Marriage</label>
+            <div id="c-view-willingnessToRelocate"><p id="v-willingnessToRelocate">{{ profile.willingness_to_relocate|default:'Not specified' }}</p></div>
+            <div id="c-edit-willingnessToRelocate" style="display: none;">
+                <select id="i-willingnessToRelocate" class="profile-select">
+                    <option value="">Select Option</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                    <option value="Not Sure">Not Sure</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Profession</label>
+            <div id="c-view-profession"><p id="v-profession">{{ profile.profession|default:'Not specified' }}</p></div>
+            <div id="c-edit-profession" style="display: none;">
+                <select id="i-profession" class="profile-select">
+                    <option value="">Select Profession</option>
+                    <option value="Private Job">Private Job</option>
+                    <option value="Government Job">Government Job</option>
+                    <option value="Business">Business</option>
+                    <option value="Self-Employed">Self-Employed</option>
+                    <option value="Software Engineer / IT">Software Engineer / IT</option>
+                    <option value="Doctor / Healthcare">Doctor / Healthcare</option>
+                    <option value="Teacher / Academic">Teacher / Academic</option>
+                    <option value="Civil Services">Civil Services</option>
+                    <option value="Defense">Defense</option>
+                    <option value="Not Working">Not Working</option>
+                    <option value="Student">Student</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Job Title</label>
+            <div id="c-view-jobTitle"><p id="v-jobTitle">{{ profile.job_title|default:'Not specified' }}</p></div>
+            <div id="c-edit-jobTitle" style="display:none;"><input type="text" id="i-jobTitle" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Employment Status</label>
+            <div id="c-view-employmentStatus"><p id="v-employmentStatus">{{ profile.get_employment_status_display|default:'Not specified' }}</p></div>
+            <div id="c-edit-employmentStatus" style="display:none;">
+                <select id="i-employmentStatus" class="profile-select">
+                    <option value="">Select Employment Status</option>
+                    <option value="employed" {% if profile.employment_status == 'employed' %}selected{% endif %}>Employed</option>
+                    <option value="self_employed" {% if profile.employment_status == 'self_employed' %}selected{% endif %}>Self-Employed</option>
+                    <option value="business" {% if profile.employment_status == 'business' %}selected{% endif %}>Business</option>
+                    <option value="government" {% if profile.employment_status == 'government' %}selected{% endif %}>Government Job</option>
+                    <option value="unemployed" {% if profile.employment_status == 'unemployed' %}selected{% endif %}>Unemployed</option>
+                    <option value="student" {% if profile.employment_status == 'student' %}selected{% endif %}>Student</option>
+                    <option value="homemaker" {% if profile.employment_status == 'homemaker' %}selected{% endif %}>Homemaker</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>Company</label>
+            <div id="c-view-company"><p id="v-company">{{ profile.company|default:'Not specified' }}</p></div>
+            <div id="c-edit-company" style="display:none;"><input type="text" id="i-company" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Annual Income</label>
+            <div id="c-view-income"><p id="v-income">{{ profile.monthly_income|default:'Not specified' }}</p></div>
+            <div id="c-edit-income" style="display: none;"><input type="text" id="i-income" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>State</label>
+            <div id="c-view-state"><p id="v-state">{{ profile.branch_state|default:'Not specified' }}</p></div>
+            <div id="c-edit-state" style="display: none;">
+                <select id="i-state" class="profile-select" data-original="{{ profile.branch_state|default:'' }}">
+                    <option value="">Select State</option>
+                </select>
+            </div>
+        </div>
+        <div class="pdc-item">
+            <label>City</label>
+            <div id="c-view-city"><p id="v-city">{{ profile.work_location|default:profile.branch_city|default:'Not specified' }}</p></div>
+            <div id="c-edit-city" style="display: none;">
+                <select id="i-city" class="profile-select" data-original="{{ profile.work_location|default:profile.branch_city|default:'' }}">
+                    <option value="">Select City</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Card 4: Contact Details -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-phone-alt"></i> Contact Details</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Email Address</label>
+            <div id="c-view-email"><p id="v-email">{{ profile.email|default:'Not specified' }}</p></div>
+            <div id="c-edit-email" style="display: none;"><input type="email" id="i-email" class="profile-input"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Phone Number</label>
+            <div id="c-view-phone"><p id="v-phone">{{ profile.phone }}</p></div>
+            <div id="c-edit-phone" style="display: none;"><input type="text" id="i-phone" class="profile-input" readonly disabled style="background:#f1f5f9;cursor:not-allowed"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Card 5: Identity Documents -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-file-alt"></i> Identity Documents</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Aadhaar / ID Proof</label>
+            <div id="c-view-doc_aadhaar"><p id="v-doc_aadhaar">{% for doc in profile.documents.all %}{% if doc.doc_type == 'aadhaar' %}<a href="{{ doc.file.url }}" target="_blank" style="color:var(--blue-600);text-decoration:underline;"><i class="fas fa-external-link-alt"></i> View Uploaded</a>{% endif %}{% endfor %}</p></div>
+            <div id="c-edit-doc_aadhaar" style="display: none;"><input type="file" id="i-doc_aadhaar" class="profile-input" accept="image/*,application/pdf"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Passport</label>
+            <div id="c-view-doc_passport"><p id="v-doc_passport">{% for doc in profile.documents.all %}{% if doc.doc_type == 'passport' %}<a href="{{ doc.file.url }}" target="_blank" style="color:var(--blue-600);text-decoration:underline;"><i class="fas fa-external-link-alt"></i> View Uploaded</a>{% endif %}{% endfor %}</p></div>
+            <div id="c-edit-doc_passport" style="display: none;"><input type="file" id="i-doc_passport" class="profile-input" accept="image/*,application/pdf"></div>
+        </div>
+        <div class="pdc-item">
+            <label>Church / Baptism Certificate</label>
+            <div id="c-view-doc_church"><p id="v-doc_church">{% for doc in profile.documents.all %}{% if doc.doc_type == 'baptism_cert' %}<a href="{{ doc.file.url }}" target="_blank" style="color:var(--blue-600);text-decoration:underline;"><i class="fas fa-external-link-alt"></i> View Uploaded</a>{% endif %}{% endfor %}</p></div>
+            <div id="c-edit-doc_church" style="display: none;"><input type="file" id="i-doc_church" class="profile-input" accept="image/*,application/pdf"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Card 6: Danger Zone -->
+<div class="profile-details-card" style="border: 1px solid var(--red-500); background: #fef2f2;">
+    <div class="pdc-title" style="color: var(--red-600); border-bottom-color: var(--red-200);"><i class="fas fa-exclamation-triangle"></i> Danger Zone</div>
+    <div class="pdc-grid" style="margin-top: 15px;">
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <h4 style="color: var(--gray-800); font-weight: 600; margin-bottom: 8px;">Delete Account</h4>
+            <p style="color: var(--gray-600); font-size: 13.5px; margin-bottom: 15px; line-height: 1.5;">
+                Permanently delete your account and all associated data. This action is irreversible. All your messages, matches, and profile details will be immediately wiped from our servers in compliance with GDPR.
+            </p>
+            <button class="pca-btn pca-decline" onclick="confirmDeleteAccount()" style="padding: 10px 20px; display: inline-flex; align-items: center; gap: 8px; width: max-content;">
+                <i class="fas fa-trash-alt"></i> Delete My Account
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div id="deleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 24px; border-radius: 8px; max-width: 400px; width: 90%; text-align: center;">
+        <i class="fas fa-exclamation-circle" style="font-size: 48px; color: var(--red-500); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">Are you absolutely sure?</h3>
+        <p style="font-size: 14px; color: var(--gray-600); margin-bottom: 20px;">
+            This action cannot be undone. This will permanently delete your profile, messages, photos, and all associated data. 
+            <br><br>Please type <strong>DELETE</strong> to confirm.
+        </p>
+        <input type="text" id="deleteConfirmInput" class="profile-input" placeholder="Type DELETE" onkeyup="checkDeleteInput()" style="margin-bottom: 20px; text-align: center;">
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button class="pca-btn" onclick="document.getElementById('deleteModal').style.display = 'none'" style="background: var(--gray-200); color: var(--gray-800);">Cancel</button>
+            <form method="POST" action="{% url 'delete_account' %}">
+                {% csrf_token %}
+                <button type="submit" id="deleteConfirmBtn" class="pca-btn pca-decline" disabled style="opacity: 0.5; cursor: not-allowed;">Confirm Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/india_states_cities.js' %}"></script>
+<script>
+    let editMode = false;
+
+    function previewPhoto(event) {
+        const file = event.target.files[0];
+        const previewWrap = document.getElementById('edit-photo-preview-wrap');
+        const previewImg = document.getElementById('edit-photo-preview');
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewWrap.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        } else {
+            previewWrap.style.display = 'none';
+        }
+    }
+
+    function toggleSiblingCounts(show) {
+        const container = document.getElementById('sibling-counts-container');
+        if (!container) return;
+        container.style.display = show ? 'block' : 'none';
+        if (show) {
+            const hasSiblingsSelect = document.getElementById('i-hasSiblings');
+            if (hasSiblingsSelect) {
+                hasSiblingsSelect.value = 'True';
+            }
+        }
+    }
+
+    function renderProfile() {
+        const user = currentUser;
+
+        // Set header avatar & details
+        const profilePageAvatar = document.getElementById('profilePageAvatar');
+        if (user.image) {
+            profilePageAvatar.innerHTML = `<img src="${user.image}" draggable="false" oncontextmenu="return false;" onmousedown="return false;" style="width:100%;height:100%;object-fit:cover;"><div class="photo-protection-shield"></div>`;
+        } else {
+            profilePageAvatar.textContent = user.name ? user.name.charAt(0).toUpperCase() : 'U';
+        }
+        
+        document.getElementById('profilePageName').textContent = user.fullName || user.name;
+        document.getElementById('profilePageTagline').textContent = `${user.profession || 'Matrimony Member'} | ${user.city || ''}, ${user.state || ''}`;
+
+        const fields = [
+            'fullName', 'height', 'weight', 'complexion', 'maritalStatus', 'foodPreference', 'motherTongue', 'gender', 'about',
+            'denomination', 'parish', 'education', 'additionalQualifications', 'willingnessToRelocate', 'profession', 'jobTitle', 'company', 'nationality', 'languagesKnown', 'isBaptized',
+            'salvationExperience', 'churchNameAddress', 'pastorDetails', 'churchMembershipStatus', 'churchAttendanceFrequency', 'ministryInvolvement', 'willingPremaritalTraining',
+            'income', 'city', 'state', 'email', 'phone', 'employmentStatus',
+            'physicalDisability', 'currentAddress', 'permanentAddress', 'hobbiesInterests', 'familyValues',
+            'fatherName', 'fatherOccupation', 'motherName', 'motherOccupation', 'hasSiblings', 'brothersMarried', 'brothersUnmarried', 'sistersMarried', 'sistersUnmarried', 'siblingDetails', 
+            'familyBackground', 'nativePlace', 'familyCurrentAddress',
+            'partnerPreferences', 'prefState', 'prefCity', 'prefAgeMin', 'prefAgeMax', 'prefHeightMin', 'prefHeightMax', 'prefMaritalStatus', 'prefEmploymentStatus', 'prefDenomination', 'prefMotherTongue'
+        ];
+
+        fields.forEach(field => {
+            const viewEl = document.getElementById(`v-${field}`);
+            const inputEl = document.getElementById(`i-${field}`);
+
+            if (viewEl) {
+                if (field === 'gender') {
+                    viewEl.textContent = (user[field] === 'female') ? 'Female' : 'Male';
+                } else if (field === 'prefMaritalStatus') {
+                    const statusMap = { 'any': 'Any / No Preference', 'never_married': 'Never Married', 'divorced': 'Divorced', 'widowed': 'Widowed' };
+                    viewEl.textContent = statusMap[user[field]] || 'Any / No Preference';
+                } else if (field === 'maritalStatus') {
+                    const maritalMap = { 'never_married': 'Never Married', 'divorced': 'Divorced', 'widowed': 'Widowed' };
+                    viewEl.textContent = maritalMap[user[field]] || 'Not specified';
+                } else if (field === 'foodPreference') {
+                    const foodMap = { 'vegetarian': 'Vegetarian', 'non_vegetarian': 'Non-Vegetarian', 'eggetarian': 'Eggetarian' };
+                    viewEl.textContent = foodMap[user[field]] || 'Not specified';
+                } else if (field === 'prefEmploymentStatus') {
+                    const empMap = { 'any': 'Any / No Preference', 'employed': 'Employed', 'self_employed': 'Self-Employed', 'business': 'Business', 'government': 'Government Job' };
+                    viewEl.textContent = empMap[user[field]] || 'Any / No Preference';
+                } else if (field === 'isBaptized' || field === 'hasSiblings') {
+                    const boolValue = user[field] === true || user[field] === 'True';
+                    viewEl.textContent = boolValue ? 'Yes' : 'No';
+                } else {
+                    viewEl.textContent = user[field] || 'Not specified';
+                }
+            }
+            if (inputEl) {
+                if (field === 'isBaptized' || field === 'hasSiblings') {
+                    const boolValue = user[field] === true || user[field] === 'True';
+                    inputEl.value = boolValue ? 'True' : 'False';
+                } else {
+                    inputEl.value = user[field] || '';
+                }
+            }
+        });
+        
+        const vPhotoImgWrap = document.getElementById('v-photo-img-wrap');
+        if (vPhotoImgWrap) {
+            if (user.image) {
+                vPhotoImgWrap.innerHTML = `<img id="v-photo-img" src="${user.image}" draggable="false" oncontextmenu="return false;" onmousedown="return false;" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--gray-300);"><div class="photo-protection-shield"></div>`;
+            } else {
+                vPhotoImgWrap.innerHTML = `<p style="color: var(--gray-400); font-style: italic; margin-top: 5px;">No photo uploaded</p>`;
+            }
+        }
+        
+        const extraPhotosContainer = document.getElementById('extra-photos-container');
+        if (extraPhotosContainer) {
+            extraPhotosContainer.innerHTML = '';
+            if (user.extraPhotos && user.extraPhotos.length > 0) {
+                user.extraPhotos.forEach(photo => {
+                    extraPhotosContainer.innerHTML += `<div class="gallery-img-wrap" style="position:relative;display:inline-block;margin-right:10px;"><img src="${photo.url}" draggable="false" oncontextmenu="return false;" onmousedown="return false;" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid var(--gray-300);"><div class="photo-protection-shield"></div></div>`;
+                });
+            } else {
+                extraPhotosContainer.innerHTML = `<p style="color: var(--gray-400); font-style: italic;">No additional photos.</p>`;
+            }
+        }
+
+        // Photo privacy setting
+        const vPhotoBlur = document.getElementById('v-isPhotoBlurred');
+        const iPhotoBlur = document.getElementById('i-isPhotoBlurred');
+        const isPhotoBlurred = user.isPhotoBlurred === true || user.isPhotoBlurred === 'True' || user.isPhotoBlurred === 1 || user.isPhotoBlurred === '1';
+        if (vPhotoBlur) {
+            vPhotoBlur.innerHTML = isPhotoBlurred
+                ? '<span style="color:#b91c1c; font-weight:600;"><i class="fas fa-eye-slash"></i> Blurred to other members</span>'
+                : '<span style="color:#047857; font-weight:600;"><i class="fas fa-eye"></i> Visible / Unblurred (Default)</span>';
+        }
+        if (iPhotoBlur) {
+            iPhotoBlur.value = isPhotoBlurred ? 'True' : 'False';
+        }
+        if (typeof updatePhotoBlurUI === 'function') {
+            updatePhotoBlurUI(isPhotoBlurred);
+        }
+    }
+
+    function toggleEditMode(enable) {
+        editMode = enable;
+
+        if (editMode) {
+            document.getElementById('btnEdit').style.display = 'none';
+            document.getElementById('editActions').style.display = 'flex';
+            toggleSiblingCounts(currentUser.hasSiblings === true || currentUser.hasSiblings === 'True');
+        } else {
+            document.getElementById('btnEdit').style.display = 'block';
+            document.getElementById('editActions').style.display = 'none';
+            const photoInput = document.getElementById('i-photo');
+            if (photoInput) photoInput.value = '';
+            const previewWrap = document.getElementById('edit-photo-preview-wrap');
+            if (previewWrap) previewWrap.style.display = 'none';
+            const extraPhotosInput = document.getElementById('i-extra-photos');
+            if (extraPhotosInput) extraPhotosInput.value = '';
+            toggleSiblingCounts(false);
+            renderProfile();
+        }
+
+        const fields = [
+            'fullName', 'dob', 'height', 'weight', 'complexion', 'maritalStatus', 'foodPreference', 'motherTongue', 'gender', 'about',
+            'denomination', 'parish', 'education', 'additionalQualifications', 'willingnessToRelocate', 'profession', 'jobTitle', 'company', 'nationality', 'languagesKnown', 'isBaptized',
+            'salvationExperience', 'churchNameAddress', 'pastorDetails', 'churchMembershipStatus', 'churchAttendanceFrequency', 'ministryInvolvement', 'willingPremaritalTraining',
+            'income', 'city', 'state', 'email', 'phone', 'photo', 'isPhotoBlurred', 'employmentStatus',
+            'physicalDisability', 'currentAddress', 'permanentAddress', 'hobbiesInterests', 'familyValues',
+            'fatherName', 'fatherOccupation', 'motherName', 'motherOccupation', 'hasSiblings', 'brothersMarried', 'brothersUnmarried', 'sistersMarried', 'sistersUnmarried', 'siblingDetails', 
+            'familyBackground', 'nativePlace', 'familyCurrentAddress',
+            'partnerPreferences', 'prefState', 'prefCity', 'prefAgeMin', 'prefAgeMax', 'prefHeightMin', 'prefHeightMax', 'prefMaritalStatus', 'prefEmploymentStatus', 'prefDenomination', 'prefMotherTongue', 'extra-photos'
+        ];
+
+        fields.forEach(field => {
+            const viewContainer = document.getElementById(`c-view-${field}`);
+            const editContainer = document.getElementById(`c-edit-${field}`);
+
+            if (viewContainer && editContainer) {
+                if (editMode) {
+                    viewContainer.style.display = 'none';
+                    editContainer.style.display = 'block';
+                } else {
+                    viewContainer.style.display = 'block';
+                    editContainer.style.display = 'none';
+                }
+            }
+        });
+    }
+
+    function saveProfile() {
+        const formData = new FormData();
+
+        const fields = [
+            'fullName', 'dob', 'height', 'weight', 'complexion', 'maritalStatus', 'foodPreference', 'motherTongue', 'gender', 'about',
+            'denomination', 'parish', 'education', 'additionalQualifications', 'willingnessToRelocate', 'profession', 'jobTitle', 'company', 'nationality', 'languagesKnown', 'isBaptized',
+            'salvationExperience', 'churchNameAddress', 'pastorDetails', 'churchMembershipStatus', 'churchAttendanceFrequency', 'ministryInvolvement', 'willingPremaritalTraining',
+            'income', 'city', 'state', 'email', 'employmentStatus', 'isPhotoBlurred',
+            'physicalDisability', 'currentAddress', 'permanentAddress', 'hobbiesInterests', 'familyValues',
+            'fatherName', 'fatherOccupation', 'motherName', 'motherOccupation', 'hasSiblings', 'brothersMarried', 'brothersUnmarried', 'sistersMarried', 'sistersUnmarried', 'siblingDetails', 
+            'familyBackground', 'nativePlace', 'familyCurrentAddress',
+            'partnerPreferences', 'prefState', 'prefCity', 'prefAgeMin', 'prefAgeMax', 'prefHeightMin', 'prefHeightMax', 'prefMaritalStatus', 'prefEmploymentStatus', 'prefDenomination', 'prefMotherTongue'
+        ];
+
+        for (let field of fields) {
+            const inputEl = document.getElementById(`i-${field}`);
+            if (inputEl) {
+                let val = (inputEl.value || '').trim();
+                if (field === 'isBaptized' || field === 'hasSiblings') {
+                    val = val === 'True' ? 'True' : 'False';
+                }
+                formData.append(field, val);
+            }
+        }
+
+        // Add documents if selected
+        const docs = ['doc_aadhaar', 'doc_passport', 'doc_church'];
+        docs.forEach(doc => {
+            const inputEl = document.getElementById(`i-${doc}`);
+            if (inputEl && inputEl.files && inputEl.files.length > 0) {
+                // map doc_church to doc_church_certificate for the backend
+                const formKey = doc === 'doc_church' ? 'doc_church_certificate' : doc;
+                formData.append(formKey, inputEl.files[0]);
+            }
+        });
+
+        // Add file if selected
+        const photoInput = document.getElementById('i-photo');
+        if (photoInput && photoInput.files && photoInput.files.length > 0) {
+            formData.append('profile_photo', photoInput.files[0]);
+        }
+
+        // Add additional photos if selected
+        const extraPhotosInput = document.getElementById('i-extra-photos');
+        if (extraPhotosInput && extraPhotosInput.files && extraPhotosInput.files.length > 0) {
+            for (let i = 0; i < extraPhotosInput.files.length; i++) {
+                formData.append('profile_photos', extraPhotosInput.files[i]);
+            }
+        }
+
+        // Save to database
+        fetch('/dashboard/update-profile/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const updatedUser = { ...currentUser };
+                for (let field of fields) {
+                    const inputEl = document.getElementById(`i-${field}`);
+                    if (inputEl) {
+                        let val = inputEl.value.trim();
+                        if (field === 'isBaptized' || field === 'hasSiblings') {
+                            val = val === 'True';
+                        }
+                        updatedUser[field] = val;
+                    }
+                }
+                
+                if (data.image_url) {
+                    updatedUser.image = data.image_url;
+                }
+
+                if (data.extra_photos) {
+                    updatedUser.extraPhotos = data.extra_photos;
+                }
+
+                if (data.is_photo_blurred !== undefined) {
+                    updatedUser.isPhotoBlurred = data.is_photo_blurred;
+                }
+
+                // Clear the extra photos input on success
+                const extraPhotosInput = document.getElementById('i-extra-photos');
+                if (extraPhotosInput) extraPhotosInput.value = '';
+
+                // Save to localStorage
+                localStorage.setItem('convonentUser', JSON.stringify(updatedUser));
+
+                // Update global state object properties
+                Object.assign(currentUser, updatedUser);
+
+                // Sync header / sidebar
+                syncUserHeaderSidebar();
+
+                // Refresh page data
+                renderProfile();
+
+                // Exit edit mode
+                toggleEditMode(false);
+
+                showToast('Profile updated successfully!', 'fa-check');
+            } else {
+                showToast('Failed to update profile: ' + (data.error || 'Unknown error'), 'fa-exclamation-triangle');
+            }
+        })
+        .catch(err => {
+            console.error('Error updating profile:', err);
+            showToast('Network error updating profile', 'fa-exclamation-triangle');
+        });
+    }
+
+    function confirmDeleteAccount() {
+        const modal = document.getElementById('deleteModal');
+        modal.style.display = 'flex';
+        document.getElementById('deleteConfirmInput').value = '';
+        checkDeleteInput(); // Disable button initially
+    }
+
+    function checkDeleteInput() {
+        const input = document.getElementById('deleteConfirmInput').value;
+        const btn = document.getElementById('deleteConfirmBtn');
+        if (input === 'DELETE') {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+        } else {
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            btn.style.cursor = 'not-allowed';
+        }
+    }
+
+    function initLocationDropdowns() {
+        if (typeof indiaData === 'undefined') return;
+        
+        const stateSelect = document.getElementById('i-state');
+        const citySelect = document.getElementById('i-city');
+        const prefStateSelect = document.getElementById('i-prefState');
+        const prefCitySelect = document.getElementById('i-prefCity');
+
+        function findStateForCity(city) {
+            if (!city || city === 'Any' || city === 'Not specified') return null;
+            for (const [state, cities] of Object.entries(indiaData)) {
+                if (cities.includes(city)) return state;
+            }
+            return null;
+        }
+
+        function populateStates(selectEl, includeAny) {
+            if (!selectEl) return;
+            selectEl.innerHTML = includeAny ? '<option value="Any">Any</option>' : '<option value="">Select State</option>';
+            Object.keys(indiaData).sort().forEach(state => {
+                const opt = document.createElement('option');
+                opt.value = state;
+                opt.textContent = state;
+                selectEl.appendChild(opt);
+            });
+        }
+
+        function populateCities(stateVal, citySelectEl, includeAny) {
+            if (!citySelectEl) return;
+            citySelectEl.innerHTML = includeAny ? '<option value="Any">Any</option>' : '<option value="">Select City</option>';
+            if (stateVal && stateVal !== 'Any' && indiaData[stateVal]) {
+                indiaData[stateVal].sort().forEach(city => {
+                    const opt = document.createElement('option');
+                    opt.value = city;
+                    opt.textContent = city;
+                    citySelectEl.appendChild(opt);
+                });
+            }
+            
+            // If the user's original city isn't in the list, add it as a custom option so it's not lost
+            const original = citySelectEl.getAttribute('data-original');
+            if (original && original !== 'Any' && original !== 'Not specified' && original !== 'None') {
+                let exists = false;
+                for (let i = 0; i < citySelectEl.options.length; i++) {
+                    if (citySelectEl.options[i].value === original) {
+                        exists = true; break;
+                    }
+                }
+                if (!exists) {
+                    const opt = document.createElement('option');
+                    opt.value = original;
+                    opt.textContent = original + " (Custom)";
+                    citySelectEl.appendChild(opt);
+                }
+            }
+        }
+
+        // Auto-infer states if missing
+        let origCity = citySelect ? citySelect.getAttribute('data-original') : null;
+        let origState = stateSelect ? stateSelect.getAttribute('data-original') : null;
+        if ((!origState || origState === 'Not specified' || origState === '') && origCity) {
+            origState = findStateForCity(origCity) || origState;
+            if (origState && stateSelect) stateSelect.setAttribute('data-original', origState);
+            if (origState && typeof currentUser !== 'undefined') currentUser.state = origState;
+        }
+
+        let origPrefCity = prefCitySelect ? prefCitySelect.getAttribute('data-original') : null;
+        let origPrefState = prefStateSelect ? prefStateSelect.getAttribute('data-original') : null;
+        if ((!origPrefState || origPrefState === 'Not specified' || origPrefState === '') && origPrefCity) {
+            origPrefState = findStateForCity(origPrefCity) || origPrefState;
+            if (origPrefState && prefStateSelect) prefStateSelect.setAttribute('data-original', origPrefState);
+            if (origPrefState && typeof currentUser !== 'undefined') currentUser.prefState = origPrefState;
+        }
+
+        // Initialize States
+        populateStates(stateSelect, false);
+        populateStates(prefStateSelect, true);
+
+        // Set State values
+        if (stateSelect && origState && origState !== 'Not specified') stateSelect.value = origState;
+        if (prefStateSelect && origPrefState && origPrefState !== 'Not specified') prefStateSelect.value = origPrefState;
+
+        // Initialize Cities based on initial States
+        populateCities(stateSelect ? stateSelect.value : null, citySelect, false);
+        populateCities(prefStateSelect ? prefStateSelect.value : null, prefCitySelect, true);
+
+        // Set City values
+        if (citySelect && origCity && origCity !== 'Not specified') citySelect.value = origCity;
+        if (prefCitySelect && origPrefCity && origPrefCity !== 'Not specified') prefCitySelect.value = origPrefCity;
+
+        // Event Listeners
+        if (stateSelect) {
+            stateSelect.addEventListener('change', function() {
+                populateCities(this.value, citySelect, false);
+            });
+        }
+        if (prefStateSelect) {
+            prefStateSelect.addEventListener('change', function() {
+                populateCities(this.value, prefCitySelect, true);
+            });
+        }
+    }
+
+    function init() {
+        initState();
+        updateBadges();
+        updateSidebarStats();
+        initLocationDropdowns();
+        renderProfile();
+    }
+
+    init();
+</script>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+{% block title %}Create Branch — Super Admin{% endblock %}
+{% block nav_branches %}on{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Create New Branch</h1>
+  <p class="header-subtitle">Provision a regional office and its admin account</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="two-column">
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header"><h3 class="card-title">New Branch Form</h3></div>
+      <div class="card-body">
+        <form method="POST" action="{% url 'sa_create_branch' %}">
+          {% csrf_token %}
+          
+          <h4 style="margin-bottom: var(--space-4); color: var(--primary-blue); font-size: 16px;">1. Branch Details</h4>
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Branch Name</label>
+            <input type="text" class="form-input" name="name" placeholder="e.g. Mumbai Central" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Relationship Manager Name</label>
+            <input type="text" class="form-input" name="relationship_manager_name" placeholder="e.g. John Doe">
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">City</label>
+              <select class="form-input" name="city" id="branch_city" required>
+                <option value="">-- Select City --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">State</label>
+              <select class="form-input" name="state" id="branch_state" required>
+                <option value="">-- Select State --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-4);">
+            <label class="form-label">Phone (Optional)</label>
+            <input type="text" class="form-input" name="phone">
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-6);">
+            <label class="form-label">Address (Optional)</label>
+            <textarea class="form-input" name="address" rows="2"></textarea>
+          </div>
+
+          <hr style="border-top: 1px solid var(--border-light); margin: var(--space-6) 0;">
+          
+          <h4 style="margin-bottom: var(--space-4); color: var(--primary-blue); font-size: 16px;">2. Admin Account Settings</h4>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label">Admin Username</label>
+              <input type="text" class="form-input" name="admin_username" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Admin Email</label>
+              <input type="email" class="form-input" name="admin_email" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: var(--space-6);">
+            <label class="form-label">Initial Password</label>
+            <div style="position: relative;">
+              <input type="password" class="form-input" name="admin_password" placeholder="Set a secure initial password" style="padding-right: 42px; width: 100%;" required>
+              <button type="button" onclick="togglePasswordVisibility(this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 16px; padding: 4px;" title="Toggle password visibility">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: var(--space-3);">
+            <button type="submit" class="btn btn-gold" style="flex: 1;">Create Branch & Admin</button>
+            <a href="{% url 'sa_branches' %}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-col">
+    <div class="premium-card">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-circle-info" style="color: var(--gold); margin-right: 8px;"></i>Important</h3>
+      </div>
+      <div class="card-body">
+        <ul style="padding-left: 20px; color: var(--text-secondary); line-height: 1.6;">
+          <li>This form automatically creates the <strong>Branch</strong> and the <strong>Branch Admin</strong> user account in one go.</li>
+          <li>Make sure to securely share the <strong>Username</strong> and <strong>Initial Password</strong> with the designated Branch Administrator.</li>
+          <li>They will use the standard login portal to access their specific Branch Dashboard.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/india_states_cities.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const stateSelect = document.getElementById("branch_state");
+    const citySelect = document.getElementById("branch_city");
+    if(stateSelect && typeof indiaData !== "undefined") {
+        Object.keys(indiaData).sort().forEach(state => {
+            let opt = document.createElement("option");
+            opt.value = state;
+            opt.textContent = state;
+            stateSelect.appendChild(opt);
+        });
+        stateSelect.addEventListener("change", function() {
+            citySelect.innerHTML = '<option value="">-- Select City --</option>';
+            if(this.value && indiaData[this.value]) {
+                indiaData[this.value].sort().forEach(city => {
+                    let opt = document.createElement("option");
+                    opt.value = city;
+                    opt.textContent = city;
+                    citySelect.appendChild(opt);
+                });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

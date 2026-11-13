@@ -1,0 +1,50 @@
+    <!-- LEFT SIDE: Visual & Branding -->
+    <div
+        class="hidden lg:flex {{ left_width_class|default:'w-1/2' }} relative bg-brand-blue overflow-hidden items-center justify-center bg-image-container">
+        <!-- Default Branding Content -->
+        <div id="left-side-default" class="w-full h-full relative flex items-center justify-center">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1438032005730-c779502df39b?w=1920&q=80" id="main-bg-image"
+                    class="w-full h-full object-cover" alt="Church Background" onload="this.classList.add('loaded')"
+                    onerror="this.style.display='none'">
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-blue via-transparent to-brand-blue opacity-90">
+                </div>
+            </div>
+            <div class="absolute inset-0 z-0 opacity-20">
+                <div class="w-full h-full"
+                    style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23d4af37\' fill-opacity=\'0.4\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');">
+                </div>
+            </div>
+            <div class="relative z-10 text-center text-white px-10 max-w-2xl hero-content">
+                <div class="mb-4 flex justify-center">
+                    <i class="fa-solid fa-church text-6xl text-brand-gold animate__animated animate__bounceInDown"></i>
+                </div>
+                <h1 class="text-5xl font-bold mb-6 animate__animated animate__fadeInUp">Covenant<span
+                        class="text-brand-gold">Matrimony</span></h1>
+                <p class="text-xl text-gray-200 mb-8 animate__animated animate__fadeInUp animate__delay-1s">
+                    Connecting souls according to God's plan. Join the largest community of Christian believers seeking
+                    eternal companionship.
+                </p>
+                <div class="flex justify-center gap-4 animate__animated animate__fadeInUp animate__delay-2s flex-wrap">
+                    <span class="px-4 py-2 border border-brand-gold rounded-full text-sm text-brand-gold"><i
+                            class="fa-solid fa-check-circle mr-1"></i> Verified Profiles</span>
+                    <span class="px-4 py-2 border border-brand-gold rounded-full text-sm text-brand-gold"><i
+                            class="fa-solid fa-user-tie mr-1"></i> Pastor Approved</span>
+                    <span class="px-4 py-2 border border-brand-gold rounded-full text-sm text-brand-gold"><i
+                            class="fa-solid fa-shield-halved mr-1"></i> Secure & Private</span>
+                </div>
+            </div>
+        </div>
+
+        {% include "auth/_left_panel_branch.html" %}
+        {% include "auth/_left_panel_church.html" %}
+        <div
+            class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-brand-gold to-transparent">
+        </div>
+    </div>
+
+    <!-- MOBILE HEADER -->
+    <div class="lg:hidden bg-brand-blue text-white p-4 flex items-center justify-center">
+        <i class="fa-solid fa-church text-2xl text-brand-gold mr-2"></i>
+        <h1 class="text-xl font-bold">Covenant<span class="text-brand-gold">Matrimony</span></h1>
+    </div>

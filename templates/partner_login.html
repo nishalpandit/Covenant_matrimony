@@ -1,0 +1,260 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Covenant Matrimony - Find Your Godly Partner</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#0f172a',
+                            gold: '#d4af37',
+                            light: '#f8fafc',
+                            accent: '#3b82f6'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        brand: ['Bernadette', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap');
+
+        @font-face {
+            font-family: 'Bernadette';
+            src: url('../static/fonts/bernadette/bernadette.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(to right, #d4af37, #fcd34d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-section {
+            display: none;
+            opacity: 0;
+        }
+
+        .form-section.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .bg-image-container {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            position: relative;
+        }
+
+        .bg-image-container img {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .bg-image-container img.loaded {
+            opacity: 0.6;
+        }
+
+        /* ── Step Form Styles ── */
+        .reg-step {
+            display: none;
+        }
+
+        .reg-step.active {
+            display: block;
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .step-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            border: 2px solid #e5e7eb;
+            background: white;
+            color: #9ca3af;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .step-dot.completed {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: white;
+        }
+
+        .step-dot.current {
+            background: #d4af37;
+            border-color: #d4af37;
+            color: #0f172a;
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2);
+        }
+
+        .step-connector {
+            width: 32px;
+            height: 2px;
+            background: #e5e7eb;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+
+        .step-connector.done {
+            background: #16a34a;
+        }
+
+        .step-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #9ca3af;
+            text-align: center;
+            margin-top: 4px;
+            transition: color 0.3s;
+        }
+
+        .step-label.current {
+            color: #d4af37;
+        }
+
+        .step-label.completed {
+            color: #16a34a;
+        }
+
+        .step-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Banner images in login forms - full width */
+        .banner-full-width {
+            width: calc(100% + 48px);
+            margin-left: -24px;
+            margin-right: -24px;
+            max-width: none !important; /* Override tailwind's max-w-full */
+        }
+    </style>
+
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-brand-light text-brand-blue h-screen w-screen overflow-hidden flex flex-col lg:flex-row">
+
+    {% include "auth/_left_panel.html" with left_width_class="w-[60%]" %}
+
+    <!-- RIGHT SIDE: Forms -->
+    <div class="w-full lg:w-[40%] h-full overflow-y-auto bg-slate-50 relative">
+
+        <!-- Header / Role Selector -->
+        <div class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 px-6 py-5 shadow-sm">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-5">
+                <h2 class="text-3xl font-brand text-brand-blue lg:hidden font-normal tracking-wide">Covenant<span
+                        class="text-brand-gold">Matrimony</span></h2>
+                <div class="flex bg-gray-100 p-1 rounded-lg mt-3 md:mt-0 w-full md:w-auto">
+                    <button onclick="switchRole('church')" id="tab-church"
+                        class="flex-1 md:flex-none px-5 py-2 rounded-md text-sm font-semibold transition-all duration-300 bg-brand-blue text-white shadow-md role-btn">Church</button>
+                    <button onclick="switchRole('branch')" id="tab-branch"
+                        class="flex-1 md:flex-none px-5 py-2 rounded-md text-sm font-semibold transition-all duration-300 text-gray-500 hover:text-brand-blue role-btn">Branch</button>
+                </div>
+            </div>
+            <div class="flex justify-center space-x-10 border-b border-gray-200">
+                <button id="btn-login-mode" onclick="switchMode('login')"
+                    class="pb-3 border-b-2 border-brand-gold text-brand-blue font-bold text-lg transition-all">Login</button>
+                <button id="btn-register-mode" onclick="switchMode('register')"
+                    class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-brand-blue font-semibold text-lg transition-all">Register</button>
+            </div>
+        </div>
+
+        <!-- FORMS CONTAINER -->
+        <div class="p-6 pb-20 max-w-4xl mx-auto min-h-[600px]">
+
+            <!-- Floating Notifications -->
+            <div class="fixed top-6 right-6 z-[9999] space-y-3 max-w-sm w-full pointer-events-none">
+                {% if messages %}
+                {% for message in messages %}
+                <div
+                    class="message-toast pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-2xl border bg-white animate__animated animate__fadeInRight
+                    {% if message.tags == 'error' %}border-l-4 border-red-500{% else %}border-l-4 border-green-500{% endif %}">
+                    <div class="flex-shrink-0 mt-0.5">
+                        {% if message.tags == 'error' %}
+                        <i class="fa-solid fa-circle-exclamation text-red-500 text-lg"></i>
+                        {% else %}
+                        <i class="fa-solid fa-circle-check text-green-500 text-lg"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-brand-blue">{{ message }}</p>
+                    </div>
+                    <button onclick="this.parentElement.remove()"
+                        class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            {% include "auth/_church_login.html" %}
+            {% include "auth/_church_register.html" %}
+            {% include "auth/_branch_login.html" %}
+            {% include "auth/_branch_register.html" %}
+
+            <!-- end forms container -->
+        </div>
+    </div>
+
+    {% include "auth/_login_scripts.html" %}
+</body>
+
+</html>

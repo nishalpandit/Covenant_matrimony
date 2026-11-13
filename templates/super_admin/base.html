@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} — Covenant Matrimony Admin</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  
+  {% block extra_css %}{% endblock %}
+
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+</head>
+<body>
+  
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="{% url 'sa_dashboard' %}" class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <img src="{% static 'img/logo.png' %}" alt="Covenant Matrimony">
+        </div>
+        <div class="sidebar-logo-text">
+          Covenant Matrimony
+          <span>Admin</span>
+        </div>
+      </a>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Overview</div>
+        <a href="{% url 'sa_dashboard' %}" class="nav-item {% block nav_dashboard %}{% endblock %}">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-section-title">Management</div>
+        <a href="{% url 'sa_profiles' %}" class="nav-item {% block nav_profiles %}{% endblock %}">
+          <i class="fa-solid fa-users"></i>
+          <span>All Profiles</span>
+        </a>
+        <a href="{% url 'sa_branches' %}" class="nav-item {% block nav_branches %}{% endblock %}">
+          <i class="fa-solid fa-building"></i>
+          <span>Branches</span>
+        </a>
+        <a href="{% url 'sa_churches' %}" class="nav-item {% block nav_churches %}{% endblock %}">
+          <i class="fa-solid fa-church"></i>
+          <span>Churches</span>
+        </a>
+        {% comment %}
+        <a href="{% url 'sa_matches' %}" class="nav-item {% block nav_matches %}{% endblock %}">
+          <i class="fa-solid fa-heart"></i>
+          <span>Matches</span>
+        </a>
+        <a href="{% url 'sa_successful_marriages' %}" class="nav-item {% block nav_successful_marriages %}{% endblock %}">
+          <i class="fa-solid fa-ring"></i>
+          <span>Successful Marriages</span>
+        </a>
+        {% endcomment %}
+        <a href="{% url 'sa_meetings' %}" class="nav-item {% block nav_meetings %}{% endblock %}">
+          <i class="fa-solid fa-calendar"></i>
+          <span>Meetings</span>
+        </a>
+        <a href="{% url 'sa_leads' %}" class="nav-item {% block nav_leads %}{% endblock %}">
+          <i class="fa-solid fa-address-book"></i>
+          <span>Registration Leads</span>
+        </a>
+        <a href="{% url 'sa_contact_messages' %}" class="nav-item {% block nav_contact_messages %}{% endblock %}">
+          <i class="fa-solid fa-envelope"></i>
+          <span>Contact Messages</span>
+        </a>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-section-title">Verification</div>
+        <a href="{% url 'sa_verifications' %}" class="nav-item {% block nav_verifications %}{% endblock %}">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span>Verifications</span>
+        </a>
+        <a href="{% url 'sa_subscriptions' %}" class="nav-item {% block nav_subscriptions %}{% endblock %}">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Subscriptions & Payments</span>
+        </a>
+        <a href="{% url 'sa_manage_plans' %}" class="nav-item {% block nav_manage_plans %}{% endblock %}">
+          <i class="fa-solid fa-tags"></i>
+          <span>Manage Plans</span>
+        </a>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-section-title">Analytics</div>
+        <a href="{% url 'sa_reports' %}" class="nav-item {% block nav_reports %}{% endblock %}">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Reports</span>
+        </a>
+        {% comment %}
+        <a href="{% url 'sa_activity_logs' %}" class="nav-item {% block nav_activity_logs %}{% endblock %}">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Activity Logs</span>
+        </a>
+        <a href="{% url 'sa_settings' %}" class="nav-item {% block nav_settings %}{% endblock %}">
+          <i class="fa-solid fa-gear"></i>
+          <span>Settings</span>
+        </a>
+        {% endcomment %}
+      </div>
+    </nav>
+    
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer" style="border-top: 1px solid var(--border-light); padding: var(--space-4);">
+      <a href="{% url 'logout_view' %}" class="nav-item logout-btn">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+  
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    
+    <!-- Header -->
+    <header class="main-header">
+      <div class="header-left">
+        <button class="mobile-toggle sidebar-toggle" id="mobileToggle">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        {% block header_left %}
+        <div class="header-branch">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Super Admin - All Branches</span>
+        </div>
+        {% endblock %}
+      </div>
+      
+      <div class="header-right">
+        {% block header_actions %}{% endblock %}
+      </div>
+    </header>
+    
+    {% block admin_header %}{% endblock %}
+    
+    <!-- Main Content -->
+    <main class="main-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay"></div>
+  
+  <!-- Toast Container -->
+  <div class="toast-container"></div>
+  
+  <!-- JavaScript -->
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

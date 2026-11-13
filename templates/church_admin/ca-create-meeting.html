@@ -1,0 +1,111 @@
+{% extends 'church_admin/base.html' %}
+{% load static %}
+{% block title %}Schedule New Meeting — Church Admin{% endblock %}
+{% block nav_meetings %}on{% endblock %}
+
+{% block header_left %}
+<div class="flex items-center gap-4">
+    <a href="{% url 'church_admin_meetings' %}" class="btn btn-icon btn-ghost">
+        <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    <div>
+        <h1 class="header-title">Schedule Meeting</h1>
+        <p class="header-subtitle">Arrange a face-to-face meet for a potential match</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Male Selection -->
+            <div class="premium-card p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
+                        <i class="fa-solid fa-mars text-blue-500"></i>
+                    </div>
+                    <h3 class="font-bold text-brand-blue">Select Groom (Male)</h3>
+                </div>
+                <select name="groom_id" required class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                    <option value="">-- Choose Profile --</option>
+                    {% for groom in grooms %}
+                    <option value="{{ groom.id }}">{{ groom.full_name }} ({{ groom.cm_id }})</option>
+                    {% endfor %}
+                </select>
+                <p class="mt-3 text-xs text-gray-400">Only verified male profiles are listed.</p>
+            </div>
+
+            <!-- Female Selection -->
+            <div class="premium-card p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-full bg-pink-50 flex items-center justify-center">
+                        <i class="fa-solid fa-venus text-pink-500"></i>
+                    </div>
+                    <h3 class="font-bold text-brand-blue">Select Bride (Female)</h3>
+                </div>
+                <select name="bride_id" required class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                    <option value="">-- Choose Profile --</option>
+                    {% for bride in brides %}
+                    <option value="{{ bride.id }}">{{ bride.full_name }} ({{ bride.cm_id }})</option>
+                    {% endfor %}
+                </select>
+                <p class="mt-3 text-xs text-gray-400">Only verified female profiles are listed.</p>
+            </div>
+        </div>
+
+        <!-- Meeting Details -->
+        <div class="premium-card">
+            <div class="card-header border-b border-gray-100">
+                <h3 class="card-title">Meeting Details</h3>
+            </div>
+            <div class="p-8 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Meeting Date</label>
+                        <input type="date" name="date" required class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Meeting Time</label>
+                        <input type="time" name="time" required class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Location Type</label>
+                        <select name="location_type" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold transition-all">
+                            <option value="church">Church</option>
+                            <option value="branch_office">Branch Office</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Assign Pastor / Witness</label>
+                        <select name="assigned_pastor_id" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold transition-all">
+                            <option value="">-- Select Pastor --</option>
+                            {% for pastor in pastors %}
+                            <option value="{{ pastor.id }}">{{ pastor.get_full_name }} ({{ pastor.church_set.first.name }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Exact Location / Address</label>
+                        <textarea name="location" rows="2" required placeholder="Full address or church hall name..." class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold transition-all"></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Internal Notes (Optional)</label>
+                        <textarea name="notes" rows="2" placeholder="Any specific requirements or instructions..." class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold transition-all"></textarea>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-gray-100 flex justify-end gap-4">
+                    <a href="{% url 'church_admin_meetings' %}" class="btn btn-ghost">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-8">
+                        <i class="fa-solid fa-calendar-check mr-2"></i> Confirm & Schedule Meeting
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

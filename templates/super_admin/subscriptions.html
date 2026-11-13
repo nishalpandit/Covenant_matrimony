@@ -1,0 +1,99 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+{% block title %}Subscriptions — Super Admin{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Subscriptions & Payments</h1>
+  <p class="header-subtitle">Review and approve user subscription payments</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header"><h3 class="card-title">All Subscriptions</h3></div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Plan</th>
+          <th>Payment Status</th>
+          <th>Created</th>
+          <th>Payment Proof</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in subscriptions %}
+        <tr>
+          <td><strong>{{ sub.profile.full_name }}</strong><br><span class="mono-id" style="font-size: 11px;">{{ sub.profile.cm_id }}</span></td>
+          <td>{{ sub.get_plan_display }}</td>
+          <td>
+            <span class="badge {% if sub.payment_status == 'verified' %}badge-verified{% elif sub.payment_status == 'rejected' %}badge-rejected{% else %}badge-pending{% endif %}">
+              {{ sub.get_payment_status_display }}
+            </span>
+          </td>
+          <td style="font-size: var(--text-xs); color: var(--text-muted);">{{ sub.created_at|date:"M d, Y" }}</td>
+          <td>
+            {% if sub.payment_screenshot %}
+            <a href="{{ sub.payment_screenshot.url }}" target="_blank" style="color: var(--primary-blue); text-decoration: none;">
+              <i class="fa-solid fa-file-image"></i> View Proof
+            </a>
+            {% else %}
+            <span style="color: var(--text-muted); font-size: 13px;">No Proof</span>
+            {% endif %}
+          </td>
+          <td>
+              {% if sub.payment_status == 'pending' %}
+                <form method="POST" action="{% url 'sa_verify_payment' sub.id %}" style="display: inline-block; margin-right: 4px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+                    <button type="submit" class="btn btn-gold" style="padding: 4px 10px; font-size: 12px; border-radius: 4px; border: none; cursor: pointer;">
+                        Approve
+                    </button>
+                </form>
+                <form method="POST" action="{% url 'sa_verify_payment' sub.id %}" style="display: inline-block;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" style="padding: 4px 10px; font-size: 12px; background: #fee2e2; color: #dc2626; border-radius: 4px; border: none; cursor: pointer;">
+                        Reject
+                    </button>
+                </form>
+              {% else %}
+                 <span style="font-size: 13px; color: var(--text-muted);">Reviewed by {% if sub.verified_by %}{{ sub.verified_by.get_full_name|default:sub.verified_by.username }}{% else %}System{% endif %}</span>
+              {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 48px; color: var(--text-muted);"><i class="fa-solid fa-receipt" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i><p style="font-weight: 600;">No subscriptions yet</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div style="padding: 16px 24px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: white;">
+    <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;">
+      Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} items
+    </div>
+    <div style="display: flex; align-items: center; gap: 4px;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.tab %}&tab={{ request.GET.tab }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month }}{% endif %}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; color: var(--text-secondary); background: white; border: 1px solid var(--border-light);">
+        &lsaquo; Prev
+      </a>
+      {% endif %}
+      
+      <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; background: var(--gold); color: white; border: 1px solid var(--gold); box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);">{{ page_obj.number }}</span>
+      
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if request.GET.tab %}&tab={{ request.GET.tab }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.month %}&month={{ request.GET.month }}{% endif %}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; color: var(--text-secondary); background: white; border: 1px solid var(--border-light);">
+        Next &rsaquo;
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

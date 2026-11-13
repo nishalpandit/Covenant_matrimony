@@ -1,0 +1,731 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+
+{% block title %}Executive Report{% endblock %}
+{% block nav_reports %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .reports-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  /* ── 1. Conversion Banner ── */
+  .conversion-banner {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 20px;
+    padding: 40px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .conversion-banner::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .banner-header h2 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.5px;
+    color: #f8fafc;
+  }
+
+  .banner-header p {
+    font-size: 15px;
+    color: #94a3b8;
+    margin: 0;
+    max-width: 700px;
+    line-height: 1.5;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+  }
+
+  .stat-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 24px 28px;
+    flex: 1;
+    min-width: 160px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .stat-box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+  }
+
+  .stat-box.highlight {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.3) 100%);
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  .stat-box.warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.25) 100%);
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+
+  .stat-box.info {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(79, 70, 229, 0.25) 100%);
+    border-color: rgba(99, 102, 241, 0.4);
+  }
+
+  .stat-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .stat-box.highlight .stat-label { color: #6ee7b7; }
+  .stat-box.warning .stat-label { color: #fcd34d; }
+  .stat-box.info .stat-label { color: #a5b4fc; }
+
+  .stat-value {
+    display: block;
+    font-size: 36px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1;
+  }
+
+  .stat-value.text-success { color: #34d399; }
+  .stat-value.text-warning { color: #fbbf24; }
+  .stat-value.text-info { color: #818cf8; }
+
+  /* ── 2. Comparison Table ── */
+  .comparison-section {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+  }
+
+  .section-header {
+    padding: 28px 36px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .section-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .section-icon.blue { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+  .section-icon.gold { background: rgba(212, 175, 55, 0.1); color: #d4af37; }
+  .section-icon.teal { background: rgba(20, 184, 166, 0.1); color: #14b8a6; }
+
+  .section-title h3 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 0 0 4px 0;
+  }
+
+  .section-title p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .comparison-table thead th {
+    background: #f8fafc;
+    padding: 14px 24px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .comparison-table tbody td {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+    color: #334155;
+    vertical-align: middle;
+  }
+
+  .comparison-table tbody tr {
+    transition: background 0.15s;
+  }
+
+  .comparison-table tbody tr:hover {
+    background: #fefce8;
+  }
+
+  .match-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .match-badge.matched {
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+  }
+
+  .match-badge.unmatched {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+  }
+
+  .lead-status-tag {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .lead-status-tag.new { background: #dbeafe; color: #1d4ed8; }
+  .lead-status-tag.contacted { background: #fef3c7; color: #92400e; }
+  .lead-status-tag.converted { background: #d1fae5; color: #065f46; }
+  .lead-status-tag.not_interested { background: #fee2e2; color: #991b1b; }
+
+  .profile-link {
+    color: #d4af37;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+
+  .profile-link:hover { color: #b8941e; text-decoration: underline; }
+
+  .empty-comparison {
+    text-align: center;
+    padding: 60px 24px;
+    color: #94a3b8;
+  }
+
+  .empty-comparison i {
+    font-size: 40px;
+    opacity: 0.2;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  /* ── 3. Chart Sections ── */
+  .chart-section {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+  }
+
+  .chart-body {
+    padding: 40px;
+    height: 420px;
+    position: relative;
+  }
+
+  /* ── 4. Summary Cards Row ── */
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .summary-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
+  }
+
+  .summary-card-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .summary-card-icon.green { background: rgba(16, 185, 129, 0.12); color: #059669; }
+  .summary-card-icon.amber { background: rgba(245, 158, 11, 0.12); color: #d97706; }
+  .summary-card-icon.indigo { background: rgba(99, 102, 241, 0.12); color: #4f46e5; }
+
+  .summary-card-text h4 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 0;
+    line-height: 1;
+  }
+
+  .summary-card-text span {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .stats-row { flex-direction: column; }
+    .chart-body { height: 300px; padding: 20px; }
+    .conversion-banner { padding: 24px; }
+    .section-header { padding: 20px 24px; flex-direction: column; align-items: flex-start; }
+    .comparison-table thead th,
+    .comparison-table tbody td { padding: 12px 16px; }
+  }
+</style>
+{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Executive Report</h1>
+  <p class="header-subtitle">Lead conversion intelligence &amp; marriage analytics</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="reports-wrapper">
+
+  <!-- ═══ CONVERSION OVERVIEW BANNER ═══ -->
+  <div class="conversion-banner">
+    <div class="banner-header">
+      <h2><i class="fa-solid fa-chart-line" style="margin-right: 10px; color: #60a5fa;"></i>Lead → Profile Conversion</h2>
+      <p>Comparing incoming registration leads against actual profiles in the database. A lead is "matched" when its phone number matches a registered profile.</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-label"><i class="fa-solid fa-bullhorn" style="margin-right: 6px;"></i>Total Leads</span>
+        <span class="stat-value">{{ total_leads }}</span>
+      </div>
+      <div class="stat-box highlight">
+        <span class="stat-label"><i class="fa-solid fa-check-double" style="margin-right: 6px;"></i>Matched in DB</span>
+        <span class="stat-value text-success">{{ matched_count }}</span>
+      </div>
+      <div class="stat-box warning">
+        <span class="stat-label"><i class="fa-solid fa-clock" style="margin-right: 6px;"></i>Not Registered</span>
+        <span class="stat-value text-warning">{{ unmatched_count }}</span>
+      </div>
+      <div class="stat-box info">
+        <span class="stat-label"><i class="fa-solid fa-bolt" style="margin-right: 6px;"></i>Conversion Rate</span>
+        <span class="stat-value text-info">{{ conversion_rate }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SUMMARY CARDS ═══ -->
+  <div class="summary-row">
+    <div class="summary-card">
+      <div class="summary-card-icon green">
+        <i class="fa-solid fa-database"></i>
+      </div>
+      <div class="summary-card-text">
+        <h4>{{ total_profiles }}</h4>
+        <span>Total Profiles in Database</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-icon amber">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <div class="summary-card-text">
+        <h4>{{ organic_profiles }}</h4>
+        <span>Direct Registrations (No Lead)</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-icon indigo">
+        <i class="fa-solid fa-arrows-turn-to-dots"></i>
+      </div>
+      <div class="summary-card-text">
+        <h4>{{ matched_count }}</h4>
+        <span>Leads → Profile Conversions</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LEAD vs PROFILE COMPARISON TABLE ═══ -->
+  <div class="comparison-section">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="section-icon blue"><i class="fa-solid fa-code-compare"></i></div>
+        <div class="section-title">
+          <h3>Lead ↔ Database Comparison</h3>
+          <p>Each lead's phone number checked against registered profiles</p>
+        </div>
+      </div>
+    </div>
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Lead Name</th>
+          <th>Phone</th>
+          <th>Lead Status</th>
+          <th>DB Match</th>
+          <th>Profile</th>
+          <th>Lead Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in lead_comparison %}
+        <tr>
+          <td><strong>{{ item.lead.name }}</strong></td>
+          <td style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #475569;">{{ item.lead.phone }}</td>
+          <td>
+            <span class="lead-status-tag {{ item.lead.lead_status }}">{{ item.lead.get_lead_status_display }}</span>
+          </td>
+          <td>
+            {% if item.is_matched %}
+              <span class="match-badge matched"><i class="fa-solid fa-circle-check"></i> Matched</span>
+            {% else %}
+              <span class="match-badge unmatched"><i class="fa-solid fa-circle-xmark"></i> Not Found</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if item.matched_profile %}
+              <a href="{% url 'sa_edit_profile' item.matched_profile.id %}" class="profile-link">
+                {{ item.matched_profile.cm_id }}
+              </a>
+            {% else %}
+              <span style="color: #cbd5e1; font-size: 13px;">—</span>
+            {% endif %}
+          </td>
+          <td style="font-size: 12px; color: #94a3b8;">{{ item.lead.created_at|timesince }} ago</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="empty-comparison">
+            <i class="fa-solid fa-inbox"></i>
+            <p style="font-weight: 700; margin: 0;">No leads captured yet</p>
+            <p style="font-size: 13px; margin-top: 4px;">Leads will appear here when visitors fill the registration interest form</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══ MONTHLY LEADS vs REGISTRATIONS — GROUPED BAR CHART ═══ -->
+  <div class="chart-section" style="position: relative; overflow: hidden; background: #ffffff;">
+    <!-- Decorative background glow -->
+    <div style="position: absolute; top: -60px; right: -60px; width: 350px; height: 350px; background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+    <div style="position: absolute; bottom: -60px; left: -40px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(16, 185, 129, 0.05) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+
+    <div class="section-header" style="border-bottom: 1px solid #f1f5f9; padding: 24px 36px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+      <div class="section-header-left" style="display: flex; align-items: center; gap: 16px;">
+        <div class="section-icon" style="width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, #1e293b, #0f172a); color: #38bdf8; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2); font-size: 22px; display: flex; align-items: center; justify-content: center;">
+          <i class="fa-solid fa-chart-simple"></i>
+        </div>
+        <div>
+          <h3 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Monthly Analytics & Pipeline</h3>
+          <p style="font-size: 14px; color: #64748b; margin: 0;">Grouped monthly comparisons between incoming leads and profile registrations</p>
+        </div>
+      </div>
+
+      <!-- Time Filter Controls & Legend -->
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 12px;">
+        <!-- Filter Buttons -->
+        <div class="time-filter-pills" style="display: inline-flex; background: #f8fafc; padding: 4px; border-radius: 12px; border: 1px solid #e2e8f0;">
+          <button type="button" class="filter-btn active" data-months="3" onclick="filterChart(3, this)" style="padding: 6px 14px; font-size: 12px; font-weight: 700; border-radius: 8px; border: none; background: transparent; color: #64748b; cursor: pointer; transition: all 0.2s;">3M</button>
+          <button type="button" class="filter-btn" data-months="6" onclick="filterChart(6, this)" style="padding: 6px 14px; font-size: 12px; font-weight: 700; border-radius: 8px; border: none; background: transparent; color: #64748b; cursor: pointer; transition: all 0.2s;">6M</button>
+          <button type="button" class="filter-btn" data-months="12" onclick="filterChart(12, this)" style="padding: 6px 14px; font-size: 12px; font-weight: 700; border-radius: 8px; border: none; background: transparent; color: #64748b; cursor: pointer; transition: all 0.2s;">12M</button>
+          <button type="button" class="filter-btn" data-months="all" onclick="filterChart('all', this)" style="padding: 6px 14px; font-size: 12px; font-weight: 700; border-radius: 8px; border: none; background: transparent; color: #64748b; cursor: pointer; transition: all 0.2s;">All Time</button>
+        </div>
+
+        <!-- Legend -->
+        <div style="display: flex; gap: 14px;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(180deg, #3b82f6, #1d4ed8); display: inline-block;"></span>
+            <span style="font-size: 12px; font-weight: 700; color: #3b82f6; text-transform: uppercase;">Leads Received</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(180deg, #10b981, #047857); display: inline-block;"></span>
+            <span style="font-size: 12px; font-weight: 700; color: #059669; text-transform: uppercase;">Profiles Registered</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .filter-btn.active {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      }
+      .filter-btn:hover:not(.active) {
+        background: #f1f5f9 !important;
+        color: #1e293b !important;
+      }
+    </style>
+
+    <!-- Inline KPI summary strip for selected range -->
+    <div style="display: flex; gap: 16px; padding: 24px 36px 8px; flex-wrap: wrap;">
+      <div style="background: #f8fafc; padding: 16px 24px; border-radius: 14px; flex: 1; min-width: 160px; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <span style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Visible Leads</span>
+          <h4 id="kpi-leads" style="font-size: 26px; font-weight: 900; color: #2563eb; margin: 4px 0 0 0; line-height: 1;">0</h4>
+        </div>
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(37, 99, 235, 0.1); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+          <i class="fa-solid fa-folder-plus"></i>
+        </div>
+      </div>
+
+      <div style="background: #f8fafc; padding: 16px 24px; border-radius: 14px; flex: 1; min-width: 160px; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <span style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Visible Registrations</span>
+          <h4 id="kpi-regs" style="font-size: 26px; font-weight: 900; color: #059669; margin: 4px 0 0 0; line-height: 1;">0</h4>
+        </div>
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(5, 150, 105, 0.1); color: #059669; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+          <i class="fa-solid fa-user-check"></i>
+        </div>
+      </div>
+
+      <div style="background: #f8fafc; padding: 16px 24px; border-radius: 14px; flex: 1; min-width: 160px; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <span style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Period Efficiency</span>
+          <h4 id="kpi-rate" style="font-size: 26px; font-weight: 900; color: #7c3aed; margin: 4px 0 0 0; line-height: 1;">0%</h4>
+        </div>
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(124, 58, 237, 0.1); color: #7c3aed; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart Canvas -->
+    <div class="chart-body" style="height: 480px; padding: 20px 36px 36px;">
+      <canvas id="trendChart"></canvas>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+// Chart.js global styling defaults
+Chart.defaults.font.family = "'Inter', 'DM Sans', sans-serif";
+Chart.defaults.font.size = 13;
+Chart.defaults.color = '#64748b';
+Chart.defaults.responsive = true;
+Chart.defaults.maintainAspectRatio = false;
+
+// Raw dataset coming from backend
+const fullLabels = {{ trend_labels|safe }};
+const fullLeads = {{ trend_leads|safe }};
+const fullRegs = {{ trend_regs|safe }};
+
+// Initialize canvas and gradient colors for premium bars
+const ctx = document.getElementById('trendChart').getContext('2d');
+
+const leadBarGradient = ctx.createLinearGradient(0, 0, 0, 420);
+leadBarGradient.addColorStop(0, '#3b82f6');
+leadBarGradient.addColorStop(1, '#1d4ed8');
+
+const regBarGradient = ctx.createLinearGradient(0, 0, 0, 420);
+regBarGradient.addColorStop(0, '#10b981');
+regBarGradient.addColorStop(1, '#047857');
+
+const trendChart = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: [],
+    datasets: [
+      {
+        label: 'Leads Received',
+        data: [],
+        backgroundColor: leadBarGradient,
+        hoverBackgroundColor: '#60a5fa',
+        borderRadius: { topLeft: 8, topRight: 8 },
+        borderSkipped: false,
+        barPercentage: 0.75,
+        categoryPercentage: 0.75
+      },
+      {
+        label: 'Profiles Registered',
+        data: [],
+        backgroundColor: regBarGradient,
+        hoverBackgroundColor: '#34d399',
+        borderRadius: { topLeft: 8, topRight: 8 },
+        borderSkipped: false,
+        barPercentage: 0.75,
+        categoryPercentage: 0.75
+      }
+    ]
+  },
+  options: {
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: 'rgba(15, 23, 42, 0.95)',
+        padding: 16,
+        titleFont: { size: 15, weight: '800' },
+        bodyFont: { size: 13, weight: '600' },
+        cornerRadius: 12,
+        displayColors: true,
+        boxPadding: 8,
+        usePointStyle: true,
+        callbacks: {
+          title: function(items) {
+            return '📅 ' + items[0].label;
+          },
+          label: function(context) {
+            const icon = context.datasetIndex === 0 ? '📥' : '✅';
+            return ' ' + icon + '  ' + context.dataset.label + ': ' + context.parsed.y + ' total';
+          },
+          afterBody: function(items) {
+            const l = items.find(i => i.datasetIndex === 0)?.parsed.y || 0;
+            const r = items.find(i => i.datasetIndex === 1)?.parsed.y || 0;
+            if (l > 0) {
+              const eff = Math.round((r / l) * 100);
+              return '\n⚡ Monthly Conversion Efficiency: ' + eff + '%';
+            }
+            return '';
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          stepSize: 1,
+          padding: 12,
+          font: { weight: '700', size: 12 },
+          color: '#64748b'
+        },
+        grid: {
+          color: 'rgba(226, 232, 240, 0.6)',
+          drawBorder: false
+        },
+        border: { display: false }
+      },
+      x: {
+        ticks: {
+          padding: 12,
+          font: { weight: '700', size: 13 },
+          color: '#334155'
+        },
+        grid: { display: false },
+        border: { display: false }
+      }
+    },
+    animation: {
+      duration: 800,
+      easing: 'easeOutQuart'
+    },
+    interaction: {
+      mode: 'index',
+      intersect: false
+    }
+  }
+});
+
+// Function to handle filtering by timeframe
+function filterChart(months, btnElement) {
+  // Update active button state
+  if (btnElement) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btnElement.classList.add('active');
+  }
+
+  let lSlice = fullLabels;
+  let leadsSlice = fullLeads;
+  let regsSlice = fullRegs;
+
+  if (months !== 'all' && fullLabels.length > months) {
+    lSlice = fullLabels.slice(-months);
+    leadsSlice = fullLeads.slice(-months);
+    regsSlice = fullRegs.slice(-months);
+  }
+
+  // Update chart data & re-render
+  trendChart.data.labels = lSlice;
+  trendChart.data.datasets[0].data = leadsSlice;
+  trendChart.data.datasets[1].data = regsSlice;
+  trendChart.update();
+
+  // Update visible KPI totals
+  const totalVisibleLeads = leadsSlice.reduce((a, b) => a + b, 0);
+  const totalVisibleRegs = regsSlice.reduce((a, b) => a + b, 0);
+  const effRate = totalVisibleLeads > 0 ? Math.round((totalVisibleRegs / totalVisibleLeads) * 100) : 0;
+
+  document.getElementById('kpi-leads').textContent = totalVisibleLeads.toLocaleString();
+  document.getElementById('kpi-regs').textContent = totalVisibleRegs.toLocaleString();
+  document.getElementById('kpi-rate').textContent = effRate + '%';
+}
+
+// Initialize default view to Last 3 Months (or all time if few data points)
+document.addEventListener('DOMContentLoaded', () => {
+  const initialBtn = document.querySelector('.filter-btn[data-months="3"]') || document.querySelector('.filter-btn[data-months="all"]');
+  filterChart(3, initialBtn);
+});
+</script>
+{% endblock %}
+

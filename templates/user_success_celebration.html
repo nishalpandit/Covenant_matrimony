@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Congratulations! — Covenant Matrimony</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Confetti JS -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #0f172a;
+            --gold: #b8860b;
+            --white: #ffffff;
+            --text-muted: #64748b;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'DM Sans', sans-serif;
+            background: #fffbeb;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+        .container {
+            max-width: 600px;
+            padding: 50px 40px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(184, 134, 11, 0.15);
+            border: 2px solid #fde68a;
+            position: relative;
+            z-index: 10;
+        }
+        .icon-circle {
+            width: 120px;
+            height: 120px;
+            background: #fef08a;
+            color: var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            margin: 0 auto 24px;
+            box-shadow: 0 10px 25px rgba(250, 204, 21, 0.3);
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            color: var(--primary-blue);
+            margin-bottom: 16px;
+        }
+        p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 16px;
+            margin-bottom: 32px;
+        }
+        .couple-names {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: var(--gold);
+            font-style: italic;
+            margin: 20px 0;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            background: var(--primary-blue);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(184, 134, 11, 0.2);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+            margin-top: 16px;
+        }
+        .btn-outline:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon-circle">
+            <i class="fa-solid fa-ring"></i>
+        </div>
+        <h1>Congratulations!</h1>
+        <p>Your account has been closed because you found your life partner through Covenant Matrimony! We are overjoyed to have been a part of your journey.</p>
+        
+        <div class="couple-names">
+            {{ marriage.groom.full_name }} & {{ marriage.bride.full_name }}
+        </div>
+        
+        <p style="font-size: 14px;">We would love to feature your beautiful story to inspire others. If you'd like, you can submit a testimonial and a wedding photo for our Success Stories page!</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 30px;">
+            <a href="mailto:success@covenantmatrimony.com?subject=Our Success Story!&body=Hi Team,%0D%0A%0D%0AWe are so happy to share our story..." class="btn"><i class="fa-solid fa-envelope" style="margin-right: 8px;"></i> Share Your Story</a>
+            <a href="{% url 'logout_view' %}" class="btn btn-outline">Logout</a>
+        </div>
+    </div>
+
+    <script>
+        // Trigger confetti explosion on load
+        window.onload = function() {
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#b8860b', '#fde68a', '#ffffff', '#0f172a']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#b8860b', '#fde68a', '#ffffff', '#0f172a']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        };
+    </script>
+</body>
+</html>

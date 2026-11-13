@@ -1,0 +1,54 @@
+{% extends 'branch_admin/base.html' %}
+{% load static %}
+{% block title %}Verification Panel — Branch Admin{% endblock %}
+{% block nav_verification %}on{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Verification Panel</h1>
+  <p class="header-subtitle">{{ pending_profiles.count }} profiles pending review</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid" style="margin-bottom: var(--space-6);">
+  <div class="stat-card">
+    <div class="stat-card-info">
+      <span class="stat-card-label">Pending Reviews</span>
+      <h2 class="stat-card-value" style="color: var(--primary-blue);">{{ pending_profiles.count }}</h2>
+      <span class="stat-card-trend {% if pending_profiles.count > 0 %}warn{% else %}up{% endif %}">{% if pending_profiles.count > 0 %}Action required{% else %}All clear{% endif %}</span>
+    </div>
+  </div>
+</div>
+
+<div class="premium-card">
+  <div class="card-header">
+    <h3 class="card-title">Verification Queue</h3>
+    <span class="badge badge-pending">{{ pending_profiles.count }}</span>
+  </div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead><tr><th>CM-ID</th><th>Name</th><th>Gender</th><th>Church</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for profile in pending_profiles %}
+        <tr>
+          <td style="font-family: var(--font-mono); font-size: var(--text-xs);">{{ profile.cm_id }}</td>
+          <td><strong>{{ profile.full_name }}</strong></td>
+          <td>{{ profile.get_gender_display }}</td>
+          <td>{{ profile.church_name|default:"—" }}</td>
+          <td><span class="badge badge-pending">{{ profile.get_status_display }}</span></td>
+          <td style="font-size: var(--text-xs); color: var(--text-muted);">{{ profile.created_at|timesince }} ago</td>
+          <td>
+            <a href="{% url 'branch_admin_verify_profile' profile.id %}" class="btn btn-sm btn-primary" style="padding: 4px 12px; font-size: 11px;">
+              <i class="fa-solid fa-user-check mr-1"></i> Review
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 48px; color: var(--text-muted);"><i class="fa-solid fa-check-double" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i><p style="font-weight: 600;">All verifications are complete!</p><p style="font-size: 13px;">No pending reviews at this time.</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

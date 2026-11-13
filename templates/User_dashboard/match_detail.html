@@ -1,0 +1,367 @@
+{% extends 'User_dashboard/base_dashboard.html' %}
+
+{% block title %}Match Details — Covenant Christian Matrimony{% endblock %}
+
+{% block extra_head %}
+<style>
+    .pdc-grid { margin-bottom: 8px; }
+    @media (max-width: 768px) {
+        .pdc-item-full { grid-column: span 1 !important; }
+    }
+    .photo-gallery {
+        display: flex;
+        gap: 15px;
+        overflow-x: auto;
+        padding: 10px 0;
+    }
+    .gallery-img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid var(--gray-200);
+    }
+    .gallery-img.blurred {
+        filter: blur(20px) brightness(0.8) saturate(0.5);
+        pointer-events: none;
+    }
+    .blur-notice {
+        background: var(--blue-50);
+        color: var(--blue-800);
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        border: 1px solid var(--blue-200);
+    }
+    .profile-page-header {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        background: var(--white);
+        padding: 0;
+        margin: 0 0 18px;
+        border: 1px solid var(--gray-200);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+    }
+    .profile-page-avatar {
+        width: 100%;
+        height: clamp(260px, 38vw, 460px);
+        min-height: 260px;
+        border-radius: 0;
+        background: var(--gray-200);
+        overflow: hidden;
+    }
+    .profile-page-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center center;
+        background: #f2eee8;
+        display: block;
+    }
+    .profile-page-info {
+        padding: 18px 18px 10px;
+        width: 100%;
+    }
+    .profile-page-info h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--black-900);
+        line-height: 1.2;
+    }
+    .profile-page-info p {
+        margin: 8px 0 0;
+        font-size: 14px;
+        color: var(--gray-500);
+    }
+    .profile-details-card {
+        width: 100%;
+        max-width: 100%;
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 18px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.03);
+    }
+    .pdc-title {
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    .pdc-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 22px;
+        width: 100%;
+    }
+    .pdc-item {
+        background: rgba(248, 250, 252, 0.7);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 10px;
+        padding: 12px 14px;
+        min-width: 0;
+    }
+    @media (max-width: 1024px) {
+        .profile-page-avatar {
+            height: clamp(220px, 32vw, 360px);
+        }
+        .pdc-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 640px) {
+        .profile-page-avatar {
+            height: 240px;
+        }
+        .pdc-grid {
+            grid-template-columns: 1fr;
+        }
+        .pdc-item-full {
+            grid-column: span 1 !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div style="display:flex; align-items:center; gap: 15px;">
+        <a href="{% url 'user_matches' %}" class="btn btn-outline" style="padding: 6px 12px;"><i class="fas fa-arrow-left"></i> Back</a>
+        <h2><i class="fas fa-user" style="color:var(--gold-500);margin-right:10px"></i> {{ target_profile.full_name }}'s Profile</h2>
+    </div>
+</div>
+
+{% if is_blurred %}
+<div class="blur-notice">
+    <i class="fas fa-lock" style="font-size:18px; color:var(--blue-600)"></i>
+    <span>Photos are blurred per member privacy preference until this match is mutually accepted by both of you.</span>
+</div>
+{% endif %}
+
+<!-- Profile Header Details -->
+<div class="profile-page-header" style="margin-bottom:24px;">
+    <div class="profile-page-avatar" style="overflow:hidden; position:relative;" oncontextmenu="return false;" ondragstart="return false;">
+        {% if target_profile.profile_photo %}
+        <img src="{{ target_profile.profile_photo.url }}" draggable="false" oncontextmenu="return false;" onmousedown="return false;" style="width:100%; height:100%; object-fit:cover; {% if is_blurred %}filter: blur(20px) brightness(0.8) saturate(0.5); pointer-events:none;{% endif %}">
+        <div class="photo-protection-shield"></div>
+        {% else %}
+        {{ target_profile.full_name|slice:":1" }}
+        {% endif %}
+    </div>
+    <div class="profile-page-info">
+        <h2>{{ target_profile.full_name }}</h2>
+        <p>{{ target_profile.profession|default:'Matrimony Member' }} | {{ target_profile.work_location|default:target_profile.branch_city }}</p>
+    </div>
+</div>
+
+<!-- Photos -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-camera"></i> Photos</div>
+    <div class="photo-gallery">
+        {% if target_profile.profile_photo %}
+        <div class="gallery-img-wrap" oncontextmenu="return false;" ondragstart="return false;">
+            <img src="{{ target_profile.profile_photo.url }}" class="gallery-img {% if is_blurred %}blurred{% endif %}" draggable="false" oncontextmenu="return false;" onmousedown="return false;">
+            <div class="photo-protection-shield"></div>
+        </div>
+        {% endif %}
+        {% for photo in additional_photos %}
+        <div class="gallery-img-wrap" oncontextmenu="return false;" ondragstart="return false;">
+            <img src="{{ photo.file.url }}" class="gallery-img {% if is_blurred %}blurred{% endif %}" draggable="false" oncontextmenu="return false;" onmousedown="return false;">
+            <div class="photo-protection-shield"></div>
+        </div>
+        {% empty %}
+        {% if not target_profile.profile_photo %}
+        <p style="color:var(--gray-500); font-style:italic;">No photos uploaded yet.</p>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Card 1: Personal Details -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-user"></i> Personal Details</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Full Name</label>
+            <p>{{ target_profile.full_name }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Age (years)</label>
+            <p>{{ target_profile.age|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Height</label>
+            <p>{{ target_profile.height|default:'Not specified' }}</p>
+        </div>
+        {% if not is_blurred %}
+        <div class="pdc-item">
+            <label>Weight</label>
+            <p>{{ target_profile.weight|default:'Not specified' }}</p>
+        </div>
+        {% endif %}
+        <div class="pdc-item">
+            <label>Mother Tongue</label>
+            <p>{{ target_profile.mother_tongue|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Gender</label>
+            <p>{{ target_profile.gender|title }}</p>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>About Me</label>
+            <p style="line-height: 1.6;">{{ target_profile.about_me|default:'Not specified' }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Card 2: Spiritual Background -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-church"></i> Spiritual Background</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Denomination</label>
+            <p>{{ target_profile.denomination|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Parish / Church</label>
+            <p>{{ target_profile.church_name|default:'Not specified' }}</p>
+        </div>
+        {% if not is_blurred %}
+        <div class="pdc-item">
+            <label>Baptized?</label>
+            <p>{{ target_profile.is_baptized|yesno:"Yes,No,Not specified" }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Church Membership Status</label>
+            <p>{{ target_profile.church_membership_status|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Church Attendance</label>
+            <p>{{ target_profile.church_attendance_frequency|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Willing for Premarital Training?</label>
+            <p>{{ target_profile.willing_premarital_training|default:'Yes' }}</p>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Salvation Experience</label>
+            <p style="line-height: 1.6;">{{ target_profile.salvation_experience|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Ministry Involvement</label>
+            <p style="line-height: 1.6;">{{ target_profile.ministry_involvement|default:'Not specified' }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if not is_blurred %}
+<!-- Card 2.5: Family Details -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-users"></i> Family Details</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Father's Name</label>
+            <p>{{ target_profile.father_name|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Father's Occupation</label>
+            <p>{{ target_profile.father_occupation|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Mother's Name</label>
+            <p>{{ target_profile.mother_name|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Mother's Occupation</label>
+            <p>{{ target_profile.mother_occupation|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Has Siblings?</label>
+            <p>{{ target_profile.has_siblings|yesno:"Yes,No,Not specified" }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Native Place</label>
+            <p>{{ target_profile.native_place|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Sibling Details</label>
+            <p style="line-height: 1.6;">{{ target_profile.sibling_details|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Family Background</label>
+            <p style="line-height: 1.6;">{{ target_profile.family_background|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
+            <label>Family Current Address</label>
+            <p style="line-height: 1.6;">{{ target_profile.family_current_address|default:'Not specified' }}</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Card 3: Professional & Location Details -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-briefcase"></i> Professional & Location Details</div>
+    <div class="pdc-grid">
+        <div class="pdc-item">
+            <label>Education</label>
+            <p>{{ target_profile.education|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Additional Qualifications</label>
+            <p>{{ target_profile.additional_qualifications|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Willingness to Relocate</label>
+            <p>{{ target_profile.willingness_to_relocate|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Profession</label>
+            <p>{{ target_profile.profession|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>Annual Income</label>
+            <p>{{ target_profile.monthly_income|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>City</label>
+            <p>{{ target_profile.work_location|default:target_profile.branch_city|default:'Not specified' }}</p>
+        </div>
+        <div class="pdc-item">
+            <label>State</label>
+            <p>{{ target_profile.branch_state|default:'Not specified' }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Card 4: Contact Details (Hidden for Privacy) -->
+<div class="profile-details-card">
+    <div class="pdc-title"><i class="fas fa-phone-alt"></i> Contact Details</div>
+    <div style="padding: 15px; background: #f8fafc; border-radius: 6px; border: 1px dashed var(--gray-300); text-align:center; color: var(--gray-600);">
+        <i class="fas fa-shield-alt" style="font-size: 24px; color: var(--blue-400); margin-bottom: 10px;"></i>
+        <p style="font-weight: 500; font-size: 14px;">Contact Details Hidden for Privacy</p>
+        <p style="font-size: 13px; margin-top: 5px;">Meetings will be coordinated by the Pastor or Branch Admin.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function init() {
+        initState();
+        updateBadges();
+        updateSidebarStats();
+    }
+    init();
+</script>
+{% endblock %}

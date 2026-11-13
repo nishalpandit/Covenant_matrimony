@@ -1,0 +1,319 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block nav_dashboard %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dashboard-header-premium {
+    background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+    padding: var(--space-8);
+    border-radius: var(--radius-2xl);
+    color: white;
+    margin-bottom: var(--space-8);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .leads-grid-mini {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  @media (max-width: 1200px) {
+    .leads-grid-mini { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 992px) {
+    .leads-grid-mini { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 576px) {
+    .leads-grid-mini { grid-template-columns: 1fr; }
+  }
+
+  .lead-card-mini {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: var(--space-4);
+    border: 1px solid var(--border-light);
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .lead-card-mini:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+    border-color: var(--gold-light);
+  }
+
+  .mini-avatar {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--primary-blue-pale);
+    color: var(--primary-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .stat-card-refined {
+    background: white;
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    transition: all 0.3s;
+  }
+  .stat-card-refined:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.04);
+  }
+  .stat-icon-refined {
+    width: 50px; height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  /* Premium Pagination Buttons */
+  .page-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-blue);
+    background-color: var(--primary-blue-pale);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+  }
+
+  .page-link-btn:hover {
+    color: white !important;
+    background-color: var(--primary-blue) !important;
+    border-color: var(--primary-blue) !important;
+    box-shadow: 0 4px 10px rgba(0, 59, 115, 0.2);
+    transform: translateY(-1px);
+  }
+</style>
+{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title" id="greeting">Welcome Back, <span class="username-highlight">{{ request.user.first_name|default:request.user.username }}</span>!</h1>
+  <p class="header-subtitle">Global Platform Overview</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header-premium">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h1 id="greeting-premium" style="font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; color: white;">Welcome back, <span style="color: var(--gold);">{{ request.user.first_name|default:request.user.username }}</span></h1>
+      <p style="color: white; opacity: 0.8; font-size: 15px;">Here is what's happening across all branches today.</p>
+    </div>
+    <div style="display: flex; gap: var(--space-4);">
+      <div style="background: rgba(255,255,255,0.1); padding: 15px 25px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+        <div style="font-size: 10px; text-transform: uppercase; opacity: 0.7; font-weight: 800; letter-spacing: 1px;">New Leads</div>
+        <div style="font-size: 24px; font-weight: 900;">{{ today_leads_count }}</div>
+      </div>
+      <div style="background: rgba(255,255,255,0.1); padding: 15px 25px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+        <div style="font-size: 10px; text-transform: uppercase; opacity: 0.7; font-weight: 800; letter-spacing: 1px;">Total Branches</div>
+        <div style="font-size: 24px; font-weight: 900;">{{ total_branches }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6);">
+  <div class="stat-card-refined">
+    <div class="stat-icon-refined" style="background: #eef2ff; color: #4f46e5;"><i class="fa-solid fa-users"></i></div>
+    <div>
+      <div style="font-size: 24px; font-weight: 800; color: #0f172a;">{{ total_profiles }}</div>
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">Total Profiles</div>
+    </div>
+  </div>
+  <div class="stat-card-refined">
+    <div class="stat-icon-refined" style="background: #ecfdf5; color: #059669;"><i class="fa-solid fa-check-circle"></i></div>
+    <div>
+      <div style="font-size: 24px; font-weight: 800; color: #0f172a;">{{ verified_profiles }}</div>
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">Verified</div>
+    </div>
+  </div>
+  <div class="stat-card-refined">
+    <div class="stat-icon-refined" style="background: #fff7ed; color: #ea580c;"><i class="fa-solid fa-clock"></i></div>
+    <div>
+      <div style="font-size: 24px; font-weight: 800; color: #0f172a;">{{ pending_verifications }}</div>
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">Pending</div>
+    </div>
+  </div>
+  <div class="stat-card-refined">
+    <div class="stat-icon-refined" style="background: #fdf2f8; color: #db2777;"><i class="fa-solid fa-heart"></i></div>
+    <div>
+      <div style="font-size: 24px; font-weight: 800; color: #0f172a;">{{ active_matches }}</div>
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">Matches</div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-bottom: var(--space-8);">
+  <!-- Connection Leads Section -->
+  <div class="premium-card">
+    <div class="card-header">
+      <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;">Recent Connection Leads</h3>
+      <a href="{% url 'sa_leads' %}" class="btn btn-secondary btn-sm" style="text-decoration: none;">View All Leads <i class="fa-solid fa-arrow-right" style="margin-left: 4px;"></i></a>
+    </div>
+    <div class="leads-grid-mini">
+      {% for lead in recent_leads %}
+      <div class="lead-card-mini">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="mini-avatar">{{ lead.name|slice:":1"|upper }}</div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <div style="font-size: 14px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ lead.name }}</div>
+              <span style="font-size: 10px; color: #94a3b8; font-weight: 600; white-space: nowrap; flex-shrink: 0;">{{ lead.created_at|timesince }} ago</span>
+            </div>
+            <div style="font-size: 12px; color: #64748b; font-family: var(--font-mono); margin-top: 2px;">{{ lead.phone }}</div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px;">
+        <i class="fa-solid fa-address-book" style="font-size: 32px; color: #cbd5e1; margin-bottom: 12px; display: block;"></i>
+        <p style="color: #94a3b8; font-weight: 600; margin: 0;">No leads yet</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="tables-row" style="margin-top: var(--space-8);">
+  <!-- Recent Registrations -->
+  <div class="premium-card">
+    <div class="card-header">
+      <h3>Recent Profiles</h3>
+      <a href="{% url 'sa_profiles' %}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>CM-ID</th>
+            <th>Name</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for profile in recent_profiles %}
+          <tr>
+            <td style="font-family: var(--font-mono); font-size: 11px;">{{ profile.cm_id }}</td>
+            <td>{{ profile.full_name }}</td>
+            <td>
+              <span class="badge {% if profile.status == 'verified' %}badge-verified{% elif profile.status == 'pending' %}badge-pending{% else %}badge-new{% endif %}">
+                {{ profile.get_status_display }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Pagination for Recent Profiles -->
+    {% if recent_profiles.has_other_pages %}
+    <div style="display: flex; justify-content: center; align-items: center; gap: 4px; padding: var(--space-4) 0; border-top: 1px solid var(--border-light); margin-top: var(--space-2);">
+      {% if recent_profiles.has_previous %}
+        <a href="?profiles_page=1&activity_page={{ recent_logs.number }}" class="page-link-btn" title="First Page">&laquo; First</a>
+        <a href="?profiles_page={{ recent_profiles.previous_page_number }}&activity_page={{ recent_logs.number }}" class="page-link-btn">&lsaquo; Prev</a>
+      {% endif %}
+      
+      <span style="font-size: 11px; color: var(--text-muted); margin: 0 var(--space-2);">
+        Page <strong>{{ recent_profiles.number }}</strong> of {{ recent_profiles.paginator.num_pages }}
+      </span>
+
+      {% if recent_profiles.has_next %}
+        <a href="?profiles_page={{ recent_profiles.next_page_number }}&activity_page={{ recent_logs.number }}" class="page-link-btn">Next &rsaquo;</a>
+        <a href="?profiles_page={{ recent_profiles.paginator.num_pages }}&activity_page={{ recent_logs.number }}" class="page-link-btn" title="Last Page">Last &raquo;</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  
+  <!-- Activity Log -->
+  <div class="premium-card">
+    <div class="card-header">
+      <h3>Recent Activity</h3>
+      {% comment %} <a href="{% url 'sa_activity_logs' %}" class="btn btn-secondary btn-sm">Logs</a> {% endcomment %}
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Admin</th>
+            <th>Action</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in recent_logs %}
+          <tr>
+            <td style="font-size: 13px;"><strong>{{ log.actor.username }}</strong></td>
+            <td><span style="font-size: 12px; color: #64748b;">{{ log.action }}</span></td>
+            <td style="font-size: 11px; color: #94a3b8;">{{ log.timestamp|timesince }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Pagination for Recent Activity -->
+    {% if recent_logs.has_other_pages %}
+    <div style="display: flex; justify-content: center; align-items: center; gap: 4px; padding: var(--space-4) 0; border-top: 1px solid var(--border-light); margin-top: var(--space-2);">
+      {% if recent_logs.has_previous %}
+        <a href="?activity_page=1&profiles_page={{ recent_profiles.number }}" class="page-link-btn" title="First Page">&laquo; First</a>
+        <a href="?activity_page={{ recent_logs.previous_page_number }}&profiles_page={{ recent_profiles.number }}" class="page-link-btn">&lsaquo; Prev</a>
+      {% endif %}
+      
+      <span style="font-size: 11px; color: var(--text-muted); margin: 0 var(--space-2);">
+        Page <strong>{{ recent_logs.number }}</strong> of {{ recent_logs.paginator.num_pages }}
+      </span>
+
+      {% if recent_logs.has_next %}
+        <a href="?activity_page={{ recent_logs.next_page_number }}&profiles_page={{ recent_profiles.number }}" class="page-link-btn">Next &rsaquo;</a>
+        <a href="?activity_page={{ recent_logs.paginator.num_pages }}&profiles_page={{ recent_profiles.number }}" class="page-link-btn" title="Last Page">Last &raquo;</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Greeting
+  (function () { 
+    var h = new Date().getHours(); 
+    var g = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening'; 
+    var name = '{{ request.user.first_name|default:request.user.username }}';
+    
+    var greetingEl = document.getElementById('greeting');
+    if (greetingEl) greetingEl.innerHTML = g + ', <span class="username-highlight">' + name + '</span>!'; 
+    
+    var greetingPremiumEl = document.getElementById('greeting-premium');
+    if (greetingPremiumEl) greetingPremiumEl.innerHTML = g + ', <span style="color: var(--gold);">' + name + '</span>'; 
+  })();
+</script>
+{% endblock %}

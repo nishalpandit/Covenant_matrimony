@@ -1,0 +1,1071 @@
+{% load static %}
+            <!-- ═══════════════════════════════════════
+                 USER REGISTER  ── MULTI-STEP
+            ════════════════════════════════════════ -->
+            <div id="user-register-form" class="form-section">
+                <div class="animate__animated animate__fadeIn">
+
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <div class="inline-block p-4 rounded-full bg-brand-gold/10 mb-3">
+                            <i class="fa-solid fa-heart-circle-check text-4xl text-brand-gold"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-1 text-brand-blue">Create Matrimony Profile</h3>
+                        <p class="text-gray-500 text-sm">Complete each step to begin your journey</p>
+                    </div>
+
+                    <!-- ── Step Indicators ── -->
+                    <div class="step-indicator" id="stepIndicator">
+                        <!-- Steps rendered by JS -->
+                    </div>
+
+                    <!-- ── Step Progress Bar ── -->
+                    <div class="w-full bg-gray-100 rounded-full h-1.5 mb-6">
+                        <div id="stepProgressBar" class="bg-brand-gold h-1.5 rounded-full transition-all duration-500"
+                            style="width: 20%"></div>
+                    </div>
+
+                    <!-- ── FORM ── -->
+                    <form id="userRegForm" method="POST" action="{% url 'register' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- ── STEP 1: Personal Details ── -->
+                        <div class="reg-step active" id="reg-step-1">
+                            <div
+                                class="bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                                <h4 class="text-lg font-bold text-brand-gold mb-5 flex items-center">
+                                    <i class="fa-solid fa-user-plus mr-2"></i> Personal Details
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Matrimony Profile
+                                            For <span class="text-red-500">*</span></label>
+                                        <select name="profile_for" id="reg_profile_for_select"
+                                            class="w-full border-gray-300 rounded-md shadow-sm p-3 border focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="myself">Myself</option>
+                                            <option value="daughter">Daughter</option>
+                                            <option value="son">Son</option>
+                                            <option value="sister">Sister</option>
+                                            <option value="brother">Brother</option>
+                                            <option value="nephew">Nephew</option>
+                                            <option value="niece">Niece</option>
+                                            <option value="relative">Relative</option>
+                                            <option value="friend">Friend</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Full Name <span
+                                                class="text-red-500">*</span></label>
+                                        <input type="text" name="full_name" id="reg_full_name" required
+                                            placeholder="Enter your full name"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number <span
+                                                class="text-red-500">*</span></label>
+                                        <input type="tel" name="phone" id="reg_phone" required
+                                            placeholder="Enter your phone number"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Email Address <span
+                                                class="text-red-500">*</span></label>
+                                        <input type="email" name="email" id="reg_email" required
+                                            placeholder="Enter your email address"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth <span
+                                                class="text-red-500">*</span></label>
+                                        <input type="date" name="date_of_birth" id="reg_dob" required
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Gender <span
+                                                class="text-red-500">*</span></label>
+                                        <select name="gender"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Marital Status <span
+                                                class="text-red-500">*</span></label>
+                                        <select name="marital_status"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="never_married">Never Married</option>
+                                            <option value="divorced">Divorced</option>
+                                            <option value="widowed">Widowed</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Height <span
+                                                class="text-red-500">*</span></label>
+                                        <input type="hidden" name="height" id="reg_height_combined" required>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <select id="reg_height_feet" required
+                                                class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                <option value="">Feet</option>
+                                                <option value="3">3 ft</option>
+                                                <option value="4">4 ft</option>
+                                                <option value="5">5 ft</option>
+                                                <option value="6">6 ft</option>
+                                                <option value="7">7 ft</option>
+                                            </select>
+                                            <select id="reg_height_inches" required
+                                                class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                <option value="">Inches</option>
+                                                <option value="0">0 in</option>
+                                                <option value="1">1 in</option>
+                                                <option value="2">2 in</option>
+                                                <option value="3">3 in</option>
+                                                <option value="4">4 in</option>
+                                                <option value="5">5 in</option>
+                                                <option value="6">6 in</option>
+                                                <option value="7">7 in</option>
+                                                <option value="8">8 in</option>
+                                                <option value="9">9 in</option>
+                                                <option value="10">10 in</option>
+                                                <option value="11">11 in</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Complexion</label>
+                                        <select name="complexion"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="">Select Complexion</option>
+                                            <option value="Fair">Fair</option>
+                                            <option value="Wheatish">Wheatish</option>
+                                            <option value="Dark">Dark</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Physical Disability</label>
+                                        <input type="text" name="physical_disability" placeholder="If any..."
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Current Address</label>
+                                        <textarea name="current_address" rows="2" placeholder="Enter current address"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all resize-none"></textarea>
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Permanent Address</label>
+                                        <textarea name="permanent_address" rows="2" placeholder="Enter permanent address"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all resize-none"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">State</label>
+                                        <select name="state" id="reg_state"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="">-- Select State --</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">City</label>
+                                        <select name="city" id="reg_city"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="">-- Select City --</option>
+                                        </select>
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Hobbies & Interests</label>
+                                        <textarea name="hobbies_interests" rows="2" placeholder="Share your hobbies..."
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all resize-none"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Food
+                                            Preference</label>
+                                        <select name="food_preference"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="vegetarian">Vegetarian</option>
+                                            <option value="non_vegetarian">Non-Vegetarian</option>
+                                            <option value="eggetarian">Eggetarian</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Family Values</label>
+                                        <select name="family_values"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="">Select Family Values</option>
+                                            <option value="Traditional">Traditional</option>
+                                            <option value="Moderate">Moderate</option>
+                                            <option value="Liberal">Liberal</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Weight (kg)</label>
+                                        <input type="text" name="weight" placeholder="e.g. 70"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Mother
+                                            Tongue</label>
+                                        <input type="text" name="mother_tongue"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Nationality</label>
+                                        <input type="text" name="nationality" value="Indian"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Languages
+                                            Known <span class="text-xs text-gray-500 font-normal">(Type and press Enter)</span></label>
+                                        <div class="w-full border border-gray-300 p-2 rounded-lg focus-within:ring-2 focus-within:ring-brand-gold focus-within:border-brand-gold bg-white transition-all min-h-[52px] flex flex-wrap gap-2 items-center cursor-text" id="languages_input_container" onclick="document.getElementById('language_input').focus()">
+                                            <input type="text" id="language_input" placeholder="Type a language..."
+                                                class="outline-none border-none bg-transparent flex-grow text-sm min-w-[120px] p-1"
+                                                onkeydown="handleLanguageEnter(event)">
+                                        </div>
+                                        <input type="hidden" name="languages_known" id="languages_hidden_input" value="">
+                                    </div>
+                                    <!-- Profile Photo Upload (Single File) -->
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Profile Photo <span class="text-red-500">*</span></label>
+                                        <div
+                                            class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:bg-gray-50 hover:border-brand-gold transition-all cursor-pointer group relative upload-container">
+                                            <i
+                                                class="fa-solid fa-user-circle text-4xl text-gray-400 mb-3 group-hover:text-brand-gold transition-colors upload-icon"></i>
+                                            <p class="text-sm text-gray-500 mb-1 upload-text">Upload a profile photo</p>
+                                            <p class="text-xs text-gray-400 upload-subtext">JPG, PNG up to 5MB. Single file only.</p>
+                                            <input type="file" name="profile_photo" required accept="image/*"
+                                                onchange="handleFileUpload(this)"
+                                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                        </div>
+                                    </div>
+
+                                    <!-- Viewing Photos Upload (Multiple Files, Min 2 Required) -->
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Photos for Viewing (Min 2) <span class="text-red-500">*</span></label>
+                                        <div
+                                            class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:bg-gray-50 hover:border-brand-gold transition-all cursor-pointer group relative upload-container">
+                                            <i
+                                                class="fa-solid fa-images text-4xl text-gray-400 mb-3 group-hover:text-brand-gold transition-colors upload-icon"></i>
+                                            <p class="text-sm text-gray-500 mb-1 upload-text">Upload at least 2 clear photos</p>
+                                            <p class="text-xs text-gray-400 upload-subtext">JPG, PNG up to 5MB. You can select multiple files.</p>
+                                            <input type="file" name="profile_photos" required multiple accept="image/*"
+                                                onchange="handleFileUpload(this)"
+                                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── STEP 2: Spiritual Details ── -->
+                        <div class="reg-step" id="reg-step-2">
+                            <div
+                                class="bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                                <h4 class="text-lg font-bold text-brand-gold mb-5 flex items-center">
+                                    <i class="fa-solid fa-church mr-2"></i> Spiritual Details
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Denomination <span
+                                                class="text-red-500">*</span></label>
+                                        <select name="denomination" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none" required>
+                                            <option value="">Select Denomination</option>
+                                            <option value="Assemblies of God (AG)">Assemblies of God (AG)</option>
+                                            <option value="Indian Pentecostal Church of God (IPC)">Indian Pentecostal Church of God (IPC)</option>
+                                            <option value="Sharon Fellowship Church">Sharon Fellowship Church</option>
+                                            <option value="Church of God">Church of God</option>
+                                            <option value="New Life Fellowship">New Life Fellowship</option>
+                                            <option value="Full Gospel Church">Full Gospel Church</option>
+                                            <option value="Independent Church">Independent Church</option>
+                                            <option value="C&IG Mission">C&IG Mission</option>
+                                            <option value="Hebron (Bakht Singh Fellowship)">Hebron (Bakht Singh Fellowship)</option>
+                                            <option value="The Pentecostal Mission (TPM)">The Pentecostal Mission (TPM)</option>
+                                            <option value="Church of South India (CSI)">Church of South India (CSI)</option>
+                                            <option value="Church of North India (CNI)">Church of North India (CNI)</option>
+                                            <option value="Baptist">Baptist</option>
+                                            <option value="Methodist">Methodist</option>
+                                            <option value="Lutheran">Lutheran</option>
+                                            <option value="Seventh-day Adventist (SDA)">Seventh-day Adventist (SDA)</option>
+                                            <option value="Brethren">Brethren</option>
+                                            <option value="Evangelical Church">Evangelical Church</option>
+                                            <option value="Anglican">Anglican</option>
+                                            <option value="Presbyterian">Presbyterian</option>
+                                            <option value="Mar Thoma">Mar Thoma</option>
+                                            <option value="Orthodox">Orthodox</option>
+                                            <option value="Jacobite">Jacobite</option>
+                                            <option value="Roman Catholic">Roman Catholic</option>
+                                            <option value="Syro-Malabar Catholic">Syro-Malabar Catholic</option>
+                                            <option value="Syro-Malankara Catholic">Syro-Malankara Catholic</option>
+                                            <option value="Non-Denominational">Non-Denominational</option>
+                                            <option value="Other Denomination">Other Denomination</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Baptized?</label>
+                                        <div class="flex gap-6 mt-2">
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="radio" name="is_baptized" value="True" checked
+                                                    class="w-4 h-4 text-brand-gold border-gray-300 focus:ring-brand-gold">
+                                                <span class="ml-2 text-gray-700">Yes</span>
+                                            </label>
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="radio" name="is_baptized" value="False"
+                                                    class="w-4 h-4 text-brand-gold border-gray-300 focus:ring-brand-gold">
+                                                <span class="ml-2 text-gray-700">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Salvation experience <span class="text-xs text-gray-500 font-normal">(When and how did you accept Jesus Christ?)</span></label>
+                                        <textarea name="salvation_experience" rows="2" placeholder="Share your experience briefly..."
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all resize-none"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Church Name and address <span class="text-red-500">*</span></label>
+                                        <input type="text" name="church_name_address" required placeholder="Enter church name & address"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Pastor's name and contact</label>
+                                        <input type="text" name="pastor_details" placeholder="Pastor's name & phone/email"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Church membership status</label>
+                                        <select name="church_membership_status" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="">Select Status</option>
+                                            <option value="Member">Member</option>
+                                            <option value="Regular Attender">Regular Attender</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Frequency of church attendance</label>
+                                        <select name="church_attendance_frequency" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="">Select Frequency</option>
+                                            <option value="Regular">Regular</option>
+                                            <option value="Occasional">Occasional</option>
+                                        </select>
+                                    </div>
+                                    <div class="md:col-span-2 bg-gray-50 p-5 rounded-xl border border-gray-200 shadow-sm">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Ministry involvement <span class="text-xs text-gray-500 font-normal">Are you actively involved in any ministry?</span></label>
+                                        <div class="flex gap-6 mt-2">
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="radio" name="ministry_involvement_status" value="Yes"
+                                                    onchange="document.getElementById('ministry_details_div').style.display='block'"
+                                                    class="w-4 h-4 text-brand-gold border-gray-300 focus:ring-brand-gold">
+                                                <span class="ml-2 text-gray-700">Yes</span>
+                                            </label>
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="radio" name="ministry_involvement_status" value="No" checked
+                                                    onchange="document.getElementById('ministry_details_div').style.display='none'"
+                                                    class="w-4 h-4 text-brand-gold border-gray-300 focus:ring-brand-gold">
+                                                <span class="ml-2 text-gray-700">No</span>
+                                            </label>
+                                        </div>
+                                        <div id="ministry_details_div" style="display:none;" class="mt-4">
+                                            <input type="text" name="ministry_involvement_details" placeholder="e.g. Choir, Sunday School, Evangelism, Worship, Youth, etc."
+                                                class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                        </div>
+                                    </div>
+                                    <div class="md:col-span-2 bg-gray-50 p-5 rounded-xl border border-gray-200 shadow-sm">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Willingness to attend mandatory Pre-Marital Training by Covenant Matrimony <span class="text-red-500">*</span></label>
+                                        <div class="flex gap-6 mt-2">
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="radio" name="willing_premarital_training" value="Yes" checked
+                                                    class="w-4 h-4 text-brand-gold border-gray-300 focus:ring-brand-gold">
+                                                <span class="ml-2 text-gray-700">Yes</span>
+                                            </label>
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="radio" name="willing_premarital_training" value="No"
+                                                    class="w-4 h-4 text-brand-gold border-gray-300 focus:ring-brand-gold">
+                                                <span class="ml-2 text-gray-700">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── STEP 3: Family Information ── -->
+                        <div class="reg-step" id="reg-step-3">
+                            <div
+                                class="bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                                <h4 class="text-lg font-bold text-brand-gold mb-5 flex items-center">
+                                    <i class="fa-solid fa-users mr-2"></i> Family Information
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Father's Name <span
+                                                class="text-red-500">*</span></label>
+                                        <input type="text" name="father_name" required
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Father's
+                                            Occupation</label>
+                                        <input type="text" name="father_occupation"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Mother's Name <span
+                                                class="text-red-500">*</span></label>
+                                        <input type="text" name="mother_name" required
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Mother's
+                                            Occupation</label>
+                                        <input type="text" name="mother_occupation" placeholder="e.g. Home Maker"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Siblings?</label>
+                                        <div class="flex gap-6 mt-2">
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="radio" name="has_siblings" value="True"
+                                                    onchange="toggleSiblings(true)"
+                                                    class="w-4 h-4 text-brand-gold border-gray-300 focus:ring-brand-gold">
+                                                <span class="ml-2 text-gray-700">Yes</span>
+                                            </label>
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="radio" name="has_siblings" value="False" checked
+                                                    onchange="toggleSiblings(false)"
+                                                    class="w-4 h-4 text-brand-gold border-gray-300 focus:ring-brand-gold">
+                                                <span class="ml-2 text-gray-700">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="sibling-details-container" style="display:none;"
+                                        class="md:col-span-2 bg-gray-50 p-5 rounded-xl border border-gray-200 shadow-inner space-y-4">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <i class="fa-solid fa-users-viewfinder text-brand-gold"></i>
+                                            <span
+                                                class="text-xs font-bold text-gray-500 uppercase tracking-widest">Sibling
+                                                Details</span>
+                                        </div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Brothers
+                                                    Married</label>
+                                                <input type="number" name="brothers_married" placeholder="Married count"
+                                                    min="0"
+                                                    class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Brothers
+                                                    Unmarried</label>
+                                                <input type="number" name="brothers_unmarried"
+                                                    placeholder="Unmarried count" min="0"
+                                                    class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Sisters
+                                                    Married</label>
+                                                <input type="number" name="sisters_married" placeholder="Married count"
+                                                    min="0"
+                                                    class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Sisters
+                                                    Unmarried</label>
+                                                <input type="number" name="sisters_unmarried"
+                                                    placeholder="Unmarried count" min="0"
+                                                    class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Family Background <span class="text-xs text-gray-500 font-normal">(Brief description)</span></label>
+                                        <textarea name="family_background" rows="2" placeholder="Tell us about your family background..."
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all resize-none"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Native Place</label>
+                                        <input type="text" name="native_place" placeholder="Enter native place"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Family's Current Address</label>
+                                        <textarea name="family_current_address" rows="2" placeholder="Enter family's current address"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all resize-none"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── STEP 4: Education & Career ── -->
+                        <div class="reg-step" id="reg-step-4">
+                            <div
+                                class="bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                                <h4 class="text-lg font-bold text-brand-gold mb-5 flex items-center">
+                                    <i class="fa-solid fa-briefcase mr-2"></i> Education & Career
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Highest
+                                            Qualification <span class="text-red-500">*</span></label>
+                                        <select name="education" id="education_select" required
+                                            onchange="if(this.value==='Other'){ document.getElementById('other_education_container').classList.remove('hidden'); document.getElementById('other_education_input').setAttribute('required', 'true'); document.getElementById('other_education_input').setAttribute('name', 'education'); this.removeAttribute('name'); } else { document.getElementById('other_education_container').classList.add('hidden'); document.getElementById('other_education_input').removeAttribute('required'); document.getElementById('other_education_input').removeAttribute('name'); this.setAttribute('name', 'education'); }"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="" disabled selected>Select Qualification</option>
+                                            <option value="Below 10th">Below 10th</option>
+                                            <option value="10th (SSLC)">10th (SSLC)</option>
+                                            <option value="12th (HSC)">12th (HSC)</option>
+                                            <option value="ITI / Diploma">ITI / Diploma</option>
+                                            <option value="B.A.">B.A. (Bachelor of Arts)</option>
+                                            <option value="B.Sc.">B.Sc. (Bachelor of Science)</option>
+                                            <option value="B.Com.">B.Com. (Bachelor of Commerce)</option>
+                                            <option value="BBA">BBA (Bachelor of Business Administration)</option>
+                                            <option value="BCA">BCA (Bachelor of Computer Applications)</option>
+                                            <option value="B.Tech / B.E.">B.Tech / B.E. (Engineering)</option>
+                                            <option value="B.Ed.">B.Ed. (Bachelor of Education)</option>
+                                            <option value="B.Pharm">B.Pharm (Pharmacy)</option>
+                                            <option value="BDS">BDS (Dental Surgery)</option>
+                                            <option value="MBBS">MBBS (Medicine)</option>
+                                            <option value="B.Arch">B.Arch (Architecture)</option>
+                                            <option value="LLB">LLB (Law)</option>
+                                            <option value="B.Nursing">B.Nursing</option>
+                                            <option value="M.A.">M.A. (Master of Arts)</option>
+                                            <option value="M.Sc.">M.Sc. (Master of Science)</option>
+                                            <option value="M.Com.">M.Com. (Master of Commerce)</option>
+                                            <option value="MBA">MBA (Master of Business Administration)</option>
+                                            <option value="MCA">MCA (Master of Computer Applications)</option>
+                                            <option value="M.Tech / M.E.">M.Tech / M.E. (Engineering)</option>
+                                            <option value="M.Ed.">M.Ed. (Master of Education)</option>
+                                            <option value="MD / MS">MD / MS (Medical PG)</option>
+                                            <option value="LLM">LLM (Master of Law)</option>
+                                            <option value="M.Phil">M.Phil</option>
+                                            <option value="Ph.D.">Ph.D. (Doctorate)</option>
+                                            <option value="CA">CA (Chartered Accountant)</option>
+                                            <option value="CS">CS (Company Secretary)</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                        <div id="other_education_container" class="mt-2 hidden">
+                                            <input type="text" id="other_education_input" placeholder="Please specify your qualification"
+                                                class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Additional Qualifications</label>
+                                        <input type="text" name="additional_qualifications" placeholder="e.g. Diploma in Web Design, Certification in Project Management"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Willingness to Relocate After Marriage</label>
+                                        <select name="willingness_to_relocate"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="">Select Option</option>
+                                            <option value="Yes">Yes</option>
+                                            <option value="No">No</option>
+                                            <option value="Not Sure">Not Sure</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Current Profession
+                                            <span class="text-red-500">*</span></label>
+                                        <input type="text" name="profession" required
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Job Title /
+                                            Designation</label>
+                                        <input type="text" name="job_title"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+                                        <input type="text" name="company"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Monthly
+                                            Income</label>
+                                        <input type="text" name="monthly_income" placeholder="e.g. ₹50000"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Work
+                                            Location</label>
+                                        <input type="text" name="work_location"
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Employment Status
+                                            <span class="text-red-500">*</span></label>
+                                        <select name="employment_status" required
+                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                            <option value="">Select Employment Status</option>
+                                            <option value="employed">Employed</option>
+                                            <option value="self_employed">Self-Employed</option>
+                                            <option value="business">Business</option>
+                                            <option value="government">Government Job</option>
+                                            <option value="unemployed">Unemployed</option>
+                                            <option value="student">Student</option>
+                                            <option value="homemaker">Homemaker</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── STEP 5: Identity Verification (updated docs) ── -->
+                        <div class="reg-step" id="reg-step-5">
+                            <div
+                                class="bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                                <h4 class="text-lg font-bold text-brand-gold mb-5 flex items-center">
+                                    <i class="fa-solid fa-id-card mr-2"></i> Identity Verification
+                                </h4>
+                                <p
+                                    class="text-xs text-gray-500 mb-6 bg-yellow-50 p-3 rounded border border-yellow-100 flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-info text-brand-gold text-sm"></i>
+                                    Optional: You can upload your documents now or later from your dashboard.
+                                </p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                                    <!-- Aadhaar Card -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                                            Aadhaar Card
+                                        </label>
+                                        <div
+                                            class="border-2 border-dashed border-gray-300 rounded-lg p-5 text-center hover:bg-gray-50 hover:border-brand-gold transition-all cursor-pointer group relative upload-container">
+                                            <i
+                                                class="fa-solid fa-fingerprint text-3xl text-gray-400 mb-2 group-hover:text-brand-gold upload-icon"></i>
+                                            <p class="text-xs text-gray-500 upload-text">Click to upload Aadhaar</p>
+                                            <p class="text-xs text-gray-400 mt-1 upload-subtext">JPG, PNG, PDF</p>
+                                            <input type="file" name="doc_aadhaar"
+                                                onchange="handleFileUpload(this)"
+                                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                        </div>
+                                    </div>
+
+                                    <!-- Age Proof -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                                            Age Proof 
+                                            <span class="text-xs text-gray-400 font-normal">(Birth Certificate / 10th
+                                                Marksheet)</span>
+                                        </label>
+                                        <div
+                                            class="border-2 border-dashed border-gray-300 rounded-lg p-5 text-center hover:bg-gray-50 hover:border-brand-gold transition-all cursor-pointer group relative upload-container">
+                                            <i
+                                                class="fa-solid fa-calendar-check text-3xl text-gray-400 mb-2 group-hover:text-brand-gold upload-icon"></i>
+                                            <p class="text-xs text-gray-500 upload-text">Click to upload Age Proof</p>
+                                            <p class="text-xs text-gray-400 mt-1 upload-subtext">JPG, PNG, PDF</p>
+                                            <input type="file" name="doc_age_proof"
+                                                onchange="handleFileUpload(this)"
+                                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                        </div>
+                                    </div>
+
+                                    <!-- Education Proof -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                                            Education Proof 
+                                            <span class="text-xs text-gray-400 font-normal">(Degree / Marksheet /
+                                                Certificate)</span>
+                                        </label>
+                                        <div
+                                            class="border-2 border-dashed border-gray-300 rounded-lg p-5 text-center hover:bg-gray-50 hover:border-brand-gold transition-all cursor-pointer group relative upload-container">
+                                            <i
+                                                class="fa-solid fa-graduation-cap text-3xl text-gray-400 mb-2 group-hover:text-brand-gold upload-icon"></i>
+                                            <p class="text-xs text-gray-500 upload-text">Click to upload Education Proof
+                                            </p>
+                                            <p class="text-xs text-gray-400 mt-1 upload-subtext">JPG, PNG, PDF</p>
+                                            <input type="file" name="doc_education_proof"
+                                                onchange="handleFileUpload(this)"
+                                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                        </div>
+                                    </div>
+
+                                    <!-- Church Membership Certificate -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                                            Church Membership Certificate
+                                        </label>
+                                        <div
+                                            class="border-2 border-dashed border-gray-300 rounded-lg p-5 text-center hover:bg-gray-50 hover:border-brand-gold transition-all cursor-pointer group relative upload-container">
+                                            <i
+                                                class="fa-solid fa-church text-3xl text-gray-400 mb-2 group-hover:text-brand-gold upload-icon"></i>
+                                            <p class="text-xs text-gray-500 upload-text">Click to upload Certificate</p>
+                                            <p class="text-xs text-gray-400 mt-1 upload-subtext">JPG, PNG, PDF</p>
+                                            <input type="file" name="doc_church_certificate"
+                                                onchange="handleFileUpload(this)"
+                                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── STEP 6 (was step 6): Preferences, Payment & Account ── -->
+                        <div class="reg-step" id="reg-step-6">
+                            <div class="space-y-6">
+
+                                <!-- Preferences -->
+                                <div
+                                    class="bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                                    <h4 class="text-lg font-bold text-brand-gold mb-5 flex items-center">
+                                        <i class="fa-solid fa-heart mr-2"></i> Preferences
+                                    </h4>
+                                    <div class="space-y-5">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">A Few Words
+                                                About You <span class="text-red-500">*</span></label>
+                                            <textarea name="about_me" rows="3" required
+                                                placeholder="Tell us about yourself..."
+                                                class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all"></textarea>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Partner
+                                                Preferences <span class="text-red-500">*</span></label>
+                                            <p class="text-xs text-gray-400 mb-4">Set your preferred criteria for your life partner. We'll use these to find suitable matches for you.</p>
+
+                                            <!-- Age Range -->
+                                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-4">
+                                                <label class="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                                                    <i class="fa-solid fa-calendar-days text-brand-gold"></i> Preferred Age Range
+                                                </label>
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label class="block text-xs text-gray-500 mb-1">Min Age</label>
+                                                        <input type="number" name="pref_age_min" min="18" max="70" value="18" required
+                                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-xs text-gray-500 mb-1">Max Age</label>
+                                                        <input type="number" name="pref_age_max" min="18" max="70" value="40" required
+                                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Height Range -->
+                                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-4">
+                                                <label class="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                                                    <i class="fa-solid fa-ruler-vertical text-brand-gold"></i> Preferred Height Range
+                                                </label>
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label class="block text-xs text-gray-500 mb-1">Min Height</label>
+                                                        <select name="pref_height_min" required
+                                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                            <option value="4'0&quot;">4'0"</option>
+                                                            <option value="4'6&quot;">4'6"</option>
+                                                            <option value="5'0&quot;" selected>5'0"</option>
+                                                            <option value="5'2&quot;">5'2"</option>
+                                                            <option value="5'4&quot;">5'4"</option>
+                                                            <option value="5'6&quot;">5'6"</option>
+                                                            <option value="5'8&quot;">5'8"</option>
+                                                            <option value="5'10&quot;">5'10"</option>
+                                                            <option value="6'0&quot;">6'0"</option>
+                                                            <option value="6'2&quot;">6'2"</option>
+                                                            <option value="6'4&quot;">6'4"</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-xs text-gray-500 mb-1">Max Height</label>
+                                                        <select name="pref_height_max" required
+                                                            class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                            <option value="4'0&quot;">4'0"</option>
+                                                            <option value="4'6&quot;">4'6"</option>
+                                                            <option value="5'0&quot;">5'0"</option>
+                                                            <option value="5'2&quot;">5'2"</option>
+                                                            <option value="5'4&quot;">5'4"</option>
+                                                            <option value="5'6&quot;">5'6"</option>
+                                                            <option value="5'8&quot;">5'8"</option>
+                                                            <option value="5'10&quot;">5'10"</option>
+                                                            <option value="6'0&quot;" selected>6'0"</option>
+                                                            <option value="6'2&quot;">6'2"</option>
+                                                            <option value="6'4&quot;">6'4"</option>
+                                                            <option value="7'0&quot;">7'0"</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Marital Status Preference -->
+                                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-4">
+                                                <label class="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                                                    <i class="fa-solid fa-ring text-brand-gold"></i> Preferred Marital Status
+                                                </label>
+                                                <select name="pref_marital_status" required
+                                                    class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                    <option value="any">Any / No Preference</option>
+                                                    <option value="never_married">Never Married</option>
+                                                    <option value="divorced">Divorced</option>
+                                                    <option value="widowed">Widowed</option>
+                                                </select>
+                                            </div>
+
+                                            <!-- Employment Status Preference -->
+                                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                                <label class="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                                                    <i class="fa-solid fa-briefcase text-brand-gold"></i> Preferred Employment Status
+                                                </label>
+                                                <select name="pref_employment_status" required
+                                                    class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                    <option value="any">Any / No Preference</option>
+                                                    <option value="employed">Employed</option>
+                                                    <option value="self_employed">Self-Employed</option>
+                                                    <option value="business">Business</option>
+                                                    <option value="government">Government Job</option>
+                                                </select>
+                                            </div>
+
+                                            <!-- Location Preferences -->
+                                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mt-4 mb-4">
+                                                <label class="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                                                    <i class="fa-solid fa-map-location-dot text-brand-gold"></i> Location Preferences
+                                                </label>
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label class="block text-xs text-gray-500 mb-1">Preferred State</label>
+                                                        <select name="pref_state" id="reg_pref_state" multiple class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                            <option value="">Any</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-xs text-gray-500 mb-1">Preferred City</label>
+                                                        <select name="pref_city" id="reg_pref_city" multiple class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                            <option value="">Any</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+
+
+                                <!-- Account Credentials -->
+                                <div
+                                    class="bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                                    <h4 class="text-lg font-bold text-brand-gold mb-5 flex items-center">
+                                        <i class="fa-solid fa-key mr-2"></i> Create Account
+                                    </h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Password <span
+                                                    class="text-red-500">*</span></label>
+                                            <div class="relative">
+                                                <i
+                                                    class="fa-solid fa-key absolute left-3 top-3.5 text-gray-400 text-sm"></i>
+                                                <input type="password" name="password" id="reg_password" required minlength="8"
+                                                    placeholder="Min. 8 characters"
+                                                    class="w-full pl-10 pr-10 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                <button type="button" onclick="togglePasswordVisibility(this)" class="absolute right-3 top-3.5 text-gray-400 hover:text-brand-gold focus:outline-none transition-colors" title="Toggle password visibility">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Confirm Password
+                                                <span class="text-red-500">*</span></label>
+                                            <div class="relative">
+                                                <i
+                                                    class="fa-solid fa-shield-check absolute left-3 top-3.5 text-gray-400 text-sm"></i>
+                                                <input type="password" name="confirm_password" id="reg_confirm_password" required minlength="8"
+                                                    placeholder="Repeat password"
+                                                    oninput="if(this.value != document.getElementById('reg_password').value) { this.setCustomValidity('Passwords do not match.'); } else { this.setCustomValidity(''); }"
+                                                    class="w-full pl-10 pr-10 border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-brand-gold focus:border-brand-gold bg-white transition-all">
+                                                <button type="button" onclick="togglePasswordVisibility(this)" class="absolute right-3 top-3.5 text-gray-400 hover:text-brand-gold focus:outline-none transition-colors" title="Toggle password visibility">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start mt-5">
+                                        <input type="checkbox" name="agree_terms" required id="user_agree_terms"
+                                            onchange="document.getElementById('stepSubmitBtn').disabled = !this.checked; document.getElementById('stepSubmitBtn').classList.toggle('opacity-50', !this.checked); document.getElementById('stepSubmitBtn').classList.toggle('cursor-not-allowed', !this.checked);"
+                                            class="mt-1 mr-3 w-4 h-4 text-brand-gold border-gray-300 rounded focus:ring-brand-gold">
+                                        <label class="text-sm text-gray-600 cursor-pointer">
+                                            I agree to the <a href="{% url 'terms' %}" target="_blank"
+                                                class="text-brand-blue hover:text-brand-gold underline">Terms &amp;
+                                                Conditions</a>
+                                            and <a href="{% url 'terms' %}" target="_blank"
+                                                class="text-brand-blue hover:text-brand-gold underline">Privacy
+                                                Policy</a>.
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── Step Navigation ── -->
+                        <div id="regStepNavBar" class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
+                            <button type="button" id="stepPrevBtn" onclick="changeStep(-1)" style="display:none;"
+                                class="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-gray-300 text-gray-600 font-semibold hover:bg-gray-50 transition-all">
+                                <i class="fa-solid fa-arrow-left"></i> Previous
+                            </button>
+                            <button type="button" id="stepNextBtn" onclick="changeStep(1)"
+                                class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-brand-blue text-white font-semibold hover:bg-slate-800 transition-all ml-auto">
+                                Next <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button type="submit" id="stepSubmitBtn" style="display:none;"
+                                class="items-center gap-2 px-6 py-3 rounded-lg bg-brand-gold text-white font-semibold hover:bg-yellow-600 transition-all ml-auto">
+                                <i class="fa-solid fa-check"></i> Submit Registration
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+<script src="{% static 'js/india_states_cities.js' %}"></script><script>document.addEventListener("DOMContentLoaded", function() {
+    if (typeof indiaData === "undefined") return;
+
+    // Helper: populate a state select
+    function populateStateSelect(selectEl) {
+        if (!selectEl) return;
+        Object.keys(indiaData).sort().forEach(state => {
+            let opt = document.createElement("option");
+            opt.value = state; opt.textContent = state;
+            selectEl.appendChild(opt);
+        });
+    }
+
+    // Helper: populate a city select based on state
+    function populateCitySelect(stateValue, citySelectEl, defaultLabel) {
+        if (!citySelectEl) return;
+        citySelectEl.innerHTML = '<option value="">' + defaultLabel + '</option>';
+        if (stateValue && indiaData[stateValue]) {
+            indiaData[stateValue].sort().forEach(city => {
+                let opt = document.createElement("option");
+                opt.value = city; opt.textContent = city;
+                citySelectEl.appendChild(opt);
+            });
+        }
+    }
+
+    // Registration State/City
+    const regState = document.getElementById("reg_state");
+    const regCity = document.getElementById("reg_city");
+    populateStateSelect(regState);
+    if (regState) {
+        regState.addEventListener("change", function() {
+            populateCitySelect(this.value, regCity, "-- Select City --");
+        });
+    }
+
+    // Preferred State/City
+    const prefState = document.getElementById("reg_pref_state");
+    const prefCity = document.getElementById("reg_pref_city");
+    populateStateSelect(prefState);
+    if (prefState) {
+        prefState.addEventListener("change", function() {
+            let selectedStates = Array.from(this.selectedOptions).map(opt => opt.value).filter(v => v);
+            prefCity.innerHTML = '<option value="">Any</option>';
+            selectedStates.forEach(stateVal => {
+                if(indiaData[stateVal]) {
+                    let optGroup = document.createElement("optgroup");
+                    optGroup.label = stateVal;
+                    indiaData[stateVal].sort().forEach(city => {
+                        let opt = document.createElement("option");
+                        opt.value = city; opt.textContent = city;
+                        optGroup.appendChild(opt);
+                    });
+                    prefCity.appendChild(optGroup);
+                }
+            });
+        });
+    }
+
+    // Height: combine feet + inches into hidden field
+    const hFeet = document.getElementById("reg_height_feet");
+    const hInches = document.getElementById("reg_height_inches");
+    const hCombined = document.getElementById("reg_height_combined");
+    function updateHeight() {
+        if (hFeet.value !== "" && hInches.value !== "") {
+            hCombined.value = hFeet.value + "'" + hInches.value + '"';
+        } else {
+            hCombined.value = "";
+        }
+    }
+    if (hFeet) hFeet.addEventListener("change", updateHeight);
+    if (hInches) hInches.addEventListener("change", updateHeight);
+
+    // Set Date of Birth to today's date by default
+    const dobInput = document.getElementById("reg_dob");
+    if (dobInput && !dobInput.value) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        dobInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Age restriction based on gender
+    function validateAge() {
+        const genderInput = document.querySelector('select[name="gender"]');
+        if (!dobInput || !genderInput) return;
+        
+        const dobVal = dobInput.value;
+        const genderVal = genderInput.value;
+        if (dobVal && genderVal) {
+            const dob = new Date(dobVal);
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+            if (genderVal.toLowerCase() === 'male' && age < 21) {
+                dobInput.setCustomValidity("Men must be at least 21 years old.");
+            } else if (genderVal.toLowerCase() === 'female' && age < 18) {
+                dobInput.setCustomValidity("Women must be at least 18 years old.");
+            } else {
+                dobInput.setCustomValidity("");
+            }
+            dobInput.reportValidity();
+        }
+    }
+    
+    if (dobInput) dobInput.addEventListener('change', validateAge);
+    const genderSelect = document.querySelector('select[name="gender"]');
+    if (genderSelect) genderSelect.addEventListener('change', validateAge);
+
+});</script>
+
+<script>
+    let _languages = [];
+    const _langInput = document.getElementById('language_input');
+    const _hiddenLangInput = document.getElementById('languages_hidden_input');
+    const _langContainer = document.getElementById('languages_input_container');
+
+    function _renderTags() {
+        _langContainer.querySelectorAll('.lang-tag').forEach(el => el.remove());
+        _languages.forEach((lang, index) => {
+            const tag = document.createElement('span');
+            tag.className = 'lang-tag bg-gray-100 border border-gray-300 text-gray-700 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2';
+            tag.innerHTML = `${lang} <button type="button" onclick="removeLanguage(${index})" class="hover:text-red-600 font-bold focus:outline-none">&times;</button>`;
+            _langContainer.insertBefore(tag, _langInput);
+        });
+        _hiddenLangInput.value = _languages.join(',');
+    }
+
+    function handleLanguageEnter(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            const val = _langInput.value.trim();
+            if (val && !_languages.includes(val)) {
+                _languages.push(val);
+                _langInput.value = '';
+                _renderTags();
+            }
+        } else if (e.key === 'Backspace' && _langInput.value === '' && _languages.length > 0) {
+            _languages.pop();
+            _renderTags();
+        }
+    }
+
+    function removeLanguage(index) {
+        _languages.splice(index, 1);
+        _renderTags();
+    }
+</script>

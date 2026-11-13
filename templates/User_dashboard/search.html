@@ -1,0 +1,251 @@
+{% extends 'user_dashboard/base_dashboard.html' %}
+
+{% block title %}Search Profiles — Covenant Christian Matrimony{% endblock %}
+
+{% block extra_head %}
+<style>
+    .search-layout {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+    }
+    .search-filters {
+        flex: 0 0 280px;
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    .search-results-area {
+        flex: 1;
+    }
+    .filter-group {
+        margin-bottom: 16px;
+    }
+    .filter-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 6px;
+    }
+    .filter-input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid var(--gray-300);
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+    }
+    .filter-input:focus {
+        border-color: var(--blue-500);
+    }
+    .age-range {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    .age-range input {
+        width: 100%;
+    }
+    .search-btn {
+        width: 100%;
+        padding: 10px;
+        background: var(--blue-600);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .search-btn:hover {
+        background: var(--blue-700);
+    }
+    @media (max-width: 900px) {
+        .search-layout {
+            flex-direction: column;
+        }
+        .search-filters {
+            width: 100%;
+            flex: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-search" style="color:var(--gold-500);margin-right:10px"></i> Search Profiles</h2>
+    <p>Find your perfect match across the Covenant network.</p>
+</div>
+
+<div class="search-layout">
+    <div class="search-filters">
+        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--gray-900); border-bottom: 1px solid var(--gray-200); padding-bottom: 10px;">
+            <i class="fas fa-filter"></i> Filters
+        </h3>
+        <form method="GET" action="{% url 'user_search' %}">
+            <div class="filter-group">
+                <label>Age Range</label>
+                <div class="age-range">
+                    <input type="number" name="min_age" class="filter-input" placeholder="Min" value="{{ request.GET.min_age }}">
+                    <span style="color:var(--gray-500)">-</span>
+                    <input type="number" name="max_age" class="filter-input" placeholder="Max" value="{{ request.GET.max_age }}">
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <label>Denomination</label>
+                <select name="denomination" class="filter-input">
+                    <option value="">Any</option>
+                    <option value="Assemblies of God (AG)" {% if request.GET.denomination == 'Assemblies of God (AG)' %}selected{% endif %}>Assemblies of God (AG)</option>
+                    <option value="Indian Pentecostal Church of God (IPC)" {% if request.GET.denomination == 'Indian Pentecostal Church of God (IPC)' %}selected{% endif %}>Indian Pentecostal Church of God (IPC)</option>
+                    <option value="Sharon Fellowship Church" {% if request.GET.denomination == 'Sharon Fellowship Church' %}selected{% endif %}>Sharon Fellowship Church</option>
+                    <option value="Church of God" {% if request.GET.denomination == 'Church of God' %}selected{% endif %}>Church of God</option>
+                    <option value="New Life Fellowship" {% if request.GET.denomination == 'New Life Fellowship' %}selected{% endif %}>New Life Fellowship</option>
+                    <option value="Full Gospel Church" {% if request.GET.denomination == 'Full Gospel Church' %}selected{% endif %}>Full Gospel Church</option>
+                    <option value="Independent Church" {% if request.GET.denomination == 'Independent Church' %}selected{% endif %}>Independent Church</option>
+                    <option value="C&IG Mission" {% if request.GET.denomination == 'C&IG Mission' %}selected{% endif %}>C&IG Mission</option>
+                    <option value="Hebron (Bakht Singh Fellowship)" {% if request.GET.denomination == 'Hebron (Bakht Singh Fellowship)' %}selected{% endif %}>Hebron (Bakht Singh Fellowship)</option>
+                    <option value="The Pentecostal Mission (TPM)" {% if request.GET.denomination == 'The Pentecostal Mission (TPM)' %}selected{% endif %}>The Pentecostal Mission (TPM)</option>
+                    <option value="Church of South India (CSI)" {% if request.GET.denomination == 'Church of South India (CSI)' %}selected{% endif %}>Church of South India (CSI)</option>
+                    <option value="Church of North India (CNI)" {% if request.GET.denomination == 'Church of North India (CNI)' %}selected{% endif %}>Church of North India (CNI)</option>
+                    <option value="Baptist" {% if request.GET.denomination == 'Baptist' %}selected{% endif %}>Baptist</option>
+                    <option value="Methodist" {% if request.GET.denomination == 'Methodist' %}selected{% endif %}>Methodist</option>
+                    <option value="Lutheran" {% if request.GET.denomination == 'Lutheran' %}selected{% endif %}>Lutheran</option>
+                    <option value="Seventh-day Adventist (SDA)" {% if request.GET.denomination == 'Seventh-day Adventist (SDA)' %}selected{% endif %}>Seventh-day Adventist (SDA)</option>
+                    <option value="Brethren" {% if request.GET.denomination == 'Brethren' %}selected{% endif %}>Brethren</option>
+                    <option value="Evangelical Church" {% if request.GET.denomination == 'Evangelical Church' %}selected{% endif %}>Evangelical Church</option>
+                    <option value="Anglican" {% if request.GET.denomination == 'Anglican' %}selected{% endif %}>Anglican</option>
+                    <option value="Presbyterian" {% if request.GET.denomination == 'Presbyterian' %}selected{% endif %}>Presbyterian</option>
+                    <option value="Mar Thoma" {% if request.GET.denomination == 'Mar Thoma' %}selected{% endif %}>Mar Thoma</option>
+                    <option value="Orthodox" {% if request.GET.denomination == 'Orthodox' %}selected{% endif %}>Orthodox</option>
+                    <option value="Jacobite" {% if request.GET.denomination == 'Jacobite' %}selected{% endif %}>Jacobite</option>
+                    <option value="Roman Catholic" {% if request.GET.denomination == 'Roman Catholic' %}selected{% endif %}>Roman Catholic</option>
+                    <option value="Syro-Malabar Catholic" {% if request.GET.denomination == 'Syro-Malabar Catholic' %}selected{% endif %}>Syro-Malabar Catholic</option>
+                    <option value="Syro-Malankara Catholic" {% if request.GET.denomination == 'Syro-Malankara Catholic' %}selected{% endif %}>Syro-Malankara Catholic</option>
+                    <option value="Non-Denominational" {% if request.GET.denomination == 'Non-Denominational' %}selected{% endif %}>Non-Denominational</option>
+                    <option value="Other Denomination" {% if request.GET.denomination == 'Other Denomination' %}selected{% endif %}>Other Denomination</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>State</label>
+                <select name="state" id="search_state" class="filter-input" data-original="{{ request.GET.state }}">
+                    <option value="">Any State</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>City</label>
+                <select name="city" id="search_city" class="filter-input" data-original="{{ request.GET.city }}">
+                    <option value="">Any City</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="search-btn"><i class="fas fa-search"></i> Apply Filters</button>
+            <a href="{% url 'user_search' %}" style="display: block; text-align: center; margin-top: 12px; font-size: 13px; color: var(--gray-500);">Clear All</a>
+        </form>
+    </div>
+    
+    <div class="search-results-area">
+        <h3 style="margin-bottom: 15px; color: var(--blue-900);">Found {{ total_results }} profiles</h3>
+        
+        <div id="searchResultsContainer" class="profile-list">
+            <!-- Rendered via JS -->
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="pagination" style="margin-top: 30px; display: flex; justify-content: center; gap: 10px;">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.min_age %}&min_age={{ request.GET.min_age }}{% endif %}{% if request.GET.max_age %}&max_age={{ request.GET.max_age }}{% endif %}{% if request.GET.denomination %}&denomination={{ request.GET.denomination }}{% endif %}{% if request.GET.city %}&city={{ request.GET.city }}{% endif %}" class="pca-btn" style="background:var(--white);color:var(--gray-700);border:1px solid var(--gray-300)">&laquo; Previous</a>
+            {% endif %}
+            
+            <span class="pca-btn" style="background:var(--blue-50);color:var(--blue-700);border:1px solid var(--blue-200);cursor:default;">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if request.GET.min_age %}&min_age={{ request.GET.min_age }}{% endif %}{% if request.GET.max_age %}&max_age={{ request.GET.max_age }}{% endif %}{% if request.GET.denomination %}&denomination={{ request.GET.denomination }}{% endif %}{% if request.GET.city %}&city={{ request.GET.city }}{% endif %}" class="pca-btn" style="background:var(--white);color:var(--gray-700);border:1px solid var(--gray-300)">Next &raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/india_states_cities.js' %}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const stateSelect = document.getElementById("search_state");
+        const citySelect = document.getElementById("search_city");
+        const originalState = stateSelect.getAttribute("data-original");
+        const originalCity = citySelect.getAttribute("data-original");
+        
+        if(stateSelect && typeof indiaData !== "undefined") {
+            Object.keys(indiaData).sort().forEach(state => {
+                let opt = document.createElement("option");
+                opt.value = state;
+                opt.textContent = state;
+                if(state === originalState) opt.selected = true;
+                stateSelect.appendChild(opt);
+            });
+            
+            function populateCities(stateValue, cityValue) {
+                citySelect.innerHTML = '<option value="">Any City</option>';
+                if(stateValue && indiaData[stateValue]) {
+                    indiaData[stateValue].sort().forEach(city => {
+                        let opt = document.createElement("option");
+                        opt.value = city;
+                        opt.textContent = city;
+                        if(city === cityValue) opt.selected = true;
+                        citySelect.appendChild(opt);
+                    });
+                }
+            }
+            
+            if(originalState) {
+                populateCities(originalState, originalCity);
+            }
+            
+            stateSelect.addEventListener("change", function() {
+                populateCities(this.value, "");
+            });
+        }
+    });
+
+    const searchResultsData = {{ results|safe }};
+    
+    function renderSearchResults() {
+        const container = document.getElementById('searchResultsContainer');
+        if (searchResultsData.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <i class="fas fa-search" style="color:var(--gray-300);"></i>
+                    <h4>No Profiles Found</h4>
+                    <p>Try adjusting your filters to see more results.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = '';
+        searchResultsData.forEach(p => {
+            html += buildCard(p, 'search');
+        });
+        container.innerHTML = html;
+    }
+    
+    function init() {
+        initState();
+        updateBadges();
+        updateSidebarStats();
+        renderSearchResults();
+    }
+    
+    init();
+</script>
+{% endblock %}

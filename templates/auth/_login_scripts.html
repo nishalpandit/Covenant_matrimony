@@ -1,0 +1,627 @@
+<!-- ═══════════════════════════════════════
+         JAVASCRIPT
+    ════════════════════════════════════════ -->
+    <script>
+        // ── Hero animation
+        gsap.from(".hero-content", { duration: 1.5, y: 50, opacity: 0, ease: "power3.out" });
+
+        // ── State
+        let currentRole = '{{ initial_role|default:"user"|escapejs }}';
+        let currentMode = '{{ mode|default:"login"|escapejs }}';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Read pre-filled lead data from template context (session-based, not URL params)
+            const preProfileFor = '{{ lead_profile_for|default:""|escapejs }}';
+            const preFullName = '{{ lead_full_name|default:""|escapejs }}';
+            const prePhone = '{{ lead_phone|default:""|escapejs }}';
+
+            if (preProfileFor || preFullName || prePhone) {
+                currentMode = 'register';
+                currentRole = 'user';
+            }
+
+            buildStepIndicator();
+            updateUI(true);
+
+            // Populate fields if present
+            if (preProfileFor) {
+                const selectEl = document.getElementById('reg_profile_for_select');
+                if (selectEl) selectEl.value = preProfileFor.toLowerCase();
+            }
+            if (preFullName) {
+                const nameEl = document.getElementById('reg_full_name');
+                if (nameEl) nameEl.value = preFullName;
+            }
+            if (prePhone) {
+                const phoneEl = document.getElementById('reg_phone');
+                if (phoneEl) phoneEl.value = prePhone;
+            }
+
+            // Setup registration form submit and keydown handlers inside DOMContentLoaded
+            const regForm = document.getElementById('userRegForm');
+            if (regForm) {
+                regForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const submitBtn = document.getElementById('stepSubmitBtn');
+                    const originalHtml = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+                    const formData = new FormData(this);
+
+                    // Helper to read CSRF token from cookie
+                    function getCSRFCookie() {
+                        let cookieValue = null;
+                        if (document.cookie && document.cookie !== '') {
+                            const cookies = document.cookie.split(';');
+                            for (let i = 0; i < cookies.length; i++) {
+                                const cookie = cookies[i].trim();
+                                if (cookie.substring(0, 'csrftoken'.length + 1) === ('csrftoken=')) {
+                                    cookieValue = decodeURIComponent(cookie.substring('csrftoken='.length));
+                                    break;
+                                }
+                            }
+                        }
+                        return cookieValue;
+                    }
+                    
+                    fetch(this.action, {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'same-origin',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': getCSRFCookie()
+                        }
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Server returned an error response.');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if(data.success) {
+                            window.location.href = data.redirect_url;
+                        } else {
+                            showToast(data.error || 'An error occurred during registration.', 'error');
+                            submitBtn.innerHTML = originalHtml;
+                            submitBtn.disabled = false;
+                            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        }
+                    })
+                    .catch(error => {
+                        showToast('A network or server error occurred. Please try again.', 'error');
+                        submitBtn.innerHTML = originalHtml;
+                        submitBtn.disabled = false;
+                        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    });
+                });
+
+                // Prevent Enter key from submitting form, instead advance to next step
+                regForm.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        if (e.target.tagName === 'INPUT' && e.target.type !== 'submit' && e.target.type !== 'button' && e.target.id !== 'language_input') {
+                            e.preventDefault();
+                            if (currentUserStep < TOTAL_STEPS) {
+                                changeStep(1);
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        function switchRole(role) { currentRole = role; updateUI(); }
+        function switchMode(mode) { currentMode = mode; updateUI(); }
+
+        // ── Toggle Password Visibility ──
+        function togglePasswordVisibility(btn) {
+            const container = btn.parentElement || btn.closest('div');
+            if (!container) return;
+            const input = container.querySelector('input:not([type="hidden"])');
+            if (!input) return;
+            
+            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+            input.setAttribute('type', type);
+            
+            const icon = btn.querySelector('i') || (btn.tagName === 'I' ? btn : null);
+            if (icon) {
+                if (type === 'text') {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash', 'text-brand-gold');
+                } else {
+                    icon.classList.remove('fa-eye-slash', 'text-brand-gold');
+                    icon.classList.add('fa-eye');
+                }
+            }
+        }
+
+        function updateUI(instant = false) {
+            // Role tabs
+            document.querySelectorAll('.role-btn').forEach(btn => { 
+                const isActive = btn.id === `tab-${currentRole}`;
+                btn.classList.toggle('bg-brand-blue', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('shadow-md', isActive);
+                btn.classList.toggle('text-gray-500', !isActive);
+            });
+
+            // Mode tabs
+            const btnLogin = document.getElementById('btn-login-mode');
+            const btnReg = document.getElementById('btn-register-mode');
+            const isLogin = currentMode === 'login';
+
+            if (btnLogin) {
+                btnLogin.classList.toggle('border-brand-gold', isLogin);
+                btnLogin.classList.toggle('text-brand-blue', isLogin);
+                btnLogin.classList.toggle('border-transparent', !isLogin);
+                btnLogin.classList.toggle('text-gray-400', !isLogin);
+            }
+
+            if (btnReg) {
+                btnReg.classList.toggle('border-brand-gold', !isLogin);
+                btnReg.classList.toggle('text-brand-blue', !isLogin);
+                btnReg.classList.toggle('border-transparent', isLogin);
+                btnReg.classList.toggle('text-gray-400', isLogin);
+            }
+
+            // Toggle left side content based on role
+            const leftDefault = document.getElementById('left-side-default');
+            const leftBranch = document.getElementById('left-side-branch-text');
+            const leftChurch = document.getElementById('left-side-church-text');
+            
+            if (currentRole === 'branch' && currentMode === 'register') {
+                if(leftDefault) leftDefault.style.display = 'none';
+                if(leftBranch) leftBranch.style.display = 'flex';
+                if(leftChurch) leftChurch.style.display = 'none';
+            } else if (currentRole === 'church' && currentMode === 'register') {
+                if(leftDefault) leftDefault.style.display = 'none';
+                if(leftBranch) leftBranch.style.display = 'none';
+                if(leftChurch) leftChurch.style.display = 'flex';
+            } else {
+                if(leftDefault) leftDefault.style.display = 'flex';
+                if(leftBranch) leftBranch.style.display = 'none';
+                if(leftChurch) leftChurch.style.display = 'none';
+            }
+
+            // Show correct form
+            const targetId = `${currentRole}-${currentMode}-form`;
+            document.querySelectorAll('.form-section').forEach(form => {
+                if (form.id === targetId) {
+                    if (instant) {
+                        form.style.display = 'block';
+                        form.style.opacity = '1';
+                    } else {
+                        gsap.set(form, { display: 'block' });
+                        gsap.to(form, { duration: 0.4, opacity: 1, ease: "power2.out" });
+                    }
+                    form.classList.add('active');
+                } else {
+                    form.style.display = 'none';
+                    form.style.opacity = '0';
+                    form.classList.remove('active');
+                }
+            });
+
+            // Show/hide the bottom step nav bar for user registration
+            const navBar = document.getElementById('regStepNavBar');
+            if (navBar) {
+                if (currentRole === 'user' && currentMode === 'register') {
+                    navBar.style.display = 'block';
+                } else {
+                    navBar.style.display = 'none';
+                }
+            }
+
+            // Reset step on role/mode switch
+            if (!instant) {
+                currentUserStep = 1;
+                renderStep();
+            }
+        }
+
+        // ─────────────────────────────────────────
+        // MULTI-STEP LOGIC
+        // ─────────────────────────────────────────
+        const TOTAL_STEPS = 6;
+        const STEP_LABELS = ['Personal', 'Spiritual', 'Family', 'Career', 'Documents', 'Finish'];
+        let currentUserStep = 1;
+
+        function buildStepIndicator() {
+            const container = document.getElementById('stepIndicator');
+            if (!container) return;
+            container.innerHTML = '';
+            for (let i = 1; i <= TOTAL_STEPS; i++) {
+                // Dot + label wrapper
+                const wrapper = document.createElement('div');
+                wrapper.className = 'step-wrapper';
+                wrapper.id = `step-wrapper-${i}`;
+
+                const dot = document.createElement('div');
+                dot.className = 'step-dot';
+                dot.id = `step-dot-${i}`;
+                dot.textContent = i;
+
+                const label = document.createElement('div');
+                label.className = 'step-label';
+                label.id = `step-label-${i}`;
+                label.textContent = STEP_LABELS[i - 1];
+
+                wrapper.appendChild(dot);
+                wrapper.appendChild(label);
+                container.appendChild(wrapper);
+
+                // Connector
+                if (i < TOTAL_STEPS) {
+                    const conn = document.createElement('div');
+                    conn.className = 'step-connector';
+                    conn.id = `step-conn-${i}`;
+                    // Insert connector between wrappers (before the label visually)
+                    // We'll add it as a sibling, but nudge up via negative margin
+                    conn.style.marginBottom = '18px'; // align with dots row
+                    container.appendChild(conn);
+                }
+            }
+            renderStep();
+        }
+
+        function renderStep() {
+            // Update dots
+            for (let i = 1; i <= TOTAL_STEPS; i++) {
+                const dot = document.getElementById(`step-dot-${i}`);
+                const label = document.getElementById(`step-label-${i}`);
+                const conn = document.getElementById(`step-conn-${i}`);
+                if (!dot || !label) continue;
+
+                dot.classList.remove('completed', 'current');
+                label.classList.remove('completed', 'current');
+
+                if (i < currentUserStep) {
+                    dot.classList.add('completed');
+                    dot.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+                    label.classList.add('completed');
+                    if (conn) conn.classList.add('done');
+                } else if (i === currentUserStep) {
+                    dot.classList.add('current');
+                    dot.textContent = i;
+                    label.classList.add('current');
+                    if (conn) conn.classList.remove('done');
+                } else {
+                    dot.textContent = i;
+                    if (conn) conn.classList.remove('done');
+                }
+            }
+
+            // Progress bar
+            const pct = (currentUserStep / TOTAL_STEPS) * 100;
+            const pb = document.getElementById('stepProgressBar');
+            if (pb) pb.style.width = pct + '%';
+
+            // Show/hide steps
+            document.querySelectorAll('.reg-step').forEach(el => el.classList.remove('active'));
+            const activeStep = document.getElementById(`reg-step-${currentUserStep}`);
+            if (activeStep) {
+                activeStep.classList.add('active');
+                // Animate in
+                gsap.fromTo(activeStep,
+                    { opacity: 0, y: 20 },
+                    { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }
+                );
+            }
+
+            // Buttons
+            const prevBtn = document.getElementById('stepPrevBtn');
+            const nextBtn = document.getElementById('stepNextBtn');
+            const submitBtn = document.getElementById('stepSubmitBtn');
+
+            if (prevBtn) prevBtn.style.display = currentUserStep === 1 ? 'none' : 'inline-flex';
+
+            if (nextBtn) nextBtn.style.display = currentUserStep === TOTAL_STEPS ? 'none' : 'inline-flex';
+            if (submitBtn) submitBtn.style.display = currentUserStep === TOTAL_STEPS ? 'flex' : 'none';
+
+            if (!prevBtn || !nextBtn || !submitBtn) {
+                console.warn('Step nav buttons missing from DOM (stepPrevBtn/stepNextBtn/stepSubmitBtn).');
+            }
+
+            // Scroll to top of form panel
+            const formPanel = document.getElementById('rightPanelScroll');
+            if (formPanel) formPanel.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(message, type="error") {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                container.className = 'fixed top-6 right-6 z-[9999] space-y-3 max-w-sm w-full pointer-events-none';
+                document.body.appendChild(container);
+            }
+            
+            const toast = document.createElement('div');
+            const borderColor = type === 'error' ? 'border-red-500' : 'border-green-500';
+            const iconClass = type === 'error' ? 'fa-circle-xmark text-red-500' : 'fa-circle-check text-green-500';
+            
+            toast.className = `message-toast pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-2xl border bg-white animate__animated animate__fadeInRight border-l-4 ${borderColor}`;
+            toast.innerHTML = `
+                <div class="flex-shrink-0 mt-0.5">
+                    <i class="fa-solid ${iconClass} text-xl"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-semibold text-brand-blue">${message}</p>
+                </div>
+                <button onclick="this.parentElement.parentElement.remove()" class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            `;
+            
+            // Add click listener directly to the button element to remove safely
+            const closeBtn = toast.querySelector('button');
+            closeBtn.onclick = function(e) {
+                toast.classList.remove('animate__fadeInRight');
+                toast.classList.add('animate__fadeOutRight');
+                setTimeout(() => { if (toast.parentElement) toast.remove(); }, 500);
+            };
+
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.classList.remove('animate__fadeInRight');
+                    toast.classList.add('animate__fadeOutRight');
+                    setTimeout(() => {
+                        if (toast.parentElement) toast.remove();
+                    }, 500);
+                }
+            }, 5000);
+        }
+
+        function changeStep(direction) {
+            if (direction === 1) {
+                // Validate current step before advancing
+                const currentStepEl = document.getElementById(`reg-step-${currentUserStep}`);
+                if (currentStepEl) {
+                    const inputs = currentStepEl.querySelectorAll('input[required], select[required], textarea[required]');
+                    let isValid = true;
+                    for (let input of inputs) {
+                        // Skip inputs inside hidden containers (e.g. sibling details when siblings=No)
+                        if (input.offsetParent === null && input.type !== 'hidden') continue;
+                        if (!input.checkValidity()) {
+                            input.reportValidity();
+                            // Add red border to highlight the missed field
+                            input.classList.remove('border-gray-300');
+                            input.classList.add('border-red-500', 'ring-1', 'ring-red-500');
+
+                            // Remove red border when user types/changes it
+                            input.addEventListener('input', function () {
+                                this.classList.remove('border-red-500', 'ring-1', 'ring-red-500');
+                                this.classList.add('border-gray-300');
+                            }, { once: true });
+
+                            isValid = false;
+                            break;
+                        }
+                    }
+                    if (!isValid) {
+                        showToast("Please fill out all required fields before proceeding to the next step.", "error");
+                        return;
+                    }
+                }
+            }
+            const newStep = currentUserStep + direction;
+            if (newStep < 1 || newStep > TOTAL_STEPS) return;
+            currentUserStep = newStep;
+            renderStep();
+        }
+
+        // ─────────────────────────────────────────
+        // SIBLINGS TOGGLE
+        // ─────────────────────────────────────────
+        function toggleSiblings(show) {
+            const container = document.getElementById('sibling-details-container');
+            if (!container) return;
+            if (show) {
+                container.style.display = 'block';
+                gsap.fromTo(container, { opacity: 0, y: -20 }, { duration: 0.5, opacity: 1, y: 0, ease: "back.out(1.2)" });
+            } else {
+                gsap.to(container, { duration: 0.3, opacity: 0, y: -10, ease: "power2.in", onComplete: () => container.style.display = 'none' });
+            }
+        }
+
+        // ─────────────────────────────────────────
+        // FILE UPLOAD VISUAL
+        // ─────────────────────────────────────────
+        function handleFileUpload(input) {
+            const container = input.closest('.upload-container');
+            if (!container) return;
+            const icon = container.querySelector('.upload-icon');
+            const text = container.querySelector('.upload-text');
+            const subtext = container.querySelector('.upload-subtext');
+            if (!icon || !text) return;
+
+            // Initialize DataTransfer for accumulation if multiple
+            if (input.multiple) {
+                if (!input.dt) input.dt = new DataTransfer();
+                
+                // Add new files that aren't already accumulated
+                const existingFiles = new Set(Array.from(input.dt.files).map(f => f.name + f.size));
+                for (let i = 0; i < input.files.length; i++) {
+                    const f = input.files[i];
+                    if (!existingFiles.has(f.name + f.size)) {
+                        input.dt.items.add(f);
+                    }
+                }
+                // Override the input's files with accumulated files
+                input.files = input.dt.files;
+            }
+
+            // Remove any existing preview container
+            let existingPreview = container.querySelector('.preview-container');
+            if (existingPreview) {
+                existingPreview.remove();
+            }
+
+            const fileCount = input.files ? input.files.length : 0;
+
+            if (fileCount > 0) {
+                let isValid = true;
+                let isWarning = false;
+
+                // Validate min files for profile photos
+                if (input.name === 'profile_photos' && input.multiple && fileCount < 2) {
+                    input.setCustomValidity('Please select at least 2 photos.');
+                    isWarning = true;
+                } else {
+                    input.setCustomValidity('');
+                }
+
+                if (isWarning) {
+                    icon.className = 'fa-solid fa-images text-4xl text-yellow-500 mb-3 transition-all transform scale-110 upload-icon';
+                    text.innerHTML = `<span class="text-yellow-600 font-bold">${fileCount} photo selected</span>`;
+                    if (subtext) subtext.innerHTML = "<strong>Please add at least 1 more photo.</strong>";
+                    container.classList.remove('border-gray-300', 'border-red-500', 'bg-red-50/50', 'border-green-500', 'bg-green-50/50');
+                    container.classList.add('border-yellow-500', 'bg-yellow-50/50');
+                } else {
+                    icon.className = 'fa-solid fa-circle-check text-4xl text-green-500 mb-3 transition-all transform scale-110 upload-icon';
+                    if (fileCount === 1) {
+                        text.innerHTML = `<span class="text-green-600 font-bold">Attached: ${input.files[0].name}</span>`;
+                        if (subtext) subtext.textContent = "Click again to change the file";
+                    } else {
+                        text.innerHTML = `<span class="text-green-600 font-bold">Attached: ${fileCount} files</span>`;
+                        if (subtext) subtext.textContent = "Click again to add more files";
+                    }
+                    container.classList.remove('border-gray-300', 'border-red-500', 'bg-red-50/50', 'border-yellow-500', 'bg-yellow-50/50');
+                    container.classList.add('border-green-500', 'bg-green-50/50');
+                }
+
+                gsap.from(icon, { duration: 0.5, scale: 0.5, ease: "back.out(1.7)" });
+
+                // Generate Previews
+                const previewContainer = document.createElement('div');
+                previewContainer.className = 'preview-container flex flex-wrap justify-center gap-3 mt-4 relative z-10 pointer-events-auto';
+                
+                let hasPreviews = false;
+
+                for (let i = 0; i < fileCount; i++) {
+                    const file = input.files[i];
+                    
+                    const itemWrapper = document.createElement('div');
+                    itemWrapper.className = 'relative group w-16 h-16 rounded-md shadow-md bg-white border border-gray-200 pointer-events-auto';
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow hover:bg-red-600 z-50 transition-transform transform scale-0 group-hover:scale-100 cursor-pointer';
+                    removeBtn.innerHTML = '<i class="fa-solid fa-xmark pointer-events-none"></i>';
+                    removeBtn.onclick = (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        removeFile(input, i);
+                    };
+
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            itemWrapper.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover rounded-sm">`;
+                            itemWrapper.appendChild(removeBtn);
+                            previewContainer.appendChild(itemWrapper);
+                        }
+                        reader.readAsDataURL(file);
+                        hasPreviews = true;
+                    } else {
+                        itemWrapper.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-gray-500 overflow-hidden text-center break-all p-1">${file.name}</div>`;
+                        itemWrapper.appendChild(removeBtn);
+                        previewContainer.appendChild(itemWrapper);
+                        hasPreviews = true;
+                    }
+                }
+
+                if (hasPreviews) {
+                    container.appendChild(previewContainer);
+                }
+
+            } else {
+                // No files
+                if (input.multiple && input.dt) input.dt = new DataTransfer();
+                input.value = '';
+                if (input.name === 'profile_photo') {
+                    icon.className = 'fa-solid fa-user-circle text-4xl text-gray-400 mb-3 transition-colors group-hover:text-brand-gold upload-icon';
+                    text.innerHTML = 'Upload a profile photo';
+                    if (subtext) subtext.textContent = "JPG, PNG up to 5MB. Single file only.";
+                } else if (input.name === 'profile_photos') {
+                    icon.className = 'fa-solid fa-images text-4xl text-gray-400 mb-3 transition-colors group-hover:text-brand-gold upload-icon';
+                    text.innerHTML = 'Upload at least 2 clear photos';
+                    if (subtext) subtext.textContent = "JPG, PNG up to 5MB. You can select multiple files.";
+                } else {
+                    icon.className = 'fa-solid fa-cloud-arrow-up text-4xl text-gray-400 mb-3 transition-colors group-hover:text-brand-gold upload-icon';
+                    text.innerHTML = 'Upload your files';
+                    if (subtext) subtext.textContent = "Click to upload";
+                }
+                
+                container.classList.remove('border-green-500', 'bg-green-50/50', 'border-red-500', 'bg-red-50/50', 'border-yellow-500', 'bg-yellow-50/50');
+                container.classList.add('border-gray-300');
+            }
+        }
+
+        function removeFile(input, indexToRemove) {
+            if (input.multiple && input.dt) {
+                const newDt = new DataTransfer();
+                for (let i = 0; i < input.dt.items.length; i++) {
+                    if (i !== indexToRemove) {
+                        newDt.items.add(input.dt.files[i]);
+                    }
+                }
+                input.dt = newDt;
+                input.files = input.dt.files;
+            } else {
+                input.value = ''; // clear single file
+            }
+            handleFileUpload(input);
+        }
+
+        // ─────────────────────────────────────────
+        // BRANCH: Work With Us selection
+        // ─────────────────────────────────────────
+        function selectWorkOption(choice) {
+            const yesLabel = document.getElementById('workYesLabel');
+            const noLabel = document.getElementById('workNoLabel');
+            const yesInput = document.getElementById('workYes');
+            const noInput = document.getElementById('workNo');
+            if (!yesLabel || !noLabel || !yesInput || !noInput) return;
+
+            if (choice === 'yes') {
+                yesInput.checked = true;
+                yesLabel.classList.add('border-green-500', 'bg-green-50');
+                yesLabel.classList.remove('border-gray-200');
+                noLabel.classList.remove('border-red-400', 'bg-red-50');
+                noLabel.classList.add('border-gray-200');
+            } else {
+                noInput.checked = true;
+                noLabel.classList.add('border-red-400', 'bg-red-50');
+                noLabel.classList.remove('border-gray-200');
+                yesLabel.classList.remove('border-green-500', 'bg-green-50');
+                yesLabel.classList.add('border-gray-200');
+            }
+        }
+
+        // AJAX FORM SUBMISSION (Moved inside DOMContentLoaded block)
+
+        // ─────────────────────────────────────────
+        // IMAGE LOAD
+        // ─────────────────────────────────────────
+        const img = document.getElementById('main-bg-image');
+        if (img) {
+            img.onload = function () { this.classList.add('loaded'); };
+            img.onerror = function () { this.style.display = 'none'; };
+        }
+
+        // ─────────────────────────────────────────
+        // AUTO-DISMISS TOASTS
+        // ─────────────────────────────────────────
+        setTimeout(() => {
+            document.querySelectorAll('.message-toast').forEach(toast => {
+                gsap.to(toast, { x: 100, opacity: 0, duration: 0.5, onComplete: () => toast.remove() });
+            });
+        }, 5000);
+    </script>

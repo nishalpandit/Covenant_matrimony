@@ -1,0 +1,851 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+
+{% block title %}All Profiles — Super Admin{% endblock %}
+{% block nav_profiles %}on{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Action Buttons ── */
+  .action-btn-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background: white;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .action-btn.btn-view:hover { background: #eef2ff; color: #4f46e5; border-color: #c7d2fe; }
+  .action-btn.btn-edit:hover { background: #f3e8ff; color: #9333ea; border-color: #e9d5ff; }
+  .action-btn.btn-assign:hover { background: #fef3c7; color: #d97706; border-color: #fde68a; }
+  .action-btn.btn-approve:hover { background: #dcfce7; color: #16a34a; border-color: #bbf7d0; }
+  .action-btn.btn-notes:hover { background: #f0f9ff; color: #0284c7; border-color: #bae6fd; }
+  .action-btn.btn-delete:hover { background: #fee2e2; color: #ef4444; border-color: #fecaca; }
+  
+  /* Tooltip */
+  .action-btn::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary-blue-dark, #1e293b);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.15s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .action-btn:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* ── Modal Styles ── */
+  .modal-backdrop-custom {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 9998;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-backdrop-custom.active { display: block; }
+  
+  .modal-custom {
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    z-index: 9999;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.25s ease;
+    width: 95%;
+  }
+  .modal-custom.active { display: block; }
+  .modal-custom.modal-sm { max-width: 480px; }
+  .modal-custom.modal-lg { max-width: 800px; }
+  
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translate(-50%, -45%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  
+  .modal-header-custom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .modal-header-custom h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary-blue-dark, #1e293b);
+    margin: 0;
+  }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+  .modal-body-custom { padding: 24px; }
+  .modal-footer-custom {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  
+  /* Profile Detail styles */
+  .profile-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .profile-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .profile-detail-item .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+  .profile-detail-item .value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary-blue-dark, #1e293b);
+  }
+  .profile-section-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold, #d4af37);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    margin-top: 20px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .profile-section-title:first-child { margin-top: 0; }
+  
+  /* Form Styles in Modal */
+  .modal-form-group {
+    margin-bottom: 16px;
+  }
+  .modal-form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .modal-form-group select,
+  .modal-form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+    background: white;
+  }
+  .modal-form-group select:focus,
+  .modal-form-group textarea:focus {
+    border-color: var(--gold, #d4af37);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+  }
+  
+  .btn-modal {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-modal:hover { transform: translateY(-1px); }
+  .btn-modal-cancel { background: var(--surface, #f8fafc); color: var(--text-secondary); border: 1px solid var(--border-light); }
+  .btn-modal-cancel:hover { background: #f1f5f9; }
+  .btn-modal-primary { background: var(--gold, #d4af37); color: white; }
+  .btn-modal-primary:hover { box-shadow: 0 4px 12px rgba(212,175,55,0.3); }
+  .btn-modal-success { background: #16a34a; color: white; }
+  .btn-modal-success:hover { box-shadow: 0 4px 12px rgba(22,163,74,0.3); }
+  .btn-modal-danger { background: #dc2626; color: white; }
+  .btn-modal-danger:hover { box-shadow: 0 4px 12px rgba(220,38,38,0.3); }
+  .btn-modal-warning { background: #f59e0b; color: white; }
+  .btn-modal-warning:hover { box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+  
+  /* ── Pagination ── */
+  .pagination-wrapper {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pagination-info {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background: white;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .page-btn:hover {
+    background: var(--surface, #f8fafc);
+    border-color: var(--gold, #d4af37);
+    color: var(--gold, #d4af37);
+  }
+  .page-btn.active {
+    background: var(--gold, #d4af37);
+    color: white;
+    border-color: var(--gold, #d4af37);
+    box-shadow: 0 4px 10px rgba(212,175,55,0.25);
+  }
+  .page-btn.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  
+  /* Toast Notification */
+  .sa-toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    z-index: 99999;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    animation: slideInRight 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sa-toast.success { background: #16a34a; }
+  .sa-toast.warning { background: #f59e0b; }
+  .sa-toast.error { background: #dc2626; }
+  .sa-toast.info { background: #0284c7; }
+  @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  
+  /* Notes indicator */
+  .has-notes { position: relative; }
+  .has-notes::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #0284c7;
+    border: 1px solid white;
+  }
+  
+  /* Loading spinner */
+  .modal-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    color: var(--text-muted);
+  }
+  .modal-loading i {
+    font-size: 28px;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  @media (max-width: 768px) {
+    .profile-detail-grid { grid-template-columns: 1fr; }
+    .modal-custom { width: 98%; }
+    .pagination-wrapper { flex-direction: column; align-items: center; }
+  }
+</style>
+{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">All Profiles</h1>
+  <p class="header-subtitle">{{ page_obj.paginator.count }} profiles across all branches</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h3 class="card-title">Profile Directory</h3>
+    <form method="GET" style="display: flex; gap: 8px;">
+      {% if active_user_type %}
+      <input type="hidden" name="user_type" value="{{ active_user_type }}">
+      {% endif %}
+      <input type="text" name="search" value="{{ search_query|default:'' }}" placeholder="Search by Name or ID..." style="padding: 8px 12px; border: 1px solid var(--border-light, #e2e8f0); border-radius: 6px; font-size: 14px; min-width: 250px;">
+      <button type="submit" class="btn btn-primary" style="padding: 8px 16px; border-radius: 6px; border: none; background: var(--primary-color, #0f172a); color: white; cursor: pointer; font-weight: 600;">Search</button>
+      {% if search_query %}
+      <a href="?{% if active_user_type %}user_type={{ active_user_type }}{% endif %}" class="btn" style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--border-light, #e2e8f0); background: #f3f4f6; color: var(--text-primary, #334155); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center;">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+  
+  <!-- Category Filters -->
+  <div class="card-filters" style="padding: 16px 24px; border-bottom: 1px solid var(--border-light); background: var(--surface); display: flex; gap: 12px; flex-wrap: wrap;">
+    <a href="?" class="filter-pill" style="text-decoration: none; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; background: {% if not active_user_type %}var(--gold){% else %}white{% endif %}; color: {% if not active_user_type %}white{% else %}var(--text-secondary){% endif %}; border: 1px solid {% if not active_user_type %}var(--gold){% else %}var(--border-light){% endif %}; transition: all 0.2s; box-shadow: {% if not active_user_type %}0 4px 10px rgba(212, 175, 55, 0.2){% else %}none{% endif %};">
+      <i class="fa-solid fa-users-viewfinder me-1"></i> All Categories
+    </a>
+    <a href="?user_type=online_user" class="filter-pill" style="text-decoration: none; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; background: {% if active_user_type == 'online_user' %}var(--gold){% else %}white{% endif %}; color: {% if active_user_type == 'online_user' %}white{% else %}var(--text-secondary){% endif %}; border: 1px solid {% if active_user_type == 'online_user' %}var(--gold){% else %}var(--border-light){% endif %}; transition: all 0.2s; box-shadow: {% if active_user_type == 'online_user' %}0 4px 10px rgba(212, 175, 55, 0.2){% else %}none{% endif %};">
+      <i class="fa-solid fa-globe me-1"></i> Online Users
+    </a>
+    <a href="?user_type=church_member" class="filter-pill" style="text-decoration: none; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; background: {% if active_user_type == 'church_member' %}var(--gold){% else %}white{% endif %}; color: {% if active_user_type == 'church_member' %}white{% else %}var(--text-secondary){% endif %}; border: 1px solid {% if active_user_type == 'church_member' %}var(--gold){% else %}var(--border-light){% endif %}; transition: all 0.2s; box-shadow: {% if active_user_type == 'church_member' %}0 4px 10px rgba(212, 175, 55, 0.2){% else %}none{% endif %};">
+      <i class="fa-solid fa-church me-1"></i> Church Members
+    </a>
+    <a href="?user_type=branch_member" class="filter-pill" style="text-decoration: none; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; background: {% if active_user_type == 'branch_member' %}var(--gold){% else %}white{% endif %}; color: {% if active_user_type == 'branch_member' %}white{% else %}var(--text-secondary){% endif %}; border: 1px solid {% if active_user_type == 'branch_member' %}var(--gold){% else %}var(--border-light){% endif %}; transition: all 0.2s; box-shadow: {% if active_user_type == 'branch_member' %}0 4px 10px rgba(212, 175, 55, 0.2){% else %}none{% endif %};">
+      <i class="fa-solid fa-building-user me-1"></i> Branch Admin Added
+    </a>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>CM-ID</th>
+          <th>Name</th>
+          <th>Age / Gender</th>
+          <th>Denomination</th>
+          <th>Branch</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Payment</th>
+          <th style="text-align: center; min-width: 170px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for profile in profiles %}
+        <tr>
+          <td style="font-family: var(--font-mono); font-size: var(--text-xs);">{{ profile.cm_id }}</td>
+          <td><strong>{{ profile.full_name }}</strong></td>
+          <td>{% if profile.age %}{{ profile.age }} / {% endif %}{{ profile.get_gender_display }}</td>
+          <td>{{ profile.denomination|default:"—" }}</td>
+          <td>{{ profile.branch.name|default:"Unassigned" }}</td>
+          <td>
+            <span class="badge {% if profile.user_type == 'church_member' %}badge-verified{% elif profile.user_type == 'branch_member' %}badge-matched{% else %}badge-new{% endif %}">
+              {{ profile.get_user_type_display }}
+            </span>
+          </td>
+          <td>
+            <span class="badge {% if profile.status == 'verified' %}badge-verified{% elif profile.status == 'pending' %}badge-pending{% elif profile.status == 'rejected' %}badge-rejected{% elif profile.status == 'matched' %}badge-matched{% else %}badge-new{% endif %}">
+              {{ profile.get_status_display }}
+            </span>
+          </td>
+          <td>
+            {% with sub=profile.subscriptions.first %}
+              {% if sub %}
+                {% if sub.payment_status == 'verified' %}
+                  <span class="badge badge-verified">Paid</span>
+                {% elif sub.payment_status == 'pending' %}
+                  <span class="badge badge-pending">Pending</span>
+                {% else %}
+                  <span class="badge badge-rejected">{{ sub.get_payment_status_display }}</span>
+                {% endif %}
+              {% else %}
+                <span class="badge badge-new">N/A</span>
+              {% endif %}
+            {% endwith %}
+          </td>
+          <td>
+            <div class="action-btn-group" style="justify-content: center;">
+              <button class="action-btn btn-view" data-tooltip="View Full Profile" onclick="openViewModal({{ profile.id }})">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+              <a href="{% url 'sa_edit_profile' profile.id %}" class="action-btn btn-edit" data-tooltip="Edit Profile" style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none;">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </a>
+              {% if profile.user_type != 'branch_member' %}
+              <button class="action-btn btn-assign" data-tooltip="Assign to Branch" onclick="openAssignModal({{ profile.id }}, '{{ profile.full_name|escapejs }}', '{{ profile.branch_id|default:"" }}')">
+                <i class="fa-solid fa-building"></i>
+              </button>
+              {% else %}
+              <button class="action-btn" data-tooltip="Locked to Branch" style="opacity: 0.4; cursor: not-allowed;" disabled>
+                <i class="fa-solid fa-lock"></i>
+              </button>
+              {% endif %}
+              <button class="action-btn btn-approve" data-tooltip="Approve / Reject" onclick="openApproveModal({{ profile.id }}, '{{ profile.full_name|escapejs }}', '{{ profile.cm_id }}', '{{ profile.status }}')">
+                <i class="fa-solid fa-circle-check"></i>
+              </button>
+              <button class="action-btn btn-notes {% if profile.internal_notes %}has-notes{% endif %}" data-tooltip="Internal Notes" onclick="openNotesModal({{ profile.id }}, '{{ profile.full_name|escapejs }}', '{{ profile.cm_id }}', `{{ profile.internal_notes|default:''|escapejs }}`)">
+                <i class="fa-solid fa-sticky-note"></i>
+              </button>
+              <form method="POST" action="{% url 'sa_delete_profile' profile.id %}" onsubmit="return confirm('Are you sure you want to delete {{ profile.full_name|escapejs }}? This action cannot be undone.');" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="action-btn btn-delete" data-tooltip="Delete Profile">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9" style="text-align: center; padding: 48px; color: var(--text-muted);">
+            <i class="fa-solid fa-users" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i>
+            <p style="font-weight: 600; margin-bottom: 4px;">No profiles registered yet</p>
+            <p style="font-size: 13px;">Profiles will appear here when users register on the platform.</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="pagination-wrapper">
+    <div class="pagination-info">
+      Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} profiles
+    </div>
+    <div class="pagination-controls">
+      <a href="?page=1{% if active_user_type %}&user_type={{ active_user_type }}{% endif %}" class="page-btn {% if not page_obj.has_previous %}disabled{% endif %}" title="First Page">
+        <i class="fa-solid fa-angles-left"></i>
+      </a>
+      <a href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% if active_user_type %}&user_type={{ active_user_type }}{% endif %}{% else %}#{% endif %}" class="page-btn {% if not page_obj.has_previous %}disabled{% endif %}">
+        <i class="fa-solid fa-chevron-left"></i>
+      </a>
+      
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+          <span class="page-btn active">{{ num }}</span>
+        {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+          <a href="?page={{ num }}{% if active_user_type %}&user_type={{ active_user_type }}{% endif %}" class="page-btn">{{ num }}</a>
+        {% elif num == page_obj.number|add:"-3" or num == page_obj.number|add:"3" %}
+          <span class="page-btn" style="pointer-events: none; border: none;">…</span>
+        {% endif %}
+      {% endfor %}
+      
+      <a href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% if active_user_type %}&user_type={{ active_user_type }}{% endif %}{% else %}#{% endif %}" class="page-btn {% if not page_obj.has_next %}disabled{% endif %}">
+        <i class="fa-solid fa-chevron-right"></i>
+      </a>
+      <a href="?page={{ page_obj.paginator.num_pages }}{% if active_user_type %}&user_type={{ active_user_type }}{% endif %}" class="page-btn {% if not page_obj.has_next %}disabled{% endif %}" title="Last Page">
+        <i class="fa-solid fa-angles-right"></i>
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MODAL: View Full Profile                    -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="modal-backdrop-custom" id="viewModalBackdrop" onclick="closeAllModals()"></div>
+<div class="modal-custom modal-lg" id="viewModal">
+  <div class="modal-header-custom">
+    <h3><i class="fa-solid fa-user-circle me-2" style="color: var(--gold);"></i>Full Profile Details</h3>
+    <button class="modal-close" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="modal-body-custom" id="viewModalBody">
+    <div class="modal-loading">
+      <i class="fa-solid fa-spinner"></i>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MODAL: Assign to Branch                     -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="modal-backdrop-custom" id="assignModalBackdrop" onclick="closeAllModals()"></div>
+<div class="modal-custom modal-sm" id="assignModal">
+  <div class="modal-header-custom">
+    <h3><i class="fa-solid fa-building me-2" style="color: #d97706;"></i>Assign to Branch</h3>
+    <button class="modal-close" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <form method="POST" id="assignForm">
+    {% csrf_token %}
+    <input type="hidden" name="page" value="{{ page_obj.number }}">
+    <input type="hidden" name="user_type" value="{{ active_user_type|default:'' }}">
+    <div class="modal-body-custom">
+      <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+        Assigning <strong id="assignProfileName"></strong> to a branch:
+      </p>
+      <div class="modal-form-group">
+        <label for="assignBranchSelect">Select Branch</label>
+        <select name="branch_id" id="assignBranchSelect">
+          <option value="">— Unassigned —</option>
+          {% for branch in branches %}
+          <option value="{{ branch.id }}">{{ branch.name }} ({{ branch.city }}, {{ branch.state }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer-custom">
+      <button type="button" class="btn-modal btn-modal-cancel" onclick="closeAllModals()">Cancel</button>
+      <button type="submit" class="btn-modal btn-modal-primary"><i class="fa-solid fa-check"></i> Assign</button>
+    </div>
+  </form>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MODAL: Approve / Reject                     -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="modal-backdrop-custom" id="approveModalBackdrop" onclick="closeAllModals()"></div>
+<div class="modal-custom modal-sm" id="approveModal">
+  <div class="modal-header-custom">
+    <h3><i class="fa-solid fa-circle-check me-2" style="color: #16a34a;"></i>Approve / Reject Profile</h3>
+    <button class="modal-close" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <form method="POST" id="approveForm">
+    {% csrf_token %}
+    <input type="hidden" name="action" id="approveAction" value="">
+    <input type="hidden" name="page" value="{{ page_obj.number }}">
+    <input type="hidden" name="user_type" value="{{ active_user_type|default:'' }}">
+    <div class="modal-body-custom">
+      <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px;">
+        Profile: <strong id="approveProfileName"></strong> (<span id="approveCmId"></span>)
+      </p>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+        Current Status: <span class="badge" id="approveCurrentStatus" style="font-size: 12px;"></span>
+      </p>
+      <div class="modal-form-group">
+        <label for="approveNotes">Notes / Reason (optional)</label>
+        <textarea name="notes" id="approveNotes" rows="3" placeholder="Enter reason for approval or rejection..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer-custom" style="flex-wrap: wrap;">
+      <button type="button" class="btn-modal btn-modal-cancel" onclick="closeAllModals()">Cancel</button>
+      <button type="button" class="btn-modal btn-modal-warning" onclick="submitApproveAction('pending')">
+        <i class="fa-solid fa-clock"></i> Set Pending
+      </button>
+      <button type="button" class="btn-modal btn-modal-danger" onclick="submitApproveAction('reject')">
+        <i class="fa-solid fa-xmark"></i> Reject
+      </button>
+      <button type="button" class="btn-modal btn-modal-success" onclick="submitApproveAction('approve')">
+        <i class="fa-solid fa-check-double"></i> Approve
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MODAL: Add Internal Notes                   -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="modal-backdrop-custom" id="notesModalBackdrop" onclick="closeAllModals()"></div>
+<div class="modal-custom modal-sm" id="notesModal">
+  <div class="modal-header-custom">
+    <h3><i class="fa-solid fa-sticky-note me-2" style="color: #0284c7;"></i>Internal Notes</h3>
+    <button class="modal-close" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <form method="POST" id="notesForm">
+    {% csrf_token %}
+    <input type="hidden" name="page" value="{{ page_obj.number }}">
+    <input type="hidden" name="user_type" value="{{ active_user_type|default:'' }}">
+    <div class="modal-body-custom">
+      <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+        Notes for <strong id="notesProfileName"></strong> (<span id="notesCmId"></span>)
+      </p>
+      <div class="modal-form-group">
+        <label for="notesTextarea">Internal Notes</label>
+        <textarea name="notes" id="notesTextarea" rows="5" placeholder="Add private notes about this profile..."></textarea>
+      </div>
+      <p style="font-size: 11px; color: var(--text-muted);"><i class="fa-solid fa-lock me-1"></i>These notes are only visible to Super Admins.</p>
+    </div>
+    <div class="modal-footer-custom">
+      <button type="button" class="btn-modal btn-modal-cancel" onclick="closeAllModals()">Cancel</button>
+      <button type="submit" class="btn-modal btn-modal-primary"><i class="fa-solid fa-save"></i> Save Notes</button>
+    </div>
+  </form>
+</div>
+
+<!-- Django Messages as Toasts -->
+{% if messages %}
+{% for message in messages %}
+<div class="sa-toast {{ message.tags }}" id="saToast{{ forloop.counter }}">
+  <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'warning' %}fa-triangle-exclamation{% elif message.tags == 'error' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+  {{ message }}
+</div>
+{% endfor %}
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Utility: Close all modals ──
+function closeAllModals() {
+  document.querySelectorAll('.modal-backdrop-custom, .modal-custom').forEach(el => el.classList.remove('active'));
+}
+
+// Close on Escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeAllModals();
+});
+
+// ── VIEW FULL PROFILE ──
+function openViewModal(profileId) {
+  document.getElementById('viewModalBackdrop').classList.add('active');
+  document.getElementById('viewModal').classList.add('active');
+  document.getElementById('viewModalBody').innerHTML = '<div class="modal-loading"><i class="fa-solid fa-spinner"></i></div>';
+  
+  fetch(`/super-admin/profiles/${profileId}/detail/`)
+    .then(r => r.json())
+    .then(data => {
+      let photoHtml = data.profile_photo 
+        ? `<img src="${data.profile_photo}" alt="${data.full_name}" style="width: 100px; height: 100px; border-radius: 16px; object-fit: cover; border: 3px solid white; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">`
+        : `<div style="width: 100px; height: 100px; border-radius: 16px; background: #f1f5f9; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-user" style="font-size: 40px; color: #cbd5e1;"></i></div>`;
+      
+      let docsHtml = '';
+      if (data.documents && data.documents.length > 0) {
+        docsHtml = data.documents.map(d => `
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--surface, #f8fafc); border-radius: 8px; margin-bottom: 6px;">
+            <span style="font-size: 13px; font-weight: 600;">${d.type}</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="badge ${d.status === 'approved' ? 'badge-verified' : d.status === 'rejected' ? 'badge-rejected' : 'badge-pending'}" style="font-size: 10px;">${d.status}</span>
+              ${d.url ? `<a href="${d.url}" target="_blank" style="font-size: 12px; color: var(--gold);"><i class="fa-solid fa-external-link"></i></a>` : ''}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        docsHtml = '<p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 16px;">No documents uploaded</p>';
+      }
+
+      let statusClass = 'badge-new';
+      if (data.status_key === 'verified') statusClass = 'badge-verified';
+      else if (data.status_key === 'pending') statusClass = 'badge-pending';
+      else if (data.status_key === 'rejected') statusClass = 'badge-rejected';
+      else if (data.status_key === 'matched') statusClass = 'badge-matched';
+
+      document.getElementById('viewModalBody').innerHTML = `
+        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+          ${photoHtml}
+          <div>
+            <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 4px;">${data.full_name}</h2>
+            <p style="font-family: monospace; color: var(--gold); font-weight: 700; margin: 0 0 6px;">${data.cm_id}</p>
+            <span class="badge ${statusClass}">${data.status}</span>
+          </div>
+        </div>
+        
+        <h4 class="profile-section-title">Personal Information</h4>
+        <div class="profile-detail-grid">
+          <div class="profile-detail-item"><span class="label">Phone</span><span class="value">${data.phone}</span></div>
+          <div class="profile-detail-item"><span class="label">Email</span><span class="value">${data.email}</span></div>
+          <div class="profile-detail-item"><span class="label">Gender</span><span class="value">${data.gender}</span></div>
+          <div class="profile-detail-item"><span class="label">Age</span><span class="value">${data.age}</span></div>
+          <div class="profile-detail-item"><span class="label">Date of Birth</span><span class="value">${data.date_of_birth}</span></div>
+          <div class="profile-detail-item"><span class="label">Marital Status</span><span class="value">${data.marital_status}</span></div>
+          <div class="profile-detail-item"><span class="label">Height</span><span class="value">${data.height}</span></div>
+          <div class="profile-detail-item"><span class="label">Weight</span><span class="value">${data.weight}</span></div>
+        </div>
+        
+        <h4 class="profile-section-title">Spiritual Details</h4>
+        <div class="profile-detail-grid">
+          <div class="profile-detail-item"><span class="label">Denomination</span><span class="value">${data.denomination}</span></div>
+          <div class="profile-detail-item"><span class="label">Church</span><span class="value">${data.church_name}</span></div>
+          <div class="profile-detail-item"><span class="label">Baptized</span><span class="value">${data.is_baptized ? 'Yes ✝️' : 'No'}</span></div>
+          <div class="profile-detail-item"><span class="label">Salvation Experience</span><span class="value">${data.salvation_experience || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">Church Name & Address</span><span class="value">${data.church_name_address || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">Pastor's Details</span><span class="value">${data.pastor_details || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">Church Membership Status</span><span class="value">${data.church_membership_status || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">Church Attendance Frequency</span><span class="value">${data.church_attendance_frequency || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">Ministry Involvement</span><span class="value">${data.ministry_involvement || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">Premarital Training</span><span class="value">${data.willing_premarital_training || 'Yes'}</span></div>
+        </div>
+
+        <h4 class="profile-section-title">Personal Details</h4>
+        <div class="profile-detail-grid">
+          <div class="profile-detail-item"><span class="label">Mother Tongue</span><span class="value">${data.mother_tongue}</span></div>
+          <div class="profile-detail-item"><span class="label">Nationality</span><span class="value">${data.nationality}</span></div>
+          <div class="profile-detail-item"><span class="label">Languages Known</span><span class="value">${data.languages_known || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">Physical Disability</span><span class="value">${data.physical_disability || 'None'}</span></div>
+          <div class="profile-detail-item" style="grid-column: span 2;"><span class="label">Current Address</span><span class="value">${data.current_address || 'Not specified'}</span></div>
+          <div class="profile-detail-item" style="grid-column: span 2;"><span class="label">Permanent Address</span><span class="value">${data.permanent_address || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">City</span><span class="value">${data.city || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">State</span><span class="value">${data.state || 'Not specified'}</span></div>
+          <div class="profile-detail-item" style="grid-column: span 2;"><span class="label">Hobbies and Interests</span><span class="value">${data.hobbies_interests || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">Family Values</span><span class="value">${data.family_values || 'Not specified'}</span></div>
+        </div>
+        
+        <h4 class="profile-section-title">Family Details</h4>
+        <div class="profile-detail-grid">
+          <div class="profile-detail-item"><span class="label">Father's Name</span><span class="value">${data.father_name}</span></div>
+          <div class="profile-detail-item"><span class="label">Father's Occupation</span><span class="value">${data.father_occupation}</span></div>
+          <div class="profile-detail-item"><span class="label">Mother's Name</span><span class="value">${data.mother_name}</span></div>
+          <div class="profile-detail-item"><span class="label">Mother's Occupation</span><span class="value">${data.mother_occupation}</span></div>
+          <div class="profile-detail-item" style="grid-column: span 2;"><span class="label">Family Background</span><span class="value">${data.family_background || 'Not specified'}</span></div>
+          <div class="profile-detail-item"><span class="label">Native Place</span><span class="value">${data.native_place || 'Not specified'}</span></div>
+          <div class="profile-detail-item" style="grid-column: span 2;"><span class="label">Family's Current Address</span><span class="value">${data.family_current_address || 'Not specified'}</span></div>
+        </div>
+        
+        <h4 class="profile-section-title">Education & Career</h4>
+        <div class="profile-detail-grid">
+          <div class="profile-detail-item"><span class="label">Education</span><span class="value">${data.education}</span></div>
+          <div class="profile-detail-item"><span class="label">Additional Qualifications</span><span class="value">${data.additional_qualifications}</span></div>
+          <div class="profile-detail-item"><span class="label">Relocate After Marriage</span><span class="value">${data.willingness_to_relocate}</span></div>
+          <div class="profile-detail-item"><span class="label">Profession</span><span class="value">${data.profession}</span></div>
+          <div class="profile-detail-item"><span class="label">Job Title</span><span class="value">${data.job_title}</span></div>
+          <div class="profile-detail-item"><span class="label">Company</span><span class="value">${data.company}</span></div>
+          <div class="profile-detail-item"><span class="label">Monthly Income</span><span class="value">${data.monthly_income}</span></div>
+          <div class="profile-detail-item"><span class="label">Work Location</span><span class="value">${data.work_location}</span></div>
+        </div>
+        
+        <h4 class="profile-section-title">About & Preferences</h4>
+        <div style="background: var(--surface, #f8fafc); border-radius: 10px; padding: 14px; margin-bottom: 12px; font-size: 14px; line-height: 1.6; color: var(--text-secondary);">
+          <strong style="font-size: 12px; color: var(--text-muted);">About Me:</strong><br>
+          ${data.about_me}
+        </div>
+        <div style="background: var(--surface, #f8fafc); border-radius: 10px; padding: 14px; font-size: 14px; line-height: 1.6; color: var(--text-secondary);">
+          <strong style="font-size: 12px; color: var(--text-muted);">Partner Preferences:</strong><br>
+          ${data.partner_preferences}
+        </div>
+        
+        <h4 class="profile-section-title">Assignment & Metadata</h4>
+        <div class="profile-detail-grid">
+          <div class="profile-detail-item"><span class="label">Branch</span><span class="value">${data.branch}</span></div>
+          <div class="profile-detail-item"><span class="label">Category</span><span class="value">${data.user_type}</span></div>
+          <div class="profile-detail-item"><span class="label">Registered On</span><span class="value">${data.created_at}</span></div>
+          <div class="profile-detail-item"><span class="label">Subscription</span><span class="value">${data.subscription ? data.subscription.plan : 'None'}</span></div>
+        </div>
+        
+        <h4 class="profile-section-title">Documents</h4>
+        ${docsHtml}
+        
+        ${data.internal_notes ? `
+        <h4 class="profile-section-title">Internal Notes</h4>
+        <div style="background: #fef3c7; border-radius: 10px; padding: 14px; font-size: 14px; line-height: 1.6; color: #92400e; border: 1px solid #fde68a;">
+          <i class="fa-solid fa-lock" style="margin-right: 6px;"></i>${data.internal_notes}
+        </div>
+        ` : ''}
+      `;
+    })
+    .catch(err => {
+      document.getElementById('viewModalBody').innerHTML = '<div style="text-align: center; padding: 40px; color: #dc2626;"><i class="fa-solid fa-circle-exclamation" style="font-size: 28px; margin-bottom: 8px;"></i><p>Failed to load profile details.</p></div>';
+    });
+}
+
+// ── ASSIGN TO BRANCH ──
+function openAssignModal(profileId, name, currentBranchId) {
+  document.getElementById('assignModalBackdrop').classList.add('active');
+  document.getElementById('assignModal').classList.add('active');
+  document.getElementById('assignProfileName').textContent = name;
+  document.getElementById('assignForm').action = `/super-admin/profiles/${profileId}/assign-branch/`;
+  
+  const select = document.getElementById('assignBranchSelect');
+  if (currentBranchId) {
+    select.value = currentBranchId;
+  } else {
+    select.value = '';
+  }
+}
+
+// ── APPROVE / REJECT ──
+function openApproveModal(profileId, name, cmId, status) {
+  document.getElementById('approveModalBackdrop').classList.add('active');
+  document.getElementById('approveModal').classList.add('active');
+  document.getElementById('approveProfileName').textContent = name;
+  document.getElementById('approveCmId').textContent = cmId;
+  document.getElementById('approveForm').action = `/super-admin/profiles/${profileId}/approve-reject/`;
+  document.getElementById('approveNotes').value = '';
+  
+  const statusBadge = document.getElementById('approveCurrentStatus');
+  statusBadge.textContent = status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+  statusBadge.className = 'badge';
+  if (status === 'verified') statusBadge.classList.add('badge-verified');
+  else if (status === 'rejected') statusBadge.classList.add('badge-rejected');
+  else if (status === 'pending') statusBadge.classList.add('badge-pending');
+  else statusBadge.classList.add('badge-new');
+}
+
+function submitApproveAction(action) {
+  document.getElementById('approveAction').value = action;
+  document.getElementById('approveForm').submit();
+}
+
+// ── ADD INTERNAL NOTES ──
+function openNotesModal(profileId, name, cmId, existingNotes) {
+  document.getElementById('notesModalBackdrop').classList.add('active');
+  document.getElementById('notesModal').classList.add('active');
+  document.getElementById('notesProfileName').textContent = name;
+  document.getElementById('notesCmId').textContent = cmId;
+  document.getElementById('notesForm').action = `/super-admin/profiles/${profileId}/add-notes/`;
+  document.getElementById('notesTextarea').value = existingNotes || '';
+}
+
+// ── Auto-dismiss toasts ──
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.sa-toast').forEach(toast => {
+    setTimeout(() => {
+      toast.style.transition = 'all 0.3s ease';
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(100%)';
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
+  });
+});
+</script>
+{% endblock %}

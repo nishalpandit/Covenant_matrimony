@@ -1,0 +1,29 @@
+{% extends 'branch_admin/base.html' %}
+{% load static %}
+{% block title %}Churches — Branch Admin{% endblock %}
+{% block nav_churches %}on{% endblock %}
+{% block header_left %}<div><h1 class="header-title">Linked Churches</h1><p class="header-subtitle">{{ churches.count }} churches in your branch</p></div>{% endblock %}
+
+{% block content %}
+<div class="premium-card">
+  <div class="card-header"><h3 class="card-title">Church Directory</h3></div>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead><tr><th>Church Name</th><th>Denomination</th><th>Pastor</th><th>Phone</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for church in churches %}
+        <tr>
+          <td><strong>{{ church.name }}</strong></td>
+          <td>{{ church.denomination|default:"—" }}</td>
+          <td>{{ church.pastor_name }}</td>
+          <td>{{ church.phone|default:"—" }}</td>
+          <td><span class="badge {% if church.is_approved %}badge-verified{% else %}badge-pending{% endif %}">{% if church.is_approved %}Approved{% else %}Pending{% endif %}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align: center; padding: 48px; color: var(--text-muted);"><i class="fa-solid fa-church" style="font-size: 32px; opacity: 0.2; display: block; margin-bottom: 12px;"></i><p style="font-weight: 600;">No churches linked to your branch yet</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

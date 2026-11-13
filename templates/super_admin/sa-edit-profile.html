@@ -1,0 +1,604 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile — Super Admin{% endblock %}
+
+{% block nav_profiles %}on{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Edit User Profile</h1>
+  <p class="header-subtitle">Update details and status for {{ profile.full_name }}</p>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .add-member-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--border-light, #e2e8f0);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    max-width: 100%;
+    margin: 0 auto 40px auto;
+  }
+  .add-member-header {
+    background: linear-gradient(135deg, var(--primary-blue, #0a2a5e) 0%, #051937 100%);
+    color: white !important;
+    padding: 28px 32px;
+  }
+  .add-member-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: white !important;
+  }
+  .add-member-header p {
+    opacity: 0.8;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8) !important;
+  }
+  .add-member-body {
+    padding: 32px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .form-grid .full-width {
+    grid-column: 1 / -1;
+  }
+  .form-section-header {
+    grid-column: 1 / -1;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary-blue, #0a2a5e);
+    border-bottom: 2px solid var(--border-light, #e2e8f0);
+    padding-bottom: 8px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-section-header:first-of-type {
+    margin-top: 0;
+  }
+  .form-section-header i {
+    color: var(--gold, #d4af37);
+    font-size: 18px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted, #64748b);
+    margin-bottom: 8px;
+  }
+  .form-group label .required {
+    color: #dc2626;
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--primary-blue, #0a2a5e);
+    font-weight: 500;
+    background: var(--surface, #f8fafc);
+    transition: all 0.2s;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--gold, #d4af37);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    background: white;
+  }
+  .form-input::placeholder {
+    color: var(--text-muted, #64748b);
+    font-weight: 400;
+  }
+  select.form-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  .cm-id-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(212, 175, 55, 0.15);
+    color: #ffd700;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    font-family: monospace;
+  }
+  .btn-submit-profile {
+    width: 100%;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, var(--gold, #d4af37) 0%, #c9a030 100%);
+    color: var(--primary-blue, #0a2a5e);
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .btn-submit-profile:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+  }
+  .alert-box {
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .alert-box-success {
+    background: rgba(22, 163, 74, 0.1);
+    border: 1px solid rgba(22, 163, 74, 0.2);
+    color: #166534;
+  }
+  .alert-box-error {
+    background: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    color: #991b1b;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if messages %}
+{% for message in messages %}
+<div class="alert-box {% if message.tags == 'error' %}alert-box-error{% else %}alert-box-success{% endif %}">
+  <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-check-circle{% endif %}" style="font-size: 20px;"></i>
+  {{ message }}
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="add-member-card">
+  <div class="add-member-header">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h2><i class="fa-solid fa-user-pen" style="margin-right: 8px;"></i> Edit User Profile (Super Admin)</h2>
+        <p>Modify profile, location, status, and assignment for {{ profile.full_name }}</p>
+      </div>
+      <div class="cm-id-badge">
+        <i class="fa-solid fa-id-badge"></i>
+        {{ profile.cm_id }}
+      </div>
+    </div>
+  </div>
+
+  <div class="add-member-body">
+    <form method="POST" action="{% url 'sa_edit_profile' profile.id %}">
+      {% csrf_token %}
+      <div class="form-grid">
+        
+        <!-- 1. PERSONAL DETAILS -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-user"></i>
+          1. Personal Details
+        </div>
+
+        <div class="form-group">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" name="full_name" class="form-input" value="{{ profile.full_name }}" required>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" class="form-input" value="{{ profile.email|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" name="dob" class="form-input" value="{% if profile.date_of_birth %}{{ profile.date_of_birth|date:'Y-m-d' }}{% endif %}">
+        </div>
+
+        <div class="form-group">
+          <label>Gender <span class="required">*</span></label>
+          <select name="gender" class="form-input" required>
+            <option value="male" {% if profile.gender == 'male' %}selected{% endif %}>Male</option>
+            <option value="female" {% if profile.gender == 'female' %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Marital Status <span class="required">*</span></label>
+          <select name="marital_status" class="form-input" required>
+            <option value="never_married" {% if profile.marital_status == 'never_married' %}selected{% endif %}>Never Married</option>
+            <option value="divorced" {% if profile.marital_status == 'divorced' %}selected{% endif %}>Divorced</option>
+            <option value="widowed" {% if profile.marital_status == 'widowed' %}selected{% endif %}>Widowed</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Height (ft/in)</label>
+          <input type="text" name="height" class="form-input" value="{{ profile.height|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Complexion</label>
+          <select name="complexion" class="form-input">
+            <option value="">Select Complexion</option>
+            <option value="Fair" {% if profile.complexion == 'Fair' %}selected{% endif %}>Fair</option>
+            <option value="Wheatish" {% if profile.complexion == 'Wheatish' %}selected{% endif %}>Wheatish</option>
+            <option value="Dark" {% if profile.complexion == 'Dark' %}selected{% endif %}>Dark</option>
+            <option value="Other" {% if profile.complexion == 'Other' %}selected{% endif %}>Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Physical Disability <span style="font-size: 0.85em; color: #666; font-weight: normal;">(If any)</span></label>
+          <input type="text" name="physical_disability" class="form-input" value="{{ profile.physical_disability|default:'' }}" placeholder="e.g. None">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Current Address</label>
+          <textarea name="current_address" rows="2" class="form-input" placeholder="Enter current address">{{ profile.current_address|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Permanent Address</label>
+          <textarea name="permanent_address" rows="2" class="form-input" placeholder="Enter permanent address">{{ profile.permanent_address|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" name="city" class="form-input" value="{{ profile.city|default:'' }}" placeholder="Enter city">
+        </div>
+
+        <div class="form-group">
+          <label>State</label>
+          <input type="text" name="state" class="form-input" value="{{ profile.state|default:'' }}" placeholder="Enter state">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Hobbies and Interests</label>
+          <textarea name="hobbies_interests" rows="2" class="form-input" placeholder="e.g. Reading, Traveling, Music">{{ profile.hobbies_interests|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Family Values</label>
+          <select name="family_values" class="form-input">
+            <option value="">Select Family Values</option>
+            <option value="Traditional" {% if profile.family_values == 'Traditional' %}selected{% endif %}>Traditional</option>
+            <option value="Moderate" {% if profile.family_values == 'Moderate' %}selected{% endif %}>Moderate</option>
+            <option value="Liberal" {% if profile.family_values == 'Liberal' %}selected{% endif %}>Liberal</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Mother Tongue</label>
+          <input type="text" name="mother_tongue" class="form-input" value="{{ profile.mother_tongue|default:'' }}">
+        </div>
+
+
+        <!-- 2. SPIRITUAL DETAILS -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-cross"></i>
+          2. Spiritual Details
+        </div>
+
+        <div class="form-group">
+          <label>Denomination <span class="required">*</span></label>
+          <select name="denomination" class="form-input" required>
+            <option value="{{ profile.denomination|default:'' }}" selected>{{ profile.denomination|default:'Select Denomination' }}</option>
+            <option value="Assemblies of God (AG)">Assemblies of God (AG)</option>
+            <option value="Indian Pentecostal Church of God (IPC)">Indian Pentecostal Church of God (IPC)</option>
+            <option value="Sharon Fellowship Church">Sharon Fellowship Church</option>
+            <option value="Church of God">Church of God</option>
+            <option value="New Life Fellowship">New Life Fellowship</option>
+            <option value="Full Gospel Church">Full Gospel Church</option>
+            <option value="Independent Church">Independent Church</option>
+            <option value="Other Denomination">Other Denomination</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Baptized? <span class="required">*</span></label>
+          <select name="is_baptized" class="form-input" required>
+            <option value="True" {% if profile.is_baptized %}selected{% endif %}>Yes</option>
+            <option value="False" {% if not profile.is_baptized %}selected{% endif %}>No</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Salvation Experience</label>
+          <textarea name="salvation_experience" class="form-input" rows="2">{{ profile.salvation_experience|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Church Name and Address</label>
+          <input type="text" name="church_name_address" class="form-input" value="{{ profile.church_name_address|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Pastor's Name and Contact</label>
+          <input type="text" name="pastor_details" class="form-input" value="{{ profile.pastor_details|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Church Membership Status</label>
+          <select name="church_membership_status" class="form-input">
+            <option value="">Select Status</option>
+            <option value="Member" {% if profile.church_membership_status == 'Member' %}selected{% endif %}>Member</option>
+            <option value="Regular Attender" {% if profile.church_membership_status == 'Regular Attender' %}selected{% endif %}>Regular Attender</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Frequency of Church Attendance</label>
+          <select name="church_attendance_frequency" class="form-input">
+            <option value="">Select Frequency</option>
+            <option value="Regular" {% if profile.church_attendance_frequency == 'Regular' %}selected{% endif %}>Regular</option>
+            <option value="Occasional" {% if profile.church_attendance_frequency == 'Occasional' %}selected{% endif %}>Occasional</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Ministry Involvement</label>
+          <input type="text" name="ministry_involvement" class="form-input" value="{{ profile.ministry_involvement|default:'' }}" placeholder="No, or specific ministries">
+        </div>
+
+        <div class="form-group">
+          <label>Willingness for Pre-Marital Training</label>
+          <select name="willing_premarital_training" class="form-input">
+            <option value="Yes" {% if profile.willing_premarital_training == 'Yes' %}selected{% endif %}>Yes</option>
+            <option value="No" {% if profile.willing_premarital_training == 'No' %}selected{% endif %}>No</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Nationality</label>
+          <input type="text" name="nationality" class="form-input" value="{{ profile.nationality|default:'Indian' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Languages Known</label>
+          <input type="text" name="languages_known" class="form-input" value="{{ profile.languages_known|default:'' }}">
+        </div>
+
+
+        <!-- 3. FAMILY DETAILS -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-users"></i>
+          3. Family Information
+        </div>
+
+        <div class="form-group">
+          <label>Father's Full Name</label>
+          <input type="text" name="father_name" class="form-input" value="{{ profile.father_name|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Father's Occupation</label>
+          <input type="text" name="father_occupation" class="form-input" value="{{ profile.father_occupation|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Mother's Full Name</label>
+          <input type="text" name="mother_name" class="form-input" value="{{ profile.mother_name|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Mother's Occupation</label>
+          <input type="text" name="mother_occupation" class="form-input" value="{{ profile.mother_occupation|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="text" name="weight" class="form-input" value="{{ profile.weight|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Siblings?</label>
+          <select name="has_siblings" class="form-input" onchange="toggleSiblings(this.value === 'True')">
+            <option value="False" {% if not profile.has_siblings %}selected{% endif %}>No</option>
+            <option value="True" {% if profile.has_siblings %}selected{% endif %}>Yes</option>
+          </select>
+        </div>
+
+        <div id="sibling-details-container" class="full-width" style="display: {% if profile.has_siblings %}grid{% else %}none{% endif %}; grid-template-columns: 1fr 1fr 1fr; gap: 20px; background: var(--surface, #f8fafc); padding: 20px; border-radius: 10px; border: 1px solid var(--border-light, #e2e8f0); margin-bottom: 10px;">
+          <div class="form-group full-width">
+             <label>Current Sibling Details</label>
+             <p style="font-size:14px; margin-bottom: 10px;">{{ profile.sibling_details|default:'None provided' }}</p>
+             <p style="font-size:12px; color:var(--text-muted, #64748b); font-style:italic;">Update below to overwrite:</p>
+          </div>
+          <div class="form-group">
+            <label>Total Siblings</label>
+            <input type="number" name="siblings_total" class="form-input" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label>Married Siblings</label>
+            <input type="number" name="siblings_married" class="form-input" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label>Unmarried Brothers</label>
+            <input type="number" name="brothers_unmarried" class="form-input" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label>Married Sisters</label>
+            <input type="number" name="sisters_married" class="form-input" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label>Unmarried Sisters</label>
+            <input type="number" name="sisters_unmarried" class="form-input" value="0" min="0">
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Family Background <span style="font-size: 0.85em; color: #666; font-weight: normal;">(Brief description)</span></label>
+          <textarea name="family_background" rows="2" class="form-input" placeholder="Tell us about your family background...">{{ profile.family_background|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Native Place</label>
+          <input type="text" name="native_place" class="form-input" value="{{ profile.native_place|default:'' }}" placeholder="Enter native place">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Family's Current Address</label>
+          <textarea name="family_current_address" rows="2" class="form-input" placeholder="Enter family's current address">{{ profile.family_current_address|default:'' }}</textarea>
+        </div>
+
+        <!-- 4. EDUCATION & CAREER -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-briefcase"></i>
+          4. Education & Career
+        </div>
+
+        <div class="form-group">
+          <label>Highest Qualification</label>
+          <select name="education" class="form-input">
+            <option value="{{ profile.education|default:'' }}" selected>{{ profile.education|default:'Select Qualification' }}</option>
+            <option value="Below 10th">Below 10th</option>
+            <option value="10th (SSLC)">10th (SSLC)</option>
+            <option value="12th (HSC)">12th (HSC)</option>
+            <option value="Diploma">Diploma</option>
+            <option value="B.A.">B.A.</option>
+            <option value="B.Sc.">B.Sc.</option>
+            <option value="B.Com.">B.Com.</option>
+            <option value="B.Tech / B.E.">B.Tech / B.E.</option>
+            <option value="BBA / BBM">BBA / BBM</option>
+            <option value="BCA">BCA</option>
+            <option value="MBBS / BDS">MBBS / BDS (Medical)</option>
+            <option value="LLB">LLB (Law)</option>
+            <option value="M.A.">M.A.</option>
+            <option value="M.Sc.">M.Sc.</option>
+            <option value="M.Com.">M.Com.</option>
+            <option value="M.Tech / M.E.">M.Tech / M.E.</option>
+            <option value="MBA / PGDM">MBA / PGDM</option>
+            <option value="MCA">MCA</option>
+            <option value="B.Ed / M.Ed">B.Ed / M.Ed (Education)</option>
+            <option value="MD / MS">MD / MS (Medical PG)</option>
+            <option value="LLM">LLM (Master of Law)</option>
+            <option value="M.Phil">M.Phil</option>
+            <option value="Ph.D.">Ph.D. (Doctorate)</option>
+            <option value="CA">CA (Chartered Accountant)</option>
+            <option value="CS">CS (Company Secretary)</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Additional Qualifications</label>
+          <input type="text" name="additional_qualifications" class="form-input" value="{{ profile.additional_qualifications|default:'' }}" placeholder="e.g. Diploma in Web Design">
+        </div>
+
+        <div class="form-group">
+          <label>Willingness to Relocate After Marriage</label>
+          <select name="willingness_to_relocate" class="form-input">
+            <option value="{{ profile.willingness_to_relocate|default:'' }}" selected>{{ profile.willingness_to_relocate|default:'Select Option' }}</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+            <option value="Not Sure">Not Sure</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Current Profession</label>
+          <input type="text" name="profession" class="form-input" value="{{ profile.profession|default:'' }}">
+        </div>
+        
+        <div class="form-group">
+          <label>Job Title / Designation</label>
+          <input type="text" name="job_title" class="form-input" value="{{ profile.job_title|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" name="company" class="form-input" value="{{ profile.company|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Monthly Income</label>
+          <input type="text" name="monthly_income" class="form-input" value="{{ profile.monthly_income|default:'' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Work Location (City)</label>
+          <input type="text" name="work_location" class="form-input" value="{{ profile.work_location|default:'' }}">
+        </div>
+
+
+        <!-- 5. ADMINISTRATION & STATUS -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-shield-halved"></i>
+          5. Super Admin Administration & Status
+        </div>
+
+        <div class="form-group">
+          <label>Profile Status</label>
+          <select name="status" class="form-input">
+            <option value="pending" {% if profile.status == 'pending' %}selected{% endif %}>Pending Approval</option>
+            <option value="approved" {% if profile.status == 'approved' %}selected{% endif %}>Approved / Verified</option>
+            <option value="rejected" {% if profile.status == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Branch Assignment</label>
+          <select name="branch_id" class="form-input">
+            <option value="" {% if not profile.branch %}selected{% endif %}>-- Unassigned --</option>
+            {% for b in branches %}
+            <option value="{{ b.id }}" {% if profile.branch_id == b.id %}selected{% endif %}>{{ b.name }} ({{ b.city }}, {{ b.state }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Payment Status</label>
+          <select name="payment_status" class="form-input">
+            <option value="pending" {% if subscription.payment_status == 'pending' %}selected{% endif %}>Pending Verification</option>
+            <option value="verified" {% if subscription.payment_status == 'verified' %}selected{% endif %}>Verified (Active)</option>
+            <option value="rejected" {% if subscription.payment_status == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+
+        <!-- Submit -->
+        <div class="form-group full-width" style="margin-top: 16px;">
+          <button type="submit" class="btn-submit-profile">
+            <i class="fa-solid fa-save"></i> Save Changes
+          </button>
+        </div>
+
+        <div class="full-width" style="text-align: center; margin-top: 4px;">
+          <a href="{% url 'sa_profiles' %}" style="font-size: 13px; color: var(--text-muted, #64748b); text-decoration: none; font-weight: 600;">
+            <i class="fa-solid fa-arrow-left" style="margin-right: 4px;"></i> Back to Profiles
+          </a>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function toggleSiblings(show) {
+    document.getElementById('sibling-details-container').style.display = show ? 'grid' : 'none';
+  }
+</script>
+{% endblock %}

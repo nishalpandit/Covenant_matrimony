@@ -1,0 +1,1181 @@
+{% extends 'church_admin/base.html' %}
+{% load static %}
+
+{% block title %}Add Member — Pastor Portal{% endblock %}
+
+{% block nav_add_member %}active{% endblock %}
+
+{% block header_left %}
+<h1 class="header-title">Add Church Member</h1>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .add-member-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    max-width: 100%;
+    margin: 0 auto 40px auto;
+  }
+  .add-member-header {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark, #0a2a5e) 100%);
+    color: white !important;
+    padding: 28px 32px;
+  }
+  .add-member-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: white !important;
+  }
+  .add-member-header p {
+    opacity: 0.8;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8) !important;
+  }
+  .add-member-body {
+    padding: 32px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .form-grid .full-width {
+    grid-column: 1 / -1;
+  }
+  .form-section-header {
+    grid-column: 1 / -1;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary-blue);
+    border-bottom: 2px solid var(--border-light);
+    padding-bottom: 8px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-section-header:first-of-type {
+    margin-top: 0;
+  }
+  .form-section-header i {
+    color: var(--gold);
+    font-size: 18px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .form-group label .required {
+    color: var(--danger, #dc2626);
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--primary-blue);
+    font-weight: 500;
+    background: var(--surface, #f8fafc);
+    transition: all 0.2s;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    background: white;
+  }
+  .form-input::placeholder {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  select.form-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  textarea.form-input {
+    resize: vertical;
+    min-height: 80px;
+  }
+  
+  /* Upload box styling */
+  .upload-box {
+    border: 2px dashed var(--border, #cbd5e1);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    background: var(--surface, #f8fafc);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .upload-box:hover {
+    border-color: var(--gold);
+    background: white;
+  }
+  .upload-box input[type="file"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .upload-box i {
+    font-size: 24px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .upload-box span.upload-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .upload-box span.upload-subtext {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: block;
+  }
+  .upload-box .file-name {
+    font-size: 12px;
+    color: #16a34a;
+    font-weight: 600;
+    margin-top: 6px;
+    display: none;
+    word-break: break-all;
+  }
+
+  .fast-track-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(22, 163, 74, 0.1);
+    color: #166534;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid rgba(22, 163, 74, 0.2);
+  }
+  .btn-submit-member {
+    width: 100%;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, var(--gold) 0%, #c9a030 100%);
+    color: var(--primary-blue);
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .btn-submit-member:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+  }
+  .alert-box {
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .alert-box-success {
+    background: rgba(22, 163, 74, 0.1);
+    border: 1px solid rgba(22, 163, 74, 0.2);
+    color: #166534;
+  }
+  .alert-box-error {
+    background: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    color: #991b1b;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if messages %}
+{% for message in messages %}
+<div class="alert-box {% if message.tags == 'error' %}alert-box-error{% else %}alert-box-success{% endif %}">
+  <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-check-circle{% endif %}" style="font-size: 20px;"></i>
+  {{ message }}
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="add-member-card">
+  <div class="add-member-header">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h2><i class="fa-solid fa-user-plus" style="margin-right: 8px;"></i> Register Congregation Member</h2>
+        <p>Complete the full profile list below to add a member from your congregation</p>
+      </div>
+      <div class="fast-track-badge">
+        <i class="fa-solid fa-bolt"></i>
+        Fast-Track Registration
+      </div>
+    </div>
+  </div>
+
+  <div class="add-member-body">
+    <form method="POST" action="{% url 'ca_add_member' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-grid">
+        
+        <!-- 1. PERSONAL DETAILS -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-user"></i>
+          1. Personal Details
+        </div>
+
+
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" name="full_name" class="form-input" placeholder="Enter member's full name" required>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="form-group">
+          <label>Phone Number / Username <span class="required">*</span></label>
+          <input type="tel" name="phone" class="form-input" placeholder="10-digit mobile number" required>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="form-group">
+          <label>Date of Birth <span class="required">*</span></label>
+          <input type="date" name="date_of_birth" class="form-input" required>
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group">
+          <label>Gender <span class="required">*</span></label>
+          <select name="gender" class="form-input" required>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+
+        <!-- Marital Status -->
+        <div class="form-group">
+          <label>Marital Status <span class="required">*</span></label>
+          <select name="marital_status" class="form-input" required>
+            <option value="never_married">Never Married</option>
+            <option value="divorced">Divorced</option>
+            <option value="widowed">Widowed</option>
+          </select>
+        </div>
+
+        <!-- Height -->
+        <div class="form-group">
+          <label>Height <span class="required">*</span></label>
+          <input type="hidden" name="height" id="ca_height_combined" required>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <select id="ca_height_feet" class="form-input" required>
+              <option value="">Feet</option>
+              <option value="3">3 ft</option>
+              <option value="4">4 ft</option>
+              <option value="5">5 ft</option>
+              <option value="6">6 ft</option>
+              <option value="7">7 ft</option>
+            </select>
+            <select id="ca_height_inches" class="form-input" required>
+              <option value="">Inches</option>
+              <option value="0">0 in</option>
+              <option value="1">1 in</option>
+              <option value="2">2 in</option>
+              <option value="3">3 in</option>
+              <option value="4">4 in</option>
+              <option value="5">5 in</option>
+              <option value="6">6 in</option>
+              <option value="7">7 in</option>
+              <option value="8">8 in</option>
+              <option value="9">9 in</option>
+              <option value="10">10 in</option>
+              <option value="11">11 in</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Complexion -->
+        <div class="form-group">
+          <label>Complexion</label>
+          <select name="complexion" class="form-input">
+            <option value="">Select Complexion</option>
+            <option value="Fair">Fair</option>
+            <option value="Wheatish">Wheatish</option>
+            <option value="Dark">Dark</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Physical Disability <span style="font-size: 0.85em; color: #666; font-weight: normal;">(If any)</span></label>
+          <input type="text" name="physical_disability" class="form-input" placeholder="e.g. None">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Current Address</label>
+          <textarea name="current_address" rows="2" class="form-input" placeholder="Enter current address"></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Permanent Address</label>
+          <textarea name="permanent_address" rows="2" class="form-input" placeholder="Enter permanent address"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>State</label>
+          <select name="state" id="ca_state" class="form-input">
+            <option value="">-- Select State --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>City</label>
+          <select name="city" id="ca_city" class="form-input">
+            <option value="">-- Select City --</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Hobbies and Interests</label>
+          <textarea name="hobbies_interests" rows="2" class="form-input" placeholder="e.g. Reading, Traveling, Music"></textarea>
+        </div>
+
+        <!-- Food Preference -->
+        <div class="form-group">
+          <label>Food Preference <span class="required">*</span></label>
+          <select name="food_preference" class="form-input" required>
+            <option value="non_vegetarian">Non-Vegetarian</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="eggetarian">Eggetarian</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Family Values</label>
+          <select name="family_values" class="form-input">
+            <option value="">Select Family Values</option>
+            <option value="Traditional">Traditional</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Liberal">Liberal</option>
+          </select>
+        </div>
+
+        <!-- Profile Photo -->
+        <div class="form-group full-width">
+          <label>Profile Photo <span class="required">*</span></label>
+          <div class="upload-box">
+            <i class="fa-solid fa-camera"></i>
+            <span class="upload-text">Click to upload member's profile photo</span>
+            <span class="upload-subtext">JPG, PNG up to 5MB</span>
+            <span class="file-name"></span>
+            <input type="file" name="profile_photo" required onchange="handleFileChange(this)">
+          </div>
+        </div>
+
+
+        <!-- 2. SPIRITUAL DETAILS -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-cross"></i>
+          2. Spiritual Details
+        </div>
+
+        <!-- Denomination -->
+        <div class="form-group">
+          <label>Denomination <span class="required">*</span></label>
+          <select name="denomination" class="form-input" required>
+            <option value="">Select Denomination</option>
+            <option value="Assemblies of God (AG)" {% if church.denomination == 'Assemblies of God (AG)' %}selected{% endif %}>Assemblies of God (AG)</option>
+            <option value="Indian Pentecostal Church of God (IPC)" {% if church.denomination == 'Indian Pentecostal Church of God (IPC)' %}selected{% endif %}>Indian Pentecostal Church of God (IPC)</option>
+            <option value="Sharon Fellowship Church" {% if church.denomination == 'Sharon Fellowship Church' %}selected{% endif %}>Sharon Fellowship Church</option>
+            <option value="Church of God" {% if church.denomination == 'Church of God' %}selected{% endif %}>Church of God</option>
+            <option value="New Life Fellowship" {% if church.denomination == 'New Life Fellowship' %}selected{% endif %}>New Life Fellowship</option>
+            <option value="Full Gospel Church" {% if church.denomination == 'Full Gospel Church' %}selected{% endif %}>Full Gospel Church</option>
+            <option value="Independent Church" {% if church.denomination == 'Independent Church' %}selected{% endif %}>Independent Church</option>
+            <option value="C&IG Mission" {% if church.denomination == 'C&IG Mission' %}selected{% endif %}>C&IG Mission</option>
+            <option value="Hebron (Bakht Singh Fellowship)" {% if church.denomination == 'Hebron (Bakht Singh Fellowship)' %}selected{% endif %}>Hebron (Bakht Singh Fellowship)</option>
+            <option value="The Pentecostal Mission (TPM)" {% if church.denomination == 'The Pentecostal Mission (TPM)' %}selected{% endif %}>The Pentecostal Mission (TPM)</option>
+            <option value="Church of South India (CSI)" {% if church.denomination == 'Church of South India (CSI)' %}selected{% endif %}>Church of South India (CSI)</option>
+            <option value="Church of North India (CNI)" {% if church.denomination == 'Church of North India (CNI)' %}selected{% endif %}>Church of North India (CNI)</option>
+            <option value="Baptist" {% if church.denomination == 'Baptist' %}selected{% endif %}>Baptist</option>
+            <option value="Methodist" {% if church.denomination == 'Methodist' %}selected{% endif %}>Methodist</option>
+            <option value="Lutheran" {% if church.denomination == 'Lutheran' %}selected{% endif %}>Lutheran</option>
+            <option value="Seventh-day Adventist (SDA)" {% if church.denomination == 'Seventh-day Adventist (SDA)' %}selected{% endif %}>Seventh-day Adventist (SDA)</option>
+            <option value="Brethren" {% if church.denomination == 'Brethren' %}selected{% endif %}>Brethren</option>
+            <option value="Evangelical Church" {% if church.denomination == 'Evangelical Church' %}selected{% endif %}>Evangelical Church</option>
+            <option value="Anglican" {% if church.denomination == 'Anglican' %}selected{% endif %}>Anglican</option>
+            <option value="Presbyterian" {% if church.denomination == 'Presbyterian' %}selected{% endif %}>Presbyterian</option>
+            <option value="Mar Thoma" {% if church.denomination == 'Mar Thoma' %}selected{% endif %}>Mar Thoma</option>
+            <option value="Orthodox" {% if church.denomination == 'Orthodox' %}selected{% endif %}>Orthodox</option>
+            <option value="Jacobite" {% if church.denomination == 'Jacobite' %}selected{% endif %}>Jacobite</option>
+            <option value="Roman Catholic" {% if church.denomination == 'Roman Catholic' %}selected{% endif %}>Roman Catholic</option>
+            <option value="Syro-Malabar Catholic" {% if church.denomination == 'Syro-Malabar Catholic' %}selected{% endif %}>Syro-Malabar Catholic</option>
+            <option value="Syro-Malankara Catholic" {% if church.denomination == 'Syro-Malankara Catholic' %}selected{% endif %}>Syro-Malankara Catholic</option>
+            <option value="Non-Denominational" {% if church.denomination == 'Non-Denominational' %}selected{% endif %}>Non-Denominational</option>
+            <option value="Other Denomination" {% if church.denomination == 'Other Denomination' %}selected{% endif %}>Other Denomination</option>
+          </select>
+        </div>
+
+        <!-- Church Name -->
+        <div class="form-group">
+          <label>Church Name <span class="required">*</span></label>
+          <input type="text" name="church_name" class="form-input" 
+                 value="{{ church.name|default:'' }}" 
+                 placeholder="Enter church name" required>
+        </div>
+
+        <!-- Baptized -->
+        <div class="form-group">
+          <label>Baptized? <span class="required">*</span></label>
+          <select name="is_baptized" class="form-input" required>
+            <option value="True">Yes</option>
+            <option value="False">No</option>
+          </select>
+        </div>
+
+        <!-- Salvation Experience -->
+        <div class="form-group full-width">
+          <label>Salvation experience <span style="font-weight: normal; text-transform: none; color: var(--text-muted);">(When and how did you accept Jesus Christ?)</span></label>
+          <textarea name="salvation_experience" rows="2" placeholder="Share experience briefly..." class="form-input"></textarea>
+        </div>
+
+        <!-- Church Name and Address -->
+        <div class="form-group">
+          <label>Church Name and address</label>
+          <input type="text" name="church_name_address" placeholder="Enter church name & address" class="form-input">
+        </div>
+
+        <!-- Pastor's Name -->
+        <div class="form-group">
+          <label>Pastor's name and contact</label>
+          <input type="text" name="pastor_details" placeholder="Pastor's name & phone/email" class="form-input">
+        </div>
+
+        <!-- Church membership status -->
+        <div class="form-group">
+          <label>Church membership status</label>
+          <select name="church_membership_status" class="form-input">
+            <option value="">Select Status</option>
+            <option value="Member">Member</option>
+            <option value="Regular Attender">Regular Attender</option>
+          </select>
+        </div>
+
+        <!-- Frequency of church attendance -->
+        <div class="form-group">
+          <label>Frequency of church attendance</label>
+          <select name="church_attendance_frequency" class="form-input">
+            <option value="">Select Frequency</option>
+            <option value="Regular">Regular</option>
+            <option value="Occasional">Occasional</option>
+          </select>
+        </div>
+
+        <!-- Ministry involvement -->
+        <div class="form-group full-width" style="background: var(--surface); padding: 16px; border-radius: 10px; border: 1px solid var(--border-light);">
+          <label style="margin-bottom: 10px;">Ministry involvement <span style="font-weight: normal; text-transform: none; color: var(--text-muted);"> Are you actively involved in any ministry? </span></label>
+          <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 12px;">
+            <label style="display: flex; align-items: center; gap: 6px; text-transform: none; font-weight: normal; cursor: pointer;">
+              <input type="radio" name="ministry_involvement_status" value="Yes" onchange="document.getElementById('ca_ministry_details_div').style.display='block'" style="cursor: pointer;">
+              Yes
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; text-transform: none; font-weight: normal; cursor: pointer;">
+              <input type="radio" name="ministry_involvement_status" value="No" checked onchange="document.getElementById('ca_ministry_details_div').style.display='none'" style="cursor: pointer;">
+              No
+            </label>
+          </div>
+          <div id="ca_ministry_details_div" style="display:none;">
+            <input type="text" name="ministry_involvement_details" placeholder="e.g. Choir, Sunday School, Evangelism, Worship, Youth, etc." class="form-input">
+          </div>
+        </div>
+
+        <!-- Willingness to attend premarital training -->
+        <div class="form-group full-width" style="background: var(--surface); padding: 16px; border-radius: 10px; border: 1px solid var(--border-light);">
+          <label style="margin-bottom: 10px;">Willingness to attend mandatory Pre-Marital Training by Covenant Matrimony</label>
+          <div style="display: flex; gap: 20px; align-items: center;">
+            <label style="display: flex; align-items: center; gap: 6px; text-transform: none; font-weight: normal; cursor: pointer;">
+              <input type="radio" name="willing_premarital_training" value="Yes" checked style="cursor: pointer;">
+              Yes
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; text-transform: none; font-weight: normal; cursor: pointer;">
+              <input type="radio" name="willing_premarital_training" value="No" style="cursor: pointer;">
+              No
+            </label>
+          </div>
+        </div>
+
+        <!-- Mother Tongue -->
+        <div class="form-group">
+          <label>Mother Tongue</label>
+          <input type="text" name="mother_tongue" class="form-input" placeholder="e.g. English, Malayalam, Tamil">
+        </div>
+
+        <!-- Nationality -->
+        <div class="form-group">
+          <label>Nationality</label>
+          <input type="text" name="nationality" class="form-input" value="Indian" placeholder="e.g. Indian">
+        </div>
+
+        <!-- Languages Known -->
+        <div class="form-group">
+          <label>Languages Known <span style="font-size: 0.85em; color: #666; font-weight: normal;">(Type and press Enter)</span></label>
+          <div class="form-input" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; cursor: text; min-height: 44px; padding: 5px;" id="ca_languages_input_container" onclick="document.getElementById('ca_language_input').focus()">
+            <input type="text" id="ca_language_input" placeholder="Type a language..." style="border: none; outline: none; background: transparent; flex-grow: 1; min-width: 120px;" onkeydown="caHandleLanguageEnter(event)">
+          </div>
+          <input type="hidden" name="languages_known" id="ca_languages_hidden_input" value="">
+        </div>
+
+
+        <!-- 3. FAMILY DETAILS -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-users"></i>
+          3. Family Information
+        </div>
+
+        <!-- Father's Name -->
+        <div class="form-group">
+          <label>Father's Full Name <span class="required">*</span></label>
+          <input type="text" name="father_name" class="form-input" placeholder="Enter father's name" required>
+        </div>
+
+        <!-- Father's Occupation -->
+        <div class="form-group">
+          <label>Father's Occupation</label>
+          <input type="text" name="father_occupation" class="form-input" placeholder="e.g. Retired, Business">
+        </div>
+
+        <!-- Mother's Name -->
+        <div class="form-group">
+          <label>Mother's Full Name <span class="required">*</span></label>
+          <input type="text" name="mother_name" class="form-input" placeholder="Enter mother's name" required>
+        </div>
+
+        <!-- Mother's Occupation -->
+        <div class="form-group">
+          <label>Mother's Occupation</label>
+          <input type="text" name="mother_occupation" class="form-input" placeholder="e.g. Homemaker, Teacher">
+        </div>
+
+        <!-- Weight -->
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="text" name="weight" class="form-input" placeholder="e.g. 68">
+        </div>
+
+        <!-- Siblings -->
+        <div class="form-group">
+          <label>Siblings? <span class="required">*</span></label>
+          <select name="has_siblings" class="form-input" onchange="toggleSiblings(this.value === 'True')" required>
+            <option value="False">No</option>
+            <option value="True">Yes</option>
+          </select>
+        </div>
+
+        <!-- Sibling Details Grid (Hidden initially) -->
+        <div id="sibling-details-container" class="full-width" style="display: none; grid-template-columns: 1fr 1fr 1fr; gap: 20px; background: var(--surface); padding: 20px; border-radius: 10px; border: 1px solid var(--border-light); margin-bottom: 10px;">
+          <div class="form-group">
+            <label>Total Siblings</label>
+            <input type="number" name="siblings_total" class="form-input" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label>Married Siblings</label>
+            <input type="number" name="siblings_married" class="form-input" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label>Brothers</label>
+            <input type="number" name="siblings_brothers" class="form-input" value="0" min="0">
+          </div>
+        </div>
+
+        <!-- Family Background -->
+        <div class="form-group full-width">
+          <label>Family Background <span style="font-size: 0.85em; color: #666; font-weight: normal;">(Brief description)</span></label>
+          <textarea name="family_background" rows="2" class="form-input" placeholder="Tell us about your family background..."></textarea>
+        </div>
+
+        <!-- Native Place -->
+        <div class="form-group">
+          <label>Native Place</label>
+          <input type="text" name="native_place" class="form-input" placeholder="Enter native place">
+        </div>
+
+        <!-- Family's Current Address -->
+        <div class="form-group full-width">
+          <label>Family's Current Address</label>
+          <textarea name="family_current_address" rows="2" class="form-input" placeholder="Enter family's current address"></textarea>
+        </div>
+
+
+        <!-- 4. EDUCATION & CAREER -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-briefcase"></i>
+          4. Education & Career
+        </div>
+
+        <!-- Qualification -->
+        <div class="form-group">
+          <label>Highest Qualification <span class="required">*</span></label>
+          <select name="education" id="ca_education_select" class="form-input" required onchange="if(this.value==='Other'){ document.getElementById('ca_other_education_container').style.display = 'block'; document.getElementById('ca_other_education_input').setAttribute('required', 'true'); document.getElementById('ca_other_education_input').setAttribute('name', 'education'); this.removeAttribute('name'); } else { document.getElementById('ca_other_education_container').style.display = 'none'; document.getElementById('ca_other_education_input').removeAttribute('required'); document.getElementById('ca_other_education_input').removeAttribute('name'); this.setAttribute('name', 'education'); }">
+            <option value="" disabled selected>Select Qualification</option>
+            <option value="Below 10th">Below 10th</option>
+            <option value="10th (SSLC)">10th (SSLC)</option>
+            <option value="12th (HSC)">12th (HSC)</option>
+            <option value="Diploma">Diploma</option>
+            <option value="B.A.">B.A.</option>
+            <option value="B.Sc.">B.Sc.</option>
+            <option value="B.Com.">B.Com.</option>
+            <option value="B.Tech / B.E.">B.Tech / B.E.</option>
+            <option value="BBA / BBM">BBA / BBM</option>
+            <option value="BCA">BCA</option>
+            <option value="MBBS / BDS">MBBS / BDS (Medical)</option>
+            <option value="LLB">LLB (Law)</option>
+            <option value="M.A.">M.A.</option>
+            <option value="M.Sc.">M.Sc.</option>
+            <option value="M.Com.">M.Com.</option>
+            <option value="M.Tech / M.E.">M.Tech / M.E.</option>
+            <option value="MBA / PGDM">MBA / PGDM</option>
+            <option value="MCA">MCA</option>
+            <option value="B.Ed / M.Ed">B.Ed / M.Ed (Education)</option>
+            <option value="MD / MS">MD / MS (Medical PG)</option>
+            <option value="LLM">LLM (Master of Law)</option>
+            <option value="M.Phil">M.Phil</option>
+            <option value="Ph.D.">Ph.D. (Doctorate)</option>
+            <option value="CA">CA (Chartered Accountant)</option>
+            <option value="CS">CS (Company Secretary)</option>
+            <option value="Other">Other</option>
+          </select>
+          <div id="ca_other_education_container" style="display: none; margin-top: 10px;">
+              <input type="text" id="ca_other_education_input" placeholder="Please specify your qualification" class="form-input">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Additional Qualifications</label>
+          <input type="text" name="additional_qualifications" class="form-input" placeholder="e.g. Diploma in Web Design">
+        </div>
+
+        <div class="form-group">
+          <label>Willingness to Relocate After Marriage</label>
+          <select name="willingness_to_relocate" class="form-input">
+            <option value="">Select Option</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+            <option value="Not Sure">Not Sure</option>
+          </select>
+        </div>
+
+        <!-- Profession -->
+        <div class="form-group">
+          <label>Current Profession <span class="required">*</span></label>
+          <input type="text" name="profession" class="form-input" placeholder="e.g. Software Engineer, Doctor" required>
+        </div>
+
+        <!-- Job Title -->
+        <div class="form-group">
+          <label>Job Title / Designation</label>
+          <input type="text" name="job_title" class="form-input" placeholder="e.g. Senior Manager">
+        </div>
+
+        <!-- Company -->
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" name="company" class="form-input" placeholder="e.g. Google, Hospital">
+        </div>
+
+        <!-- Monthly Income -->
+        <div class="form-group">
+          <label>Monthly Income</label>
+          <input type="text" name="monthly_income" class="form-input" placeholder="e.g. ₹60,000">
+        </div>
+
+        <!-- Work Location -->
+        <div class="form-group">
+          <label>Work Location</label>
+          <input type="text" name="work_location" class="form-input" placeholder="e.g. Bangalore, Mumbai">
+        </div>
+
+
+        <!-- Employment Status -->
+        <div class="form-group">
+          <label>Employment Status <span class="required">*</span></label>
+          <select name="employment_status" class="form-input" required>
+            <option value="">Select Employment Status</option>
+            <option value="employed">Employed</option>
+            <option value="self_employed">Self-Employed</option>
+            <option value="business">Business</option>
+            <option value="government">Government Job</option>
+            <option value="unemployed">Unemployed</option>
+            <option value="student">Student</option>
+            <option value="homemaker">Homemaker</option>
+          </select>
+        </div>
+
+
+        <!-- 5. DOCUMENTS -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-id-card"></i>
+          5. Identity & Verification Documents
+        </div>
+
+        <!-- Aadhaar -->
+        <div class="form-group">
+          <label>Aadhaar Card</label>
+          <div class="upload-box">
+            <i class="fa-solid fa-fingerprint"></i>
+            <span class="upload-text">Click to upload Aadhaar copy</span>
+            <span class="upload-subtext">JPG, PNG, PDF up to 5MB</span>
+            <span class="file-name"></span>
+            <input type="file" name="doc_aadhaar" onchange="handleFileChange(this)">
+          </div>
+        </div>
+
+        <!-- Age Proof -->
+        <div class="form-group">
+          <label>Age Proof <span style="font-size: 10px; font-weight: normal;">(Birth Cert / 10th Certificate)</span></label>
+          <div class="upload-box">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span class="upload-text">Click to upload Age Proof</span>
+            <span class="upload-subtext">JPG, PNG, PDF up to 5MB</span>
+            <span class="file-name"></span>
+            <input type="file" name="doc_age_proof" onchange="handleFileChange(this)">
+          </div>
+        </div>
+
+        <!-- Education Proof -->
+        <div class="form-group">
+          <label>Education Proof <span style="font-size: 10px; font-weight: normal;">(Degree Cert / Marksheet)</span></label>
+          <div class="upload-box">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span class="upload-text">Click to upload Education Proof</span>
+            <span class="upload-subtext">JPG, PNG, PDF up to 5MB</span>
+            <span class="file-name"></span>
+            <input type="file" name="doc_education_proof" onchange="handleFileChange(this)">
+          </div>
+        </div>
+
+        <!-- Church Certificate -->
+        <div class="form-group">
+          <label>Church Membership Certificate</label>
+          <div class="upload-box">
+            <i class="fa-solid fa-certificate"></i>
+            <span class="upload-text">Click to upload Church Certificate</span>
+            <span class="upload-subtext">JPG, PNG, PDF up to 5MB</span>
+            <span class="file-name"></span>
+            <input type="file" name="doc_church_certificate" onchange="handleFileChange(this)">
+          </div>
+        </div>
+
+
+        <!-- 6. PREFERENCES & PAYMENT -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-heart"></i>
+          6. Preferences, Payment & Notes
+        </div>
+
+        <!-- About Me -->
+        <div class="form-group full-width">
+          <label>A Few Words About the Member <span class="required">*</span></label>
+          <textarea name="about_me" class="form-input" placeholder="Describe the member's personality, hobbies, family background, and spiritual walk..." required></textarea>
+        </div>
+
+        <!-- Partner Preferences (Structured) -->
+        <div class="form-group full-width">
+          <label>Partner Preferences <span class="required">*</span></label>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Set the member's preferred criteria for their life partner.</p>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <!-- Age Range -->
+            <div style="background: var(--surface, #f8fafc); padding: 16px; border-radius: 10px; border: 1px solid var(--border-light);">
+              <label style="margin-bottom: 10px;"><i class="fa-solid fa-calendar-days" style="color: var(--gold); margin-right: 4px;"></i> Preferred Age Range</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <label style="font-size: 10px; text-transform: none; letter-spacing: 0;">Min Age</label>
+                  <input type="number" name="pref_age_min" class="form-input" min="18" max="70" value="18">
+                </div>
+                <div>
+                  <label style="font-size: 10px; text-transform: none; letter-spacing: 0;">Max Age</label>
+                  <input type="number" name="pref_age_max" class="form-input" min="18" max="70" value="40">
+                </div>
+              </div>
+            </div>
+
+            <!-- Height Range -->
+            <div style="background: var(--surface, #f8fafc); padding: 16px; border-radius: 10px; border: 1px solid var(--border-light);">
+              <label style="margin-bottom: 10px;"><i class="fa-solid fa-ruler-vertical" style="color: var(--gold); margin-right: 4px;"></i> Preferred Height Range</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <label style="font-size: 10px; text-transform: none; letter-spacing: 0;">Min Height</label>
+                  <select name="pref_height_min" class="form-input">
+                    <option value="4'0&quot;">4'0"</option>
+                    <option value="4'6&quot;">4'6"</option>
+                    <option value="5'0&quot;" selected>5'0"</option>
+                    <option value="5'2&quot;">5'2"</option>
+                    <option value="5'4&quot;">5'4"</option>
+                    <option value="5'6&quot;">5'6"</option>
+                    <option value="5'8&quot;">5'8"</option>
+                    <option value="5'10&quot;">5'10"</option>
+                    <option value="6'0&quot;">6'0"</option>
+                    <option value="6'2&quot;">6'2"</option>
+                    <option value="6'4&quot;">6'4"</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size: 10px; text-transform: none; letter-spacing: 0;">Max Height</label>
+                  <select name="pref_height_max" class="form-input">
+                    <option value="4'0&quot;">4'0"</option>
+                    <option value="4'6&quot;">4'6"</option>
+                    <option value="5'0&quot;">5'0"</option>
+                    <option value="5'2&quot;">5'2"</option>
+                    <option value="5'4&quot;">5'4"</option>
+                    <option value="5'6&quot;">5'6"</option>
+                    <option value="5'8&quot;">5'8"</option>
+                    <option value="5'10&quot;">5'10"</option>
+                    <option value="6'0&quot;" selected>6'0"</option>
+                    <option value="6'2&quot;">6'2"</option>
+                    <option value="6'4&quot;">6'4"</option>
+                    <option value="7'0&quot;">7'0"</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Marital Status Preference -->
+            <div style="background: var(--surface, #f8fafc); padding: 16px; border-radius: 10px; border: 1px solid var(--border-light);">
+              <label style="margin-bottom: 10px;"><i class="fa-solid fa-ring" style="color: var(--gold); margin-right: 4px;"></i> Preferred Marital Status</label>
+              <select name="pref_marital_status" class="form-input">
+                <option value="any">Any / No Preference</option>
+                <option value="never_married">Never Married</option>
+                <option value="divorced">Divorced</option>
+                <option value="widowed">Widowed</option>
+              </select>
+            </div>
+
+            <!-- Employment Status Preference -->
+            <div style="background: var(--surface, #f8fafc); padding: 16px; border-radius: 10px; border: 1px solid var(--border-light);">
+              <label style="margin-bottom: 10px;"><i class="fa-solid fa-briefcase" style="color: var(--gold); margin-right: 4px;"></i> Preferred Employment Status</label>
+              <select name="pref_employment_status" class="form-input">
+                <option value="any">Any / No Preference</option>
+                <option value="employed">Employed</option>
+                <option value="self_employed">Self-Employed</option>
+                <option value="business">Business</option>
+                <option value="government">Government Job</option>
+              </select>
+            </div>
+
+            <!-- Spiritual Preferences -->
+            <div style="background: var(--surface, #f8fafc); padding: 16px; border-radius: 10px; border: 1px solid var(--border-light);">
+              <label style="margin-bottom: 10px;"><i class="fa-solid fa-church" style="color: var(--gold); margin-right: 4px;"></i> Preferred Denomination</label>
+              <select name="pref_denomination" class="form-input">
+                <option value="">Any / No Preference</option>
+                <option value="Assemblies of God (AG)">Assemblies of God (AG)</option>
+                <option value="Indian Pentecostal Church of God (IPC)">Indian Pentecostal Church of God (IPC)</option>
+                <option value="Sharon Fellowship Church">Sharon Fellowship Church</option>
+                <option value="Church of God">Church of God</option>
+                <option value="New Life Fellowship">New Life Fellowship</option>
+                <option value="Full Gospel Church">Full Gospel Church</option>
+                <option value="Independent Church">Independent Church</option>
+                <option value="C&IG Mission">C&IG Mission</option>
+                <option value="Hebron (Bakht Singh Fellowship)">Hebron (Bakht Singh Fellowship)</option>
+                <option value="The Pentecostal Mission (TPM)">The Pentecostal Mission (TPM)</option>
+                <option value="Roman Catholic">Roman Catholic</option>
+                <option value="Syro-Malabar Catholic">Syro-Malabar Catholic</option>
+                <option value="Syro-Malankara Catholic">Syro-Malankara Catholic</option>
+                <option value="Non-Denominational">Non-Denominational</option>
+                <option value="Other Denomination">Other Denomination</option>
+              </select>
+            </div>
+
+            <!-- Mother Tongue Preferences -->
+            <div style="background: var(--surface, #f8fafc); padding: 16px; border-radius: 10px; border: 1px solid var(--border-light);">
+              <label style="margin-bottom: 10px;"><i class="fa-solid fa-language" style="color: var(--gold); margin-right: 4px;"></i> Preferred Mother Tongue</label>
+              <input type="text" name="pref_mother_tongue" class="form-input" placeholder="e.g. Malayalam, English">
+            </div>
+
+            <!-- Location Preferences -->
+            <div style="background: var(--surface, #f8fafc); padding: 16px; border-radius: 10px; border: 1px solid var(--border-light); grid-column: 1 / -1;">
+              <label style="margin-bottom: 10px;"><i class="fa-solid fa-map-location-dot" style="color: var(--gold); margin-right: 4px;"></i> Location Preferences</label>
+                <div>
+                  <label style="font-size: 10px; text-transform: none; letter-spacing: 0;">Preferred State</label>
+                  <select name="pref_state" id="ca_pref_state" multiple class="form-input">
+                    <option value="">Any</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size: 10px; text-transform: none; letter-spacing: 0;">Preferred City</label>
+                  <select name="pref_city" id="ca_pref_city" multiple class="form-input">
+                    <option value="">Any</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pastor Recommendation Note -->
+        <div class="form-group full-width">
+          <label>Pastor's Recommendation Note</label>
+          <textarea name="pastor_note" class="form-input" placeholder="Write a brief recommendation for this member (e.g. 'Faithful believer, active in youth ministry, suitable for marriage')"></textarea>
+        </div>
+
+        <!-- Payment Status -->
+        <div class="form-group full-width">
+          <label>Payment Status <span class="required">*</span></label>
+          <select name="payment_status" class="form-input" required>
+            <option value="pending">Pending</option>
+            <option value="verified">Paid</option>
+          </select>
+        </div>
+
+
+        <!-- 7. ACCOUNT CREDENTIALS -->
+        <div class="form-section-header">
+          <i class="fa-solid fa-key"></i>
+          7. Login Credentials
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label>Member Login Password <span class="required">*</span></label>
+          <div style="position: relative;">
+            <input type="password" name="password" class="form-input" placeholder="Minimum 8 characters" style="padding-right: 42px; width: 100%;" required>
+            <button type="button" onclick="togglePasswordVisibility(this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 16px; padding: 4px;" title="Toggle password visibility">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label>Confirm Login Password <span class="required">*</span></label>
+          <div style="position: relative;">
+            <input type="password" name="confirm_password" class="form-input" placeholder="Re-enter password" style="padding-right: 42px; width: 100%;" required>
+            <button type="button" onclick="togglePasswordVisibility(this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 16px; padding: 4px;" title="Toggle password visibility">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Info Banner -->
+        <div class="full-width" style="background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.15); border-radius: 10px; padding: 16px 20px; display: flex; align-items: flex-start; gap: 12px; margin-top: 10px;">
+          <i class="fa-solid fa-circle-info" style="color: var(--primary-blue); margin-top: 2px;"></i>
+          <div style="font-size: 13px; color: var(--text-secondary, #475569); line-height: 1.6;">
+            <strong style="color: var(--primary-blue);">Fast-Track Activation:</strong> 
+            Since you are adding this member as their Pastor, the spiritual verification (Baptism, Membership, Character) is 
+            <strong>pre-approved</strong>. Once the form is submitted, a login account will be generated for them, and their profile will proceed to Branch Admin for document checks.
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="full-width" style="margin-top: 15px;">
+          <button type="submit" class="btn-submit-member">
+            <i class="fa-solid fa-user-plus"></i>
+            Register & Add Member to Platform
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/india_states_cities.js' %}"></script>
+<script>
+  function toggleSiblings(show) {
+    const container = document.getElementById('sibling-details-container');
+    if (container) {
+      container.style.display = show ? 'grid' : 'none';
+    }
+  }
+
+  function handleFileChange(input) {
+    const box = input.closest('.upload-box');
+    const fileNameSpan = box.querySelector('.file-name');
+    const defaultTextSpan = box.querySelector('.upload-text');
+    const subTextSpan = box.querySelector('.upload-subtext');
+    
+    if (input.files && input.files.length > 0) {
+      fileNameSpan.textContent = "Selected: " + input.files[0].name;
+      fileNameSpan.style.display = 'block';
+      if (defaultTextSpan) defaultTextSpan.style.display = 'none';
+      if (subTextSpan) subTextSpan.style.display = 'none';
+    } else {
+      fileNameSpan.style.display = 'none';
+      if (defaultTextSpan) defaultTextSpan.style.display = 'block';
+      if (subTextSpan) subTextSpan.style.display = 'block';
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    if (typeof indiaData === "undefined") return;
+
+    function populateStateSelect(selectEl) {
+        if (!selectEl) return;
+        Object.keys(indiaData).sort().forEach(state => {
+            let opt = document.createElement("option");
+            opt.value = state; opt.textContent = state;
+            selectEl.appendChild(opt);
+        });
+    }
+    function populateCitySelect(stateValue, citySelectEl, defaultLabel) {
+        if (!citySelectEl) return;
+        citySelectEl.innerHTML = '<option value="">' + defaultLabel + '</option>';
+        if (stateValue && indiaData[stateValue]) {
+            indiaData[stateValue].sort().forEach(city => {
+                let opt = document.createElement("option");
+                opt.value = city; opt.textContent = city;
+                citySelectEl.appendChild(opt);
+            });
+        }
+    }
+
+    // Registration State/City
+    const caState = document.getElementById("ca_state");
+    const caCity = document.getElementById("ca_city");
+    populateStateSelect(caState);
+    if (caState) {
+        caState.addEventListener("change", function() {
+            populateCitySelect(this.value, caCity, "-- Select City --");
+        });
+    }
+
+    // Preferred State/City
+    const stateSelect = document.getElementById("ca_pref_state");
+    const citySelect = document.getElementById("ca_pref_city");
+    populateStateSelect(stateSelect);
+    if (stateSelect) {
+        stateSelect.addEventListener("change", function() {
+            let selectedStates = Array.from(this.selectedOptions).map(opt => opt.value).filter(v => v);
+            citySelect.innerHTML = '<option value="">Any</option>';
+            selectedStates.forEach(stateVal => {
+                if(indiaData[stateVal]) {
+                    let optGroup = document.createElement("optgroup");
+                    optGroup.label = stateVal;
+                    indiaData[stateVal].sort().forEach(city => {
+                        let opt = document.createElement("option");
+                        opt.value = city; opt.textContent = city;
+                        optGroup.appendChild(opt);
+                    });
+                    citySelect.appendChild(optGroup);
+                }
+            });
+        });
+    }
+
+    // Height: combine feet + inches into hidden field
+    const hFeet = document.getElementById("ca_height_feet");
+    const hInches = document.getElementById("ca_height_inches");
+    const hCombined = document.getElementById("ca_height_combined");
+    function updateHeight() {
+        if (hFeet.value !== "" && hInches.value !== "") {
+            hCombined.value = hFeet.value + "'" + hInches.value + '"';
+        } else {
+            hCombined.value = "";
+        }
+    }
+    if (hFeet) hFeet.addEventListener("change", updateHeight);
+    if (hInches) hInches.addEventListener("change", updateHeight);
+
+    // Age restriction based on gender
+    function validateAge() {
+        const dobInput = document.querySelector('input[name="date_of_birth"]');
+        const genderInput = document.querySelector('select[name="gender"]');
+        if (!dobInput || !genderInput) return;
+        
+        const dobVal = dobInput.value;
+        const genderVal = genderInput.value;
+        if (dobVal && genderVal) {
+            const dob = new Date(dobVal);
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+            if (genderVal.toLowerCase() === 'male' && age < 21) {
+                dobInput.setCustomValidity("Men must be at least 21 years old.");
+            } else if (genderVal.toLowerCase() === 'female' && age < 18) {
+                dobInput.setCustomValidity("Women must be at least 18 years old.");
+            } else {
+                dobInput.setCustomValidity("");
+            }
+            dobInput.reportValidity();
+        }
+    }
+    
+    const caDobInput = document.querySelector('input[name="date_of_birth"]');
+    const caGenderSelect = document.querySelector('select[name="gender"]');
+    if (caDobInput) caDobInput.addEventListener('change', validateAge);
+    if (caGenderSelect) caGenderSelect.addEventListener('change', validateAge);
+  });
+
+  let _caLanguages = [];
+  const _caLangInput = document.getElementById('ca_language_input');
+  const _caHiddenLangInput = document.getElementById('ca_languages_hidden_input');
+  const _caLangContainer = document.getElementById('ca_languages_input_container');
+
+  function caRenderTags() {
+      if(!_caLangContainer) return;
+      _caLangContainer.querySelectorAll('.lang-tag').forEach(el => el.remove());
+      _caLanguages.forEach((lang, index) => {
+          const tag = document.createElement('span');
+          tag.className = 'lang-tag';
+          tag.style.cssText = 'background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 4px 10px; border-radius: 9999px; font-size: 0.85em; display: flex; align-items: center; gap: 6px;';
+          tag.innerHTML = `${lang} <button type="button" onclick="caRemoveLanguage(${index})" style="background: none; border: none; cursor: pointer; color: #ef4444; font-weight: bold; padding: 0;">&times;</button>`;
+          _caLangContainer.insertBefore(tag, _caLangInput);
+      });
+      _caHiddenLangInput.value = _caLanguages.join(',');
+  }
+
+  function caHandleLanguageEnter(e) {
+      if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          const val = _caLangInput.value.trim();
+          if (val && !_caLanguages.includes(val)) {
+              _caLanguages.push(val);
+              _caLangInput.value = '';
+              caRenderTags();
+          }
+      } else if (e.key === 'Backspace' && _caLangInput.value === '' && _caLanguages.length > 0) {
+          _caLanguages.pop();
+          caRenderTags();
+      }
+  }
+
+  function caRemoveLanguage(index) {
+      _caLanguages.splice(index, 1);
+      caRenderTags();
+  }
+</script>
+{% endblock %}

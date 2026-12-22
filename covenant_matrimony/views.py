@@ -25,6 +25,7 @@ from .models import (
     Verification, Match, Meeting, ActivityLog, ChurchMember,
     Subscription, PrayerRequest, Document, MATCH_STATUS_CHOICES, SubscriptionPlan,
     ContactMessage, SuccessfulMarriage, PasswordResetOTP, Notification,
+    DeletionRequest,
 )
 from .decorators import (
     get_user_role, role_required,
@@ -1233,6 +1234,7 @@ def sa_dashboard(request):
         'pending_verifications': MatrimonyProfile.objects.filter(
             status__in=['pending', 'docs_review', 'church_review']
         ).count(),
+        'pending_deletion_requests': DeletionRequest.objects.filter(status='pending').count(),
         'active_matches': Match.objects.filter(
             status__in=['proposed', 'interest_sent', 'accepted']
         ).count(),
@@ -2826,8 +2828,12 @@ def serialize_profile(p, current_profile=None, match_data=None):
         if match_pct > 99:
             match_pct = 99
 
+    extra_photo_count = p.documents.filter(doc_type='photo', status='approved').count()
+    total_photos = (1 if p.profile_photo else 0) + extra_photo_count
+
     data = {
         'id': p.id,
+        'memberId': p.cm_id,
         'name': p.full_name.split()[0] if p.full_name else "User",
         'fullName': p.full_name,
         'age': p.age or "",
@@ -2847,7 +2853,7 @@ def serialize_profile(p, current_profile=None, match_data=None):
         'matchPct': match_pct,
         'verified': p.status in ['verified', 'matched', 'closed'],
         'tag': tag,
-        'photos': 1 if p.profile_photo else 0,
+        'photos': total_photos,
         'blurred': getattr(p, 'is_photo_blurred', False),
     }
     
@@ -2989,8 +2995,22 @@ def _get_dashboard_context(request, active_tab):
     notifications = get_notifications(profile, suggested_ids, mutual_matches_ids, interests_received_ids)
     
     # Serialize currentUser to match JS expected format
-    city_name = profile.work_location or (profile.branch.city if profile.branch else "")
-    state_name = profile.branch.state if profile.branch else ""
+    city_name = profile.city or profile.work_location or (profile.branch.city if profile.branch else "")
+    state_name = profile.state or (profile.branch.state if profile.branch else "")
+    branch_city_name = profile.branch.city if profile.branch else ""
+    branch_state_name = profile.branch.state if profile.branch else ""
+
+    # Parse sibling counts if stored in the standard format
+    bm, bu, sm, su = 0, 0, 0, 0
+    if profile.sibling_details:
+        m_bm = re.search(r'Brothers Married:\s*(\d+)', profile.sibling_details)
+        m_bu = re.search(r'Brothers Unmarried:\s*(\d+)', profile.sibling_details)
+        m_sm = re.search(r'Sisters Married:\s*(\d+)', profile.sibling_details)
+        m_su = re.search(r'Sisters Unmarried:\s*(\d+)', profile.sibling_details)
+        if m_bm: bm = int(m_bm.group(1))
+        if m_bu: bu = int(m_bu.group(1))
+        if m_sm: sm = int(m_sm.group(1))
+        if m_su: su = int(m_su.group(1))
 
     pref_text = ""
     if profile.partner_preferences:
@@ -3002,6 +3022,38 @@ def _get_dashboard_context(request, active_tab):
                 pref_text = profile.partner_preferences
         except Exception:
             pref_text = profile.partner_preferences
+
+    # Identity documents metadata for the dashboard card
+    doc_specs = [
+        ('aadhaar', 'doc_aadhaar', 'Aadhaar Card', 'Government-issued ID proof', 'fa-fingerprint', True),
+        ('age_proof', 'doc_age_proof', 'Age Proof', 'Birth Certificate / 10th Marksheet', 'fa-calendar-check', True),
+        ('education', 'doc_education_proof', 'Education Proof', 'Degree / Marksheet / Certificate', 'fa-graduation-cap', True),
+        ('baptism_cert', 'doc_church_certificate', 'Church Membership / Baptism Certificate', 'Issued by your local church/pastor', 'fa-church', True),
+        ('passport', 'doc_passport', 'Passport', 'Optional nationality / ID proof', 'fa-passport', False),
+    ]
+    existing_docs = {}
+    for d in profile.documents.exclude(doc_type='photo'):
+        if d.doc_type not in existing_docs:
+            existing_docs[d.doc_type] = d
+    identity_docs = []
+    for doc_type, form_key, label, hint, icon, is_required in doc_specs:
+        doc_obj = existing_docs.get(doc_type)
+        identity_docs.append({
+            'doc_type': doc_type,
+            'form_key': form_key,
+            'label': label,
+            'hint': hint,
+            'icon': icon,
+            'is_required': is_required,
+            'doc': doc_obj,
+        })
+
+    pending_deletion_request = DeletionRequest.objects.filter(
+        profile=profile, status='pending'
+    ).first()
+    latest_deletion_request = DeletionRequest.objects.filter(
+        profile=profile
+    ).first()
     
     current_user_data = {
         'name': profile.user.first_name or (profile.full_name.split()[0] if profile.full_name else "User"),
@@ -3013,8 +3065,23 @@ def _get_dashboard_context(request, active_tab):
         'phone': profile.phone or "",
         'city': city_name,
         'state': state_name,
+        'workLocation': profile.work_location or branch_city_name,
+        'branchCity': branch_city_name,
+        'branchState': branch_state_name,
+        'currentAddress': profile.current_address or "",
+        'permanentAddress': profile.permanent_address or "",
+        'physicalDisability': profile.physical_disability or "",
+        'hobbiesInterests': profile.hobbies_interests or "",
+        'familyValues': profile.family_values or "",
         'denomination': profile.denomination or "",
         'parish': profile.church_name or "",
+        'salvationExperience': profile.salvation_experience or "",
+        'churchNameAddress': profile.church_name_address or "",
+        'pastorDetails': profile.pastor_details or "",
+        'churchMembershipStatus': profile.church_membership_status or "",
+        'churchAttendanceFrequency': profile.church_attendance_frequency or "",
+        'ministryInvolvement': profile.ministry_involvement or "",
+        'willingPremaritalTraining': profile.willing_premarital_training or "Yes",
         'education': profile.education or "",
         'additionalQualifications': profile.additional_qualifications or "",
         'willingnessToRelocate': profile.willingness_to_relocate or "",
@@ -3032,6 +3099,7 @@ def _get_dashboard_context(request, active_tab):
         'isPhotoBlurred': getattr(profile, 'is_photo_blurred', False),
         'image': profile.profile_photo.url if profile.profile_photo else "",
         'dob': profile.date_of_birth.strftime('%Y-%m-%d') if profile.date_of_birth else "",
+        'dobDisplay': f"{profile.date_of_birth.strftime('%b %d, %Y')} ({profile.age} yrs)" if profile.date_of_birth else "Not specified",
         'maritalStatus': profile.marital_status or "",
         'weight': profile.weight or "",
         'complexion': profile.complexion or "",
@@ -3041,7 +3109,14 @@ def _get_dashboard_context(request, active_tab):
         'motherName': profile.mother_name or "",
         'motherOccupation': profile.mother_occupation or "",
         'hasSiblings': profile.has_siblings,
+        'brothersMarried': bm,
+        'brothersUnmarried': bu,
+        'sistersMarried': sm,
+        'sistersUnmarried': su,
         'siblingDetails': profile.sibling_details or "",
+        'familyBackground': profile.family_background or "",
+        'nativePlace': profile.native_place or "",
+        'familyCurrentAddress': profile.family_current_address or "",
         'partnerPreferences': pref_text,
         'prefState': profile.pref_state or "",
         'prefCity': profile.pref_city or "",
@@ -3077,6 +3152,9 @@ def _get_dashboard_context(request, active_tab):
     return {
         'profile': profile,
         'partner_preferences_text': pref_text,
+        'identity_docs': identity_docs,
+        'pending_deletion_request': pending_deletion_request,
+        'latest_deletion_request': latest_deletion_request,
         'profile_completion': calculate_profile_completion(profile),
         'active_tab': active_tab,
         'current_user_json': json.dumps(current_user_data),
@@ -3262,9 +3340,12 @@ def update_profile(request):
             profile.education = data.get('education', profile.education)
             profile.profession = data.get('profession', profile.profession)
             profile.monthly_income = data.get('income', profile.monthly_income)
-            city_value = data.get('city', profile.work_location)
-            state_value = data.get('state', None)
-            profile.work_location = city_value or profile.work_location
+            city_value = data.get('city', profile.city)
+            state_value = data.get('state', profile.state)
+            if 'workLocation' in data:
+                profile.work_location = data.get('workLocation', profile.work_location)
+            elif city_value and not profile.work_location:
+                profile.work_location = city_value
             profile.email = data.get('email', profile.email)
             profile.father_name = data.get('fatherName', profile.father_name)
             if state_value and city_value:
@@ -3405,23 +3486,28 @@ def update_profile(request):
             for file_key, doc_type in doc_map.items():
                 if file_key in request.FILES:
                     uploaded = request.FILES[file_key]
-                    if uploaded.content_type in ALLOWED_DOC_TYPES and uploaded.size <= MAX_UPLOAD_SIZE_BYTES:
-                        # Find existing doc or create new one
-                        doc = Document.objects.filter(profile=profile, doc_type=doc_type).first()
-                        if doc:
-                            doc.file = uploaded
-                            doc.status = 'pending'  # Re-upload requires re-verification
-                            doc.save()
-                        else:
-                            Document.objects.create(
-                                profile=profile,
-                                file=uploaded,
-                                doc_type=doc_type,
-                            )
+                    if uploaded.content_type not in ALLOWED_DOC_TYPES:
+                        return JsonResponse({
+                            'success': False,
+                            'error': f'Invalid format for {file_key}. Only JPG, PNG, WebP, GIF, and PDF are allowed.'
+                        }, status=400)
+                    if uploaded.size > MAX_UPLOAD_SIZE_BYTES:
+                        return JsonResponse({
+                            'success': False,
+                            'error': f'Document too large. Maximum file size is {MAX_UPLOAD_SIZE_MB}MB.'
+                        }, status=400)
+                    doc = Document.objects.filter(profile=profile, doc_type=doc_type).first()
+                    if doc:
+                        doc.file = uploaded
+                        doc.status = 'pending'  # Re-upload requires re-verification
+                        doc.rejection_reason = ''
+                        doc.save()
                     else:
-                        logger.warning(
-                            'Rejected document re-upload %s: type=%s size=%s for user=%s',
-                            file_key, uploaded.content_type, uploaded.size, request.user.username
+                        Document.objects.create(
+                            profile=profile,
+                            file=uploaded,
+                            doc_type=doc_type,
+                            status='pending',
                         )
             
             # Handle additional profile photos (for viewing)
@@ -3449,10 +3535,27 @@ def update_profile(request):
             
             image_url = profile.profile_photo.url if profile.profile_photo else ""
             extra_photos_data = [{'id': doc.id, 'url': doc.file.url} for doc in profile.documents.filter(doc_type='photo')]
+            docs_data = [
+                {
+                    'doc_type': d.doc_type,
+                    'url': d.file.url if d.file else '',
+                    'status': d.status,
+                    'status_display': d.get_status_display(),
+                    'rejection_reason': d.rejection_reason or '',
+                }
+                for d in profile.documents.exclude(doc_type='photo')
+            ]
+            dob_display = (
+                f"{profile.date_of_birth.strftime('%b %d, %Y')} ({profile.age} yrs)"
+                if profile.date_of_birth else "Not specified"
+            )
             return JsonResponse({
                 'success': True,
                 'image_url': image_url,
                 'extra_photos': extra_photos_data,
+                'documents': docs_data,
+                'dob_display': dob_display,
+                'age': profile.age or '',
                 'is_photo_blurred': profile.is_photo_blurred
             })
         except Exception as e:
@@ -3648,17 +3751,251 @@ def ca_matches(request):
 
 
 # ══════════════════════════════════════════════
-# NEW USER DASHBOARD VIEWS (Search & Account)
+# NEW USER DASHBOARD VIEWS (Documents & Deletion Request)
 # ══════════════════════════════════════════════
 
 @login_required
+@onboarding_required
 @require_POST
-def delete_account(request):
-    user = request.user
-    logout(request)
-    # Hard delete (GDPR compliance). This cascades to MatrimonyProfile, documents, etc.
-    user.delete()
-    return redirect('index')
+def upload_identity_document(request):
+    """Allow individual members to upload or replace identity documents from their dashboard."""
+    if getattr(request, 'role', get_user_role(request.user)) != 'user':
+        return JsonResponse({'success': False, 'error': 'Unauthorized'}, status=403)
+
+    profile = get_object_or_404(MatrimonyProfile, user=request.user)
+    doc_type = request.POST.get('doc_type', '').strip()
+    allowed_doc_keys = {
+        'aadhaar', 'pancard', 'voter_id', 'passport',
+        'age_proof', 'education', 'baptism_cert',
+    }
+    if doc_type not in allowed_doc_keys:
+        return JsonResponse({'success': False, 'error': 'Invalid document type.'}, status=400)
+
+    uploaded = request.FILES.get('document_file')
+    if not uploaded:
+        return JsonResponse({'success': False, 'error': 'Please select a file to upload.'}, status=400)
+
+    if uploaded.content_type not in ALLOWED_DOC_TYPES:
+        return JsonResponse({
+            'success': False,
+            'error': 'Invalid file format. Only JPG, PNG, WebP, GIF, and PDF files are allowed.'
+        }, status=400)
+
+    if uploaded.size > MAX_UPLOAD_SIZE_BYTES:
+        return JsonResponse({
+            'success': False,
+            'error': f'File too large. Maximum allowed size is {MAX_UPLOAD_SIZE_MB}MB.'
+        }, status=400)
+
+    doc = Document.objects.filter(profile=profile, doc_type=doc_type).first()
+    if doc:
+        doc.file = uploaded
+        doc.status = 'pending'
+        doc.rejection_reason = ''
+        doc.verified_by = None
+        doc.verified_at = None
+        doc.save()
+        action_label = 're-uploaded'
+    else:
+        doc = Document.objects.create(
+            profile=profile,
+            doc_type=doc_type,
+            file=uploaded,
+            status='pending',
+        )
+        action_label = 'uploaded'
+
+    ActivityLog.log(
+        request,
+        'upload_document',
+        'Document',
+        profile.cm_id,
+        f"Member {profile.cm_id} ({profile.full_name}) {action_label} {doc.get_doc_type_display()}."
+    )
+
+    return JsonResponse({
+        'success': True,
+        'message': f'{doc.get_doc_type_display()} {action_label} successfully! It is now pending review.',
+        'doc': {
+            'id': doc.id,
+            'doc_type': doc.doc_type,
+            'label': doc.get_doc_type_display(),
+            'url': doc.file.url,
+            'status': doc.status,
+            'status_display': doc.get_status_display(),
+            'uploaded_at': doc.uploaded_at.strftime('%d %b %Y, %I:%M %p') if doc.uploaded_at else '',
+        }
+    })
+
+
+@login_required
+@onboarding_required
+@require_POST
+def request_profile_deletion(request):
+    """Submit a profile deletion request for Super Admin review (members cannot self-delete)."""
+    if getattr(request, 'role', get_user_role(request.user)) != 'user':
+        return _redirect_by_role(request.user)
+
+    profile = get_object_or_404(MatrimonyProfile, user=request.user)
+    reason = request.POST.get('reason', '').strip()
+
+    if not reason:
+        messages.error(request, 'Please provide a reason for requesting profile deletion.')
+        return redirect('user_profile')
+
+    if len(reason) < 5:
+        messages.error(request, 'Please provide a clear reason (at least 5 characters) for your deletion request.')
+        return redirect('user_profile')
+
+    existing = DeletionRequest.objects.filter(profile=profile, status='pending').first()
+    if existing:
+        messages.info(request, 'You already have a pending deletion request awaiting Super Admin review.')
+        return redirect('user_profile')
+
+    DeletionRequest.objects.create(
+        profile=profile,
+        profile_cm_id=profile.cm_id,
+        profile_name=profile.full_name,
+        profile_phone=profile.phone,
+        profile_email=profile.email,
+        reason=reason,
+        status='pending',
+    )
+
+    ActivityLog.log(
+        request,
+        'deletion_requested',
+        'DeletionRequest',
+        profile.cm_id,
+        f"Member {profile.cm_id} ({profile.full_name}) requested profile deletion. Reason: {reason[:120]}"
+    )
+
+    messages.success(
+        request,
+        'Your profile deletion request has been submitted and forwarded to the Super Admin for review.'
+    )
+    return redirect('user_profile')
+
+
+# ══════════════════════════════════════════════
+# SUPER ADMIN: PROFILE DELETION REQUESTS
+# ══════════════════════════════════════════════
+
+@super_admin_required
+def sa_deletion_requests(request):
+    """Super Admin reviews member profile deletion requests."""
+    status_filter = request.GET.get('status', 'pending')
+    search_query = request.GET.get('search', '').strip()
+
+    requests_qs = DeletionRequest.objects.select_related('profile', 'reviewed_by').all()
+
+    if status_filter in ['pending', 'approved', 'rejected']:
+        requests_qs = requests_qs.filter(status=status_filter)
+
+    if search_query:
+        requests_qs = requests_qs.filter(
+            Q(profile_name__icontains=search_query) |
+            Q(profile_cm_id__icontains=search_query) |
+            Q(profile_phone__icontains=search_query) |
+            Q(reason__icontains=search_query)
+        )
+
+    paginator = Paginator(requests_qs, 15)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        'requests': page_obj,
+        'page_obj': page_obj,
+        'status_filter': status_filter,
+        'search_query': search_query,
+        'pending_count': DeletionRequest.objects.filter(status='pending').count(),
+        'approved_count': DeletionRequest.objects.filter(status='approved').count(),
+        'rejected_count': DeletionRequest.objects.filter(status='rejected').count(),
+        'total_count': DeletionRequest.objects.count(),
+    }
+    return render(request, 'super_admin/sa-deletion-requests.html', context)
+
+
+@super_admin_required
+@require_POST
+def sa_approve_deletion(request, req_id):
+    """Super Admin approves a deletion request and permanently deletes the member profile."""
+    del_req = get_object_or_404(DeletionRequest, id=req_id)
+
+    if del_req.status != 'pending':
+        messages.warning(request, 'This deletion request has already been processed.')
+        return redirect('sa_deletion_requests')
+
+    admin_notes = request.POST.get('admin_notes', '').strip()
+    profile = del_req.profile
+    cm_id = del_req.profile_cm_id or (profile.cm_id if profile else 'Unknown')
+    name = del_req.profile_name or (profile.full_name if profile else 'Unknown')
+
+    # Update request snapshot and status BEFORE deleting profile
+    del_req.profile_cm_id = cm_id
+    del_req.profile_name = name
+    if profile:
+        del_req.profile_phone = del_req.profile_phone or profile.phone
+        del_req.profile_email = del_req.profile_email or profile.email
+    del_req.status = 'approved'
+    del_req.admin_notes = admin_notes
+    del_req.reviewed_by = request.user
+    del_req.reviewed_at = timezone.now()
+    del_req.profile = None
+    del_req.save()
+
+    if profile:
+        if profile.user:
+            profile.user.delete()
+        else:
+            profile.delete()
+
+    ActivityLog.log(
+        request,
+        'approve_deletion',
+        'MatrimonyProfile',
+        cm_id,
+        f"Super Admin approved deletion request and permanently deleted profile {cm_id} ({name})."
+    )
+
+    messages.success(
+        request,
+        f'Deletion request approved. Profile {name} ({cm_id}) has been permanently deleted.'
+    )
+    return redirect('sa_deletion_requests')
+
+
+@super_admin_required
+@require_POST
+def sa_reject_deletion(request, req_id):
+    """Super Admin rejects a deletion request, keeping the member profile active."""
+    del_req = get_object_or_404(DeletionRequest, id=req_id)
+
+    if del_req.status != 'pending':
+        messages.warning(request, 'This deletion request has already been processed.')
+        return redirect('sa_deletion_requests')
+
+    admin_notes = request.POST.get('admin_notes', '').strip()
+    del_req.status = 'rejected'
+    del_req.admin_notes = admin_notes
+    del_req.reviewed_by = request.user
+    del_req.reviewed_at = timezone.now()
+    del_req.save()
+
+    ActivityLog.log(
+        request,
+        'reject_deletion',
+        'DeletionRequest',
+        del_req.profile_cm_id,
+        f"Super Admin rejected deletion request for {del_req.profile_cm_id} ({del_req.profile_name})."
+    )
+
+    messages.success(
+        request,
+        f'Deletion request for {del_req.profile_name} ({del_req.profile_cm_id}) has been rejected.'
+    )
+    return redirect('sa_deletion_requests')
 
 # ══════════════════════════════════════════════
 # NEW USER ONBOARDING VIEWS

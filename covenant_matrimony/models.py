@@ -953,3 +953,46 @@ class SubscriptionPlan(models.Model):
 
     class Meta:
         ordering = ['sort_order', 'price']
+
+
+# ──────────────────────────────────────────────
+# 16. DELETION REQUEST — Member requests Super Admin
+#     to permanently delete their profile
+# ──────────────────────────────────────────────
+DELETION_REQUEST_STATUS_CHOICES = [
+    ('pending', 'Pending Review'),
+    ('approved', 'Approved (Deleted)'),
+    ('rejected', 'Rejected'),
+]
+
+
+class DeletionRequest(models.Model):
+    profile = models.ForeignKey(
+        MatrimonyProfile, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='deletion_requests'
+    )
+    # Snapshot fields preserved even after the profile is permanently deleted
+    profile_cm_id = models.CharField(max_length=20, blank=True, default='')
+    profile_name = models.CharField(max_length=255, blank=True, default='')
+    profile_phone = models.CharField(max_length=20, blank=True, default='')
+    profile_email = models.EmailField(blank=True, null=True)
+    reason = models.TextField(help_text="Member's reason for requesting profile deletion")
+    status = models.CharField(
+        max_length=20, choices=DELETION_REQUEST_STATUS_CHOICES, default='pending'
+    )
+    admin_notes = models.TextField(
+        blank=True, null=True, help_text="Super Admin review notes"
+    )
+    reviewed_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='reviewed_deletion_requests'
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.profile_cm_id or 'Deleted'} — {self.profile_name} ({self.get_status_display()})"
+
+    class Meta:
+        ordering = ['-created_at']

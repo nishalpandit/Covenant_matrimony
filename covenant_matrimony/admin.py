@@ -3,7 +3,7 @@ from .models import (
     Branch, Church, StaffProfile, MatrimonyProfile, Document,
     Verification, Match, Meeting, ActivityLog, ChurchMember,
     Subscription, PrayerRequest, RegisterLead,
-    SuccessfulMarriage, ContactMessage, PasswordResetOTP,
+    SuccessfulMarriage, ContactMessage, PasswordResetOTP, DeletionRequest,
 )
 
 
@@ -222,4 +222,15 @@ class PasswordResetOTPAdmin(admin.ModelAdmin):
     list_filter = ('is_used',)
     search_fields = ('user__username', 'email')
     readonly_fields = ('user', 'otp', 'email', 'created_at', 'expires_at')
+
+
+# ──────────────────────────────────────────────
+# DELETION REQUEST
+# ──────────────────────────────────────────────
+@admin.register(DeletionRequest)
+class DeletionRequestAdmin(admin.ModelAdmin):
+    list_display = ('profile_cm_id', 'profile_name', 'status', 'reviewed_by', 'created_at', 'reviewed_at')
+    list_filter = ('status',)
+    search_fields = ('profile_cm_id', 'profile_name', 'profile_phone', 'profile_email', 'reason')
+    readonly_fields = ('profile_cm_id', 'profile_name', 'profile_phone', 'profile_email', 'created_at', 'updated_at')
 

@@ -1,0 +1,576 @@
+{% extends 'super_admin/base.html' %}
+{% load static %}
+
+{% block title %}Deletion Requests — Super Admin{% endblock %}
+{% block nav_deletion_requests %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dr-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .dr-stat-card {
+    background: white;
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .dr-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+  }
+  .dr-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .filter-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--border-light);
+    background: white;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+  }
+  .filter-pill:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+  }
+  .filter-pill.active {
+    background: var(--primary-blue, #0f172a);
+    color: white;
+    border-color: var(--primary-blue, #0f172a);
+  }
+  .dr-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .dr-badge-pending { background: #fef3c7; color: #92400e; }
+  .dr-badge-approved { background: #fee2e2; color: #991b1b; }
+  .dr-badge-rejected { background: #e2e8f0; color: #475569; }
+  .dr-reason-cell {
+    max-width: 320px;
+    min-width: 200px;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.45;
+  }
+  .dr-reason-preview {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .dr-view-more-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-top: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #2563eb;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dr-view-more-btn:hover {
+    text-decoration: underline;
+  }
+  .dr-detail-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .dr-detail-meta label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+  .dr-detail-meta div {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    word-break: break-word;
+  }
+  .dr-detail-reason-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #1e293b;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .dr-action-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+  .dr-action-approve { background: #dc2626; color: white; }
+  .dr-action-approve:hover { background: #b91c1c; }
+  .dr-action-reject { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+  .dr-action-reject:hover { background: #e2e8f0; }
+
+  .dr-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 9998;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .dr-modal-backdrop.active { display: flex; }
+  .dr-modal {
+    background: white;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+  .dr-modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dr-modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .dr-modal-body {
+    padding: 20px 22px;
+  }
+  .dr-modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .dr-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13.5px;
+    box-sizing: border-box;
+    resize: vertical;
+  }
+</style>
+{% endblock %}
+
+{% block header_left %}
+<div>
+  <h1 class="header-title">Profile Deletion Requests</h1>
+  <p class="header-subtitle">Review and approve or reject member profile deletion requests</p>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if messages %}
+<div style="margin-bottom: 16px;">
+  {% for message in messages %}
+  <div style="padding: 12px 16px; border-radius: 10px; margin-bottom: 8px; font-size: 13.5px; font-weight: 600; {% if message.tags == 'error' %}background:#fee2e2; color:#991b1b; border:1px solid #fecaca;{% elif message.tags == 'warning' %}background:#fef3c7; color:#92400e; border:1px solid #fde68a;{% else %}background:#d1fae5; color:#065f46; border:1px solid #a7f3d0;{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Summary Cards -->
+<div class="dr-stats-grid">
+  <a href="?status=pending" class="dr-stat-card">
+    <div class="dr-stat-icon" style="background: #fef3c7; color: #d97706;"><i class="fa-solid fa-hourglass-half"></i></div>
+    <div>
+      <div style="font-size: 22px; font-weight: 800; color: #0f172a;">{{ pending_count }}</div>
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">Pending Review</div>
+    </div>
+  </a>
+  <a href="?status=approved" class="dr-stat-card">
+    <div class="dr-stat-icon" style="background: #fee2e2; color: #dc2626;"><i class="fa-solid fa-trash-can"></i></div>
+    <div>
+      <div style="font-size: 22px; font-weight: 800; color: #0f172a;">{{ approved_count }}</div>
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">Approved & Deleted</div>
+    </div>
+  </a>
+  <a href="?status=rejected" class="dr-stat-card">
+    <div class="dr-stat-icon" style="background: #e2e8f0; color: #475569;"><i class="fa-solid fa-ban"></i></div>
+    <div>
+      <div style="font-size: 22px; font-weight: 800; color: #0f172a;">{{ rejected_count }}</div>
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">Rejected</div>
+    </div>
+  </a>
+  <a href="?status=all" class="dr-stat-card">
+    <div class="dr-stat-icon" style="background: #eef2ff; color: #4f46e5;"><i class="fa-solid fa-list"></i></div>
+    <div>
+      <div style="font-size: 22px; font-weight: 800; color: #0f172a;">{{ total_count }}</div>
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">Total Requests</div>
+    </div>
+  </a>
+</div>
+
+<div class="premium-card">
+  <div class="card-header" style="flex-direction: column; align-items: stretch; gap: 14px;">
+    <div class="filter-bar" style="margin-bottom: 0;">
+      <div class="filter-pills">
+        <a href="?status=pending{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-pill {% if status_filter == 'pending' %}active{% endif %}">Pending ({{ pending_count }})</a>
+        <a href="?status=approved{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-pill {% if status_filter == 'approved' %}active{% endif %}">Approved ({{ approved_count }})</a>
+        <a href="?status=rejected{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-pill {% if status_filter == 'rejected' %}active{% endif %}">Rejected ({{ rejected_count }})</a>
+        <a href="?status=all{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-pill {% if status_filter == 'all' %}active{% endif %}">All ({{ total_count }})</a>
+      </div>
+      <form method="GET" style="display: flex; gap: 8px; align-items: center;">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <input type="text" name="search" value="{{ search_query }}" placeholder="Search name, CM-ID, phone, reason..." style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; min-width: 265px;">
+        <button type="submit" class="btn btn-secondary btn-sm"><i class="fa-solid fa-search"></i> Search</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>CM-ID</th>
+          <th>Member</th>
+          <th>Reason for Deletion</th>
+          <th>Requested On</th>
+          <th>Status</th>
+          <th>Reviewed Info</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests %}
+        <tr>
+          <td style="font-family: var(--font-mono); font-size: 12px; font-weight: 700;">{{ req.profile_cm_id|default:'—' }}</td>
+          <td>
+            <div style="font-weight: 700; color: #0f172a; font-size: 13.5px;">{{ req.profile_name|default:'Unknown' }}</div>
+            <div style="font-size: 12px; color: #64748b;">{{ req.profile_phone|default:'' }}</div>
+            {% if req.profile_email %}
+            <div style="font-size: 11.5px; color: #94a3b8;">{{ req.profile_email }}</div>
+            {% endif %}
+          </td>
+          <td class="dr-reason-cell">
+            <div class="dr-reason-preview" id="dr-preview-{{ req.id }}">{{ req.reason }}</div>
+            <div style="display:none;" id="dr-full-reason-{{ req.id }}">{{ req.reason }}</div>
+            <div style="display:none;" id="dr-full-notes-{{ req.id }}">{{ req.admin_notes|default:'' }}</div>
+            <button type="button" class="dr-view-more-btn" id="dr-view-btn-{{ req.id }}"
+              onclick="openDetailModal({{ req.id }}, '{{ req.profile_cm_id|default:'—'|escapejs }}', '{{ req.profile_name|default:'Unknown'|escapejs }}', '{{ req.profile_phone|default:'—'|escapejs }}', '{{ req.profile_email|default:'—'|escapejs }}', '{{ req.created_at|date:"d M Y, h:i A"|escapejs }}', '{{ req.status }}', '{{ req.get_status_display|escapejs }}', '{{ req.reviewed_by.username|default:''|escapejs }}', '{{ req.reviewed_at|date:"d M Y, h:i A"|default:''|escapejs }}')">
+              <i class="fa-solid fa-eye"></i> View full reason
+            </button>
+          </td>
+          <td style="font-size: 12px; color: #475569; white-space: nowrap;">
+            {{ req.created_at|date:"d M Y" }}<br>
+            <span style="color: #94a3b8;">{{ req.created_at|date:"h:i A" }}</span>
+          </td>
+          <td>
+            {% if req.status == 'pending' %}
+              <span class="dr-badge dr-badge-pending"><i class="fa-solid fa-clock"></i> Pending</span>
+            {% elif req.status == 'approved' %}
+              <span class="dr-badge dr-badge-approved"><i class="fa-solid fa-trash-can"></i> Deleted</span>
+            {% else %}
+              <span class="dr-badge dr-badge-rejected"><i class="fa-solid fa-ban"></i> Rejected</span>
+            {% endif %}
+          </td>
+          <td style="font-size: 12px; color: #475569; max-width: 200px;">
+            {% if req.reviewed_at %}
+              <div><strong>{{ req.reviewed_by.username|default:'Admin' }}</strong></div>
+              <div style="color: #94a3b8;">{{ req.reviewed_at|date:"d M Y, h:i A" }}</div>
+              {% if req.admin_notes %}
+              <div style="margin-top: 4px; color: #334155;">{{ req.admin_notes }}</div>
+              {% endif %}
+            {% else %}
+              <span style="color: #94a3b8;">—</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right; white-space: nowrap;">
+            {% if req.status == 'pending' %}
+            <div style="display: inline-flex; gap: 6px;">
+              <button type="button" class="dr-action-btn dr-action-approve" onclick="openApproveModal({{ req.id }}, '{{ req.profile_name|escapejs }}', '{{ req.profile_cm_id|escapejs }}')">
+                <i class="fa-solid fa-check"></i> Approve & Delete
+              </button>
+              <button type="button" class="dr-action-btn dr-action-reject" onclick="openRejectModal({{ req.id }}, '{{ req.profile_name|escapejs }}', '{{ req.profile_cm_id|escapejs }}')">
+                <i class="fa-solid fa-xmark"></i> Reject
+              </button>
+            </div>
+            {% else %}
+            <span style="font-size: 12px; color: #94a3b8;">Processed</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 48px 20px; color: #94a3b8;">
+            <i class="fa-solid fa-inbox" style="font-size: 32px; margin-bottom: 10px; display: block; color: #cbd5e1;"></i>
+            No deletion requests found for this filter.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div style="display: flex; justify-content: center; align-items: center; gap: 8px; padding: 16px; border-top: 1px solid var(--border-light);">
+    {% if page_obj.has_previous %}
+      <a href="?status={{ status_filter }}&search={{ search_query }}&page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">&laquo; Prev</a>
+    {% endif %}
+    <span style="font-size: 12.5px; color: #64748b;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?status={{ status_filter }}&search={{ search_query }}&page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Full Reason / Request Details Modal -->
+<div class="dr-modal-backdrop" id="detailDeletionModal" onclick="if(event.target===this)closeDrModal('detailDeletionModal')">
+  <div class="dr-modal" style="max-width: 580px;">
+    <div class="dr-modal-header">
+      <h3><i class="fa-solid fa-file-lines" style="color: #d97706;"></i> Deletion Request Details</h3>
+      <button type="button" onclick="closeDrModal('detailDeletionModal')" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">&times;</button>
+    </div>
+    <div class="dr-modal-body">
+      <div class="dr-detail-meta">
+        <div>
+          <label>CM-ID</label>
+          <div id="detailCmId" style="font-family: var(--font-mono);">—</div>
+        </div>
+        <div>
+          <label>Status</label>
+          <div id="detailStatus">—</div>
+        </div>
+        <div>
+          <label>Member Name</label>
+          <div id="detailName">—</div>
+        </div>
+        <div>
+          <label>Requested On</label>
+          <div id="detailRequestedAt">—</div>
+        </div>
+        <div>
+          <label>Phone</label>
+          <div id="detailPhone">—</div>
+        </div>
+        <div>
+          <label>Email</label>
+          <div id="detailEmail">—</div>
+        </div>
+      </div>
+
+      <label style="display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Full Reason for Deletion</label>
+      <div class="dr-detail-reason-box" id="detailReasonText"></div>
+
+      <div id="detailReviewedWrap" style="display: none; margin-top: 16px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <div style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Reviewed By</div>
+        <div id="detailReviewedMeta" style="font-size: 13px; color: #0f172a; font-weight: 600;"></div>
+        <div id="detailAdminNotes" style="margin-top: 6px; font-size: 13px; color: #334155; white-space: pre-wrap; word-break: break-word;"></div>
+      </div>
+    </div>
+    <div class="dr-modal-footer">
+      <button type="button" class="dr-action-btn dr-action-reject" onclick="closeDrModal('detailDeletionModal')">Close</button>
+      <div id="detailPendingActions" style="display: none; gap: 8px;">
+        <button type="button" class="dr-action-btn dr-action-reject" id="detailRejectBtn"><i class="fa-solid fa-xmark"></i> Reject</button>
+        <button type="button" class="dr-action-btn dr-action-approve" id="detailApproveBtn"><i class="fa-solid fa-check"></i> Approve & Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Approve & Permanently Delete Modal -->
+<div class="dr-modal-backdrop" id="approveDeletionModal" onclick="if(event.target===this)closeDrModal('approveDeletionModal')">
+  <div class="dr-modal">
+    <div class="dr-modal-header">
+      <h3 style="color: #dc2626;"><i class="fa-solid fa-triangle-exclamation"></i> Approve & Permanently Delete</h3>
+      <button type="button" onclick="closeDrModal('approveDeletionModal')" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">&times;</button>
+    </div>
+    <form method="POST" id="approveDeletionForm">
+      {% csrf_token %}
+      <div class="dr-modal-body">
+        <p style="font-size: 13.5px; color: #334155; line-height: 1.5; margin-top: 0;">
+          Are you sure you want to permanently delete <strong id="approveMemberName"></strong> (<span id="approveMemberCmId" style="font-family: var(--font-mono);"></span>)?
+        </p>
+        <p style="font-size: 12.5px; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px;">
+          This action is irreversible. The member's account, profile, uploaded documents, and matches will be permanently deleted. This deletion request record will remain for audit history.
+        </p>
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin: 14px 0 6px; text-transform: uppercase;">Admin Notes (Optional)</label>
+        <textarea name="admin_notes" class="dr-textarea" rows="3" placeholder="Optional note for internal audit trail..."></textarea>
+      </div>
+      <div class="dr-modal-footer">
+        <button type="button" class="dr-action-btn dr-action-reject" onclick="closeDrModal('approveDeletionModal')">Cancel</button>
+        <button type="submit" class="dr-action-btn dr-action-approve"><i class="fa-solid fa-trash-can"></i> Confirm Permanent Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Reject Request Modal -->
+<div class="dr-modal-backdrop" id="rejectDeletionModal" onclick="if(event.target===this)closeDrModal('rejectDeletionModal')">
+  <div class="dr-modal">
+    <div class="dr-modal-header">
+      <h3><i class="fa-solid fa-ban" style="color: #64748b;"></i> Reject Deletion Request</h3>
+      <button type="button" onclick="closeDrModal('rejectDeletionModal')" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748b;">&times;</button>
+    </div>
+    <form method="POST" id="rejectDeletionForm">
+      {% csrf_token %}
+      <div class="dr-modal-body">
+        <p style="font-size: 13.5px; color: #334155; line-height: 1.5; margin-top: 0;">
+          Reject the deletion request from <strong id="rejectMemberName"></strong> (<span id="rejectMemberCmId" style="font-family: var(--font-mono);"></span>)? Their profile will remain active.
+        </p>
+        <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin: 14px 0 6px; text-transform: uppercase;">Admin Notes (Shown to Member)</label>
+        <textarea name="admin_notes" class="dr-textarea" rows="3" placeholder="Optional reason for rejecting the request..."></textarea>
+      </div>
+      <div class="dr-modal-footer">
+        <button type="button" class="dr-action-btn dr-action-reject" onclick="closeDrModal('rejectDeletionModal')">Cancel</button>
+        <button type="submit" class="dr-action-btn" style="background: #0f172a; color: white;"><i class="fa-solid fa-xmark"></i> Reject Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function openDetailModal(reqId, cmId, name, phone, email, requestedAt, status, statusDisplay, reviewedBy, reviewedAt) {
+    document.getElementById('detailCmId').textContent = cmId;
+    document.getElementById('detailName').textContent = name;
+    document.getElementById('detailPhone').textContent = phone;
+    document.getElementById('detailEmail').textContent = email;
+    document.getElementById('detailRequestedAt').textContent = requestedAt;
+
+    const statusEl = document.getElementById('detailStatus');
+    const badgeCls = status === 'pending' ? 'dr-badge-pending' : (status === 'approved' ? 'dr-badge-approved' : 'dr-badge-rejected');
+    statusEl.innerHTML = `<span class="dr-badge ${badgeCls}">${statusDisplay}</span>`;
+
+    const fullReasonEl = document.getElementById(`dr-full-reason-${reqId}`);
+    document.getElementById('detailReasonText').textContent = fullReasonEl ? fullReasonEl.textContent : '';
+
+    const fullNotesEl = document.getElementById(`dr-full-notes-${reqId}`);
+    const notesText = fullNotesEl ? fullNotesEl.textContent.trim() : '';
+    const reviewedWrap = document.getElementById('detailReviewedWrap');
+    if (reviewedAt) {
+      reviewedWrap.style.display = 'block';
+      document.getElementById('detailReviewedMeta').textContent = `${reviewedBy || 'Admin'} — ${reviewedAt}`;
+      const notesEl = document.getElementById('detailAdminNotes');
+      notesEl.textContent = notesText ? `Notes: ${notesText}` : '';
+      notesEl.style.display = notesText ? 'block' : 'none';
+    } else {
+      reviewedWrap.style.display = 'none';
+    }
+
+    const pendingActions = document.getElementById('detailPendingActions');
+    if (status === 'pending') {
+      pendingActions.style.display = 'inline-flex';
+      document.getElementById('detailApproveBtn').onclick = function() {
+        closeDrModal('detailDeletionModal');
+        openApproveModal(reqId, name, cmId);
+      };
+      document.getElementById('detailRejectBtn').onclick = function() {
+        closeDrModal('detailDeletionModal');
+        openRejectModal(reqId, name, cmId);
+      };
+    } else {
+      pendingActions.style.display = 'none';
+    }
+
+    document.getElementById('detailDeletionModal').classList.add('active');
+  }
+
+  function openApproveModal(reqId, name, cmId) {
+    document.getElementById('approveMemberName').textContent = name;
+    document.getElementById('approveMemberCmId').textContent = cmId;
+    document.getElementById('approveDeletionForm').action = `/super-admin/deletion-requests/${reqId}/approve/`;
+    document.getElementById('approveDeletionModal').classList.add('active');
+  }
+  function openRejectModal(reqId, name, cmId) {
+    document.getElementById('rejectMemberName').textContent = name;
+    document.getElementById('rejectMemberCmId').textContent = cmId;
+    document.getElementById('rejectDeletionForm').action = `/super-admin/deletion-requests/${reqId}/reject/`;
+    document.getElementById('rejectDeletionModal').classList.add('active');
+  }
+  function closeDrModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  // Only show "View full reason" button when text is actually truncated (> 2 lines)
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.dr-reason-preview').forEach(function(el) {
+      const btnId = el.id.replace('dr-preview-', 'dr-view-btn-');
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (el.scrollHeight <= el.clientHeight + 2 && el.textContent.trim().length < 100) {
+        btn.style.display = 'none';
+      }
+    });
+  });
+</script>
+{% endblock %}

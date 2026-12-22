@@ -272,57 +272,69 @@ function buildCard(p, context) {
     const tagHTML = p.badge === 'new'
         ? '<div class="profile-tag tag-new">New</div>'
         : p.badge === 'premium'
-            ? '<div class="profile-tag tag-premium"><i class="fas fa-crown" style="margin-right:3px"></i> Premium</div>'
-            : '<div class="profile-tag tag-verified"><i class="fas fa-check" style="margin-right:3px"></i> Verified</div>';
+            ? '<div class="profile-tag tag-premium"><i class="fas fa-crown" style="margin-right:4px"></i> Premium</div>'
+            : '<div class="profile-tag tag-verified"><i class="fas fa-check" style="margin-right:4px"></i> Verified</div>';
 
     const contactHTML = matched
         ? `<div class="profile-card-contact"><i class="fas fa-church"></i><span class="contact-visible">Contact details hidden — Meetings coordinated by Pastor</span></div>`
         : `<div class="profile-card-contact"><i class="fas fa-lock"></i><span class="contact-hidden">Contact details hidden — Coordinated by Pastor on Match</span></div>`;
 
+    const displayId = p.memberId || `CM-${100000 + p.id}`;
+    const locationParts = [p.city, p.state].filter(Boolean).join(', ') || 'Location not specified';
+    const photoBadgeText = p.photos > 0 ? `1/${p.photos} Photo${p.photos > 1 ? 's' : ''}` : 'No Photos';
+    const ageText = p.age ? `${p.age} yrs` : '';
+    const heightText = p.height || '';
+
     let actionsHTML = '';
-    const viewDetailBtn = `<a href="/dashboard/matches/profile/${p.id}/" class="pca-btn" style="flex:1;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:var(--blue-50);color:var(--blue-600);border:1px solid var(--blue-200);"><i class="fas fa-user"></i> View Profile</a>`;
+    const viewDetailBtn = `<a href="/dashboard/matches/profile/${p.id}/" class="pca-btn pca-view"><i class="far fa-user"></i> View Profile</a>`;
 
     if (context === 'proposal') {
         actionsHTML = `
+            <button class="pca-btn pca-connect" onclick="acceptMatch(${p.matchData.match_id})"><i class="fas fa-check"></i> Accept Match</button>
             ${viewDetailBtn}
-            <button class="pca-btn pca-accept" onclick="acceptMatch(${p.matchData.match_id})" style="flex:1"><i class="fas fa-check"></i> Accept Match</button>
-            <button class="pca-btn pca-decline" onclick="declineMatch(${p.matchData.match_id})" style="flex:1"><i class="fas fa-times"></i> Decline</button>
+            <button class="pca-btn pca-decline" onclick="declineMatch(${p.matchData.match_id})"><i class="fas fa-times"></i> Decline</button>
         `;
     } else if (context === 'pending') {
         actionsHTML = `
+            <div class="pca-status-pill pca-status-pending"><i class="far fa-clock"></i> Waiting for ${p.name.split(' ')[0]}</div>
             ${viewDetailBtn}
-            <div style="flex:1.5;text-align:center;color:var(--gray-500);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;"><i class="fas fa-clock" style="margin-right:5px;"></i> Waiting for ${p.name.split(' ')[0]}</div>
         `;
     } else if (context === 'mutual') {
         actionsHTML = `
+            <div class="pca-status-pill pca-status-mutual"><i class="fas fa-check-circle"></i> Mutual Match</div>
             ${viewDetailBtn}
-            <div style="flex:1.5;text-align:center;color:var(--gold-600);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;"><i class="fas fa-check-circle" style="margin-right:5px;"></i> Mutual Match</div>
         `;
     } else if (context === 'inbox') {
         actionsHTML = `
-            <button class="pca-btn pca-accept" onclick="acceptInterest(${p.id})"><i class="fas fa-check"></i> Accept</button>
+            <button class="pca-btn pca-connect" onclick="acceptInterest(${p.id})"><i class="fas fa-check"></i> Accept</button>
+            ${viewDetailBtn}
             <button class="pca-btn pca-decline" onclick="declineInterest(${p.id})"><i class="fas fa-times"></i> Decline</button>
         `;
     } else if (context === 'matched') {
         actionsHTML = `
             <button class="pca-btn pca-connect matched"><i class="fas fa-check-double"></i> Matched</button>
+            ${viewDetailBtn}
         `;
     } else if (context === 'sent') {
         actionsHTML = `
-            <button class="pca-btn pca-connect sent"><i class="fas fa-clock"></i> Awaiting Response</button>
+            <button class="pca-btn pca-connect sent"><i class="far fa-clock"></i> Awaiting Response</button>
+            ${viewDetailBtn}
         `;
     } else {
         if (matched) {
             actionsHTML = `
                 <button class="pca-btn pca-connect matched"><i class="fas fa-check-double"></i> Matched</button>
+                ${viewDetailBtn}
             `;
         } else if (sent) {
             actionsHTML = `
-                <button class="pca-btn pca-connect sent"><i class="fas fa-clock"></i> Awaiting Response</button>
+                <button class="pca-btn pca-connect sent"><i class="far fa-clock"></i> Awaiting Response</button>
+                ${viewDetailBtn}
             `;
         } else {
             actionsHTML = `
-                <button class="pca-btn pca-connect" onclick="sendInterest(${p.id})"><i class="fas fa-paper-plane"></i> Connect Now</button>
+                <button class="pca-btn pca-connect" onclick="sendInterest(${p.id})"><i class="far fa-paper-plane"></i> Send Interest</button>
+                ${viewDetailBtn}
             `;
         }
     }
@@ -334,46 +346,70 @@ function buildCard(p, context) {
             <div class="photo-protection-shield"></div>
             <div class="blur-lock-overlay ${overlayCls}"><i class="fas fa-lock"></i></div>
             ${tagHTML}
-            <div class="photo-count"><i class="fas fa-camera"></i> ${p.photos} Photos</div>
+            <div class="photo-count"><i class="far fa-image"></i> ${photoBadgeText}</div>
         </div>
         <div class="profile-card-body">
             <div class="profile-card-top">
-                <div>
-                    <span class="profile-card-name">${p.name}${p.verified ? '<i class="fas fa-circle-check vi"></i>' : ''}</span>
-                    <p class="profile-card-id">CM-${100000 + p.id}</p>
+                <div class="profile-card-identity">
+                    <div class="profile-card-name-row">
+                        <span class="profile-card-name">${p.name}</span>${p.verified ? '<i class="fas fa-certificate vi-badge" title="Verified"></i>' : ''}
+                    </div>
+                    <p class="profile-card-id">${displayId}</p>
+                    <p class="profile-card-meta"><i class="fas fa-location-dot"></i> ${locationParts}</p>
                 </div>
-                <span class="profile-card-meta" style="text-align:right">${p.age} yrs<br>${p.height}</span>
+                <div class="profile-card-age-col">
+                    ${ageText ? `<span class="profile-card-age">${ageText}</span>` : ''}
+                    ${heightText ? `<span class="profile-card-height">${heightText}</span>` : ''}
+                </div>
             </div>
-            <p class="profile-card-meta"><i class="fas fa-map-marker-alt" style="color:var(--blue-500);margin-right:4px"></i> ${p.city}, ${p.state}</p>
+            <div class="profile-card-divider"></div>
             <div class="profile-card-details">
                 <div class="pcd-item">
-                    <span class="pcd-label"><i class="fas fa-cross"></i> Denomination</span>
-                    <span class="pcd-value">${p.denomination}</span>
+                    <span class="pcd-icon"><i class="fas fa-cross"></i></span>
+                    <div class="pcd-text">
+                        <span class="pcd-label">Denomination</span>
+                        <span class="pcd-value">${p.denomination || 'Not specified'}</span>
+                    </div>
                 </div>
                 <div class="pcd-item">
-                    <span class="pcd-label"><i class="fas fa-graduation-cap"></i> Education</span>
-                    <span class="pcd-value">${p.education}</span>
+                    <span class="pcd-icon"><i class="fas fa-graduation-cap"></i></span>
+                    <div class="pcd-text">
+                        <span class="pcd-label">Education</span>
+                        <span class="pcd-value">${p.education || 'Not specified'}</span>
+                    </div>
                 </div>
                 <div class="pcd-item">
-                    <span class="pcd-label"><i class="fas fa-briefcase"></i> Profession</span>
-                    <span class="pcd-value">${p.profession}</span>
+                    <span class="pcd-icon"><i class="fas fa-briefcase"></i></span>
+                    <div class="pcd-text">
+                        <span class="pcd-label">Profession</span>
+                        <span class="pcd-value">${p.profession || 'Not specified'}</span>
+                    </div>
                 </div>
                 <div class="pcd-item">
-                    <span class="pcd-label"><i class="fas fa-coins"></i> Income</span>
-                    <span class="pcd-value">${p.income}</span>
+                    <span class="pcd-icon"><i class="fas fa-coins"></i></span>
+                    <div class="pcd-text">
+                        <span class="pcd-label">Income</span>
+                        <span class="pcd-value">${p.income || 'Not specified'}</span>
+                    </div>
                 </div>
                 <div class="pcd-item">
-                    <span class="pcd-label"><i class="fas fa-church"></i> Parish</span>
-                    <span class="pcd-value">${p.parish}</span>
+                    <span class="pcd-icon"><i class="fas fa-church"></i></span>
+                    <div class="pcd-text">
+                        <span class="pcd-label">Parish</span>
+                        <span class="pcd-value">${p.parish || 'Not specified'}</span>
+                    </div>
                 </div>
                 <div class="pcd-item">
-                    <span class="pcd-label"><i class="fas fa-language"></i> Language</span>
-                    <span class="pcd-value">${p.motherTongue}</span>
+                    <span class="pcd-icon"><i class="far fa-comment-dots"></i></span>
+                    <div class="pcd-text">
+                        <span class="pcd-label">Language</span>
+                        <span class="pcd-value">${p.motherTongue || 'Not specified'}</span>
+                    </div>
                 </div>
             </div>
             <div class="profile-card-about-box">
                 <h4 class="about-title">About</h4>
-                <p class="profile-card-about">${p.about}</p>
+                <p class="profile-card-about">${p.about || 'No description added yet.'}</p>
             </div>
             ${contactHTML}
             <div class="profile-card-actions">${actionsHTML}</div>

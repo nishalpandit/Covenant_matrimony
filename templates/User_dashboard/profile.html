@@ -38,9 +38,124 @@
         margin-bottom: 8px;
     }
 
+    .doc-upload-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-top: 8px;
+    }
+
+    .doc-card {
+        border: 1px solid var(--gray-200);
+        border-radius: 10px;
+        padding: 16px;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .doc-card:hover {
+        border-color: var(--gold-500);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .doc-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .doc-card-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-800);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .doc-card-title i {
+        color: var(--gold-500);
+    }
+
+    .doc-card-hint {
+        font-size: 12px;
+        color: var(--gray-500);
+        margin-top: 2px;
+    }
+
+    .doc-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .doc-status-missing { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+    .doc-status-pending { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .doc-status-approved { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .doc-status-rejected { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .doc-card-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+    }
+
+    .doc-upload-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--blue-500);
+        background: var(--white);
+        color: var(--blue-600);
+        transition: all 0.2s;
+    }
+
+    .doc-upload-btn:hover {
+        background: var(--blue-600);
+        color: var(--white);
+    }
+
+    .doc-view-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--blue-600);
+        text-decoration: none;
+        padding: 7px 10px;
+        border-radius: 6px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+    }
+
+    .doc-view-link:hover {
+        background: #dbeafe;
+    }
+
     @media (max-width: 768px) {
         .pdc-item-full {
             grid-column: span 1 !important;
+        }
+        .doc-upload-grid {
+            grid-template-columns: 1fr;
         }
     }
 </style>
@@ -63,7 +178,7 @@
 
 <!-- Profile Header Details -->
 <div class="profile-page-header">
-    <div class="profile-page-avatar" id="profilePageAvatar">U</div>
+    <div class="profile-page-avatar" id="profilePageAvatar" style="position:relative; overflow:hidden;" oncontextmenu="return false;" ondragstart="return false;">U</div>
     <div class="profile-page-info">
         <h2 id="profilePageName">{{ profile.full_name }}</h2>
         <p id="profilePageTagline">{{ profile.profession|default:'Matrimony Member' }} | {{ profile.work_location|default:profile.branch_city }}</p>
@@ -760,22 +875,13 @@
             <div id="c-edit-income" style="display: none;"><input type="text" id="i-income" class="profile-input"></div>
         </div>
         <div class="pdc-item">
-            <label>State</label>
-            <div id="c-view-state"><p id="v-state">{{ profile.branch_state|default:'Not specified' }}</p></div>
-            <div id="c-edit-state" style="display: none;">
-                <select id="i-state" class="profile-select" data-original="{{ profile.branch_state|default:'' }}">
-                    <option value="">Select State</option>
-                </select>
-            </div>
+            <label>Work Location / City</label>
+            <div id="c-view-workLocation"><p id="v-workLocation">{{ profile.work_location|default:profile.branch_city|default:'Not specified' }}</p></div>
+            <div id="c-edit-workLocation" style="display: none;"><input type="text" id="i-workLocation" class="profile-input" placeholder="e.g. Kochi, Bengaluru"></div>
         </div>
         <div class="pdc-item">
-            <label>City</label>
-            <div id="c-view-city"><p id="v-city">{{ profile.work_location|default:profile.branch_city|default:'Not specified' }}</p></div>
-            <div id="c-edit-city" style="display: none;">
-                <select id="i-city" class="profile-select" data-original="{{ profile.work_location|default:profile.branch_city|default:'' }}">
-                    <option value="">Select City</option>
-                </select>
-            </div>
+            <label>Assigned Branch Region</label>
+            <div id="c-view-branchState"><p id="v-branchState">{{ profile.branch_state|default:'Not assigned' }}</p></div>
         </div>
     </div>
 </div>
@@ -798,60 +904,139 @@
 </div>
 
 <!-- Card 5: Identity Documents -->
-<div class="profile-details-card">
-    <div class="pdc-title"><i class="fas fa-file-alt"></i> Identity Documents</div>
-    <div class="pdc-grid">
-        <div class="pdc-item">
-            <label>Aadhaar / ID Proof</label>
-            <div id="c-view-doc_aadhaar"><p id="v-doc_aadhaar">{% for doc in profile.documents.all %}{% if doc.doc_type == 'aadhaar' %}<a href="{{ doc.file.url }}" target="_blank" style="color:var(--blue-600);text-decoration:underline;"><i class="fas fa-external-link-alt"></i> View Uploaded</a>{% endif %}{% endfor %}</p></div>
-            <div id="c-edit-doc_aadhaar" style="display: none;"><input type="file" id="i-doc_aadhaar" class="profile-input" accept="image/*,application/pdf"></div>
+<div class="profile-details-card" id="cardIdentityDocuments">
+    <div class="pdc-title" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <span><i class="fas fa-file-alt"></i> Identity Documents</span>
+        <span style="font-size: 12px; font-weight: 500; color: var(--gray-500);">Accepted: JPG, PNG, WebP, GIF, PDF (Max 5MB)</span>
+    </div>
+    <p style="font-size: 13px; color: var(--gray-600); margin-bottom: 14px; line-height: 1.5;">
+        Upload or update your identity verification documents below. If you skipped uploading documents during registration, you can submit them here anytime.
+    </p>
+    <div class="doc-upload-grid">
+        {% for item in identity_docs %}
+        <div class="doc-card" id="doc-card-{{ item.doc_type }}">
+            <div class="doc-card-header">
+                <div>
+                    <div class="doc-card-title">
+                        <i class="fas {{ item.icon }}"></i>
+                        <span>{{ item.label }}</span>
+                    </div>
+                    <div class="doc-card-hint">{{ item.hint }}</div>
+                </div>
+                <span id="doc-badge-{{ item.doc_type }}" class="doc-status-badge {% if not item.doc %}doc-status-missing{% elif item.doc.status == 'approved' %}doc-status-approved{% elif item.doc.status == 'rejected' or item.doc.status == 'reupload' %}doc-status-rejected{% else %}doc-status-pending{% endif %}">
+                    {% if not item.doc %}
+                        <i class="fas fa-upload"></i> Not Uploaded
+                    {% elif item.doc.status == 'approved' %}
+                        <i class="fas fa-check-circle"></i> Approved
+                    {% elif item.doc.status == 'rejected' %}
+                        <i class="fas fa-times-circle"></i> Rejected
+                    {% elif item.doc.status == 'reupload' %}
+                        <i class="fas fa-redo"></i> Re-upload Requested
+                    {% else %}
+                        <i class="fas fa-clock"></i> Pending Review
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if item.doc and item.doc.rejection_reason %}
+            <div id="doc-reason-{{ item.doc_type }}" style="font-size: 12px; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; padding: 6px 10px; border-radius: 6px;">
+                <strong>Admin Note:</strong> {{ item.doc.rejection_reason }}
+            </div>
+            {% else %}
+            <div id="doc-reason-{{ item.doc_type }}" style="display: none;"></div>
+            {% endif %}
+
+            <div class="doc-card-actions">
+                <div id="doc-view-wrap-{{ item.doc_type }}">
+                    {% if item.doc and item.doc.file %}
+                    <a href="{{ item.doc.file.url }}" target="_blank" class="doc-view-link">
+                        <i class="fas fa-external-link-alt"></i> View Document
+                    </a>
+                    {% endif %}
+                </div>
+                <label class="doc-upload-btn" for="doc-input-{{ item.doc_type }}" id="doc-btn-label-{{ item.doc_type }}">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>{% if item.doc %}Replace Document{% else %}Upload Document{% endif %}</span>
+                </label>
+                <input type="file"
+                       id="doc-input-{{ item.doc_type }}"
+                       accept="image/*,application/pdf"
+                       style="display: none;"
+                       onchange="uploadIdentityDocument('{{ item.doc_type }}', this)">
+            </div>
+            <div id="doc-progress-{{ item.doc_type }}" style="display: none; font-size: 12px; color: var(--blue-600); font-weight: 500;">
+                <i class="fas fa-spinner fa-spin"></i> Uploading document...
+            </div>
         </div>
-        <div class="pdc-item">
-            <label>Passport</label>
-            <div id="c-view-doc_passport"><p id="v-doc_passport">{% for doc in profile.documents.all %}{% if doc.doc_type == 'passport' %}<a href="{{ doc.file.url }}" target="_blank" style="color:var(--blue-600);text-decoration:underline;"><i class="fas fa-external-link-alt"></i> View Uploaded</a>{% endif %}{% endfor %}</p></div>
-            <div id="c-edit-doc_passport" style="display: none;"><input type="file" id="i-doc_passport" class="profile-input" accept="image/*,application/pdf"></div>
-        </div>
-        <div class="pdc-item">
-            <label>Church / Baptism Certificate</label>
-            <div id="c-view-doc_church"><p id="v-doc_church">{% for doc in profile.documents.all %}{% if doc.doc_type == 'baptism_cert' %}<a href="{{ doc.file.url }}" target="_blank" style="color:var(--blue-600);text-decoration:underline;"><i class="fas fa-external-link-alt"></i> View Uploaded</a>{% endif %}{% endfor %}</p></div>
-            <div id="c-edit-doc_church" style="display: none;"><input type="file" id="i-doc_church" class="profile-input" accept="image/*,application/pdf"></div>
-        </div>
+        {% endfor %}
     </div>
 </div>
 
-<!-- Card 6: Danger Zone -->
-<div class="profile-details-card" style="border: 1px solid var(--red-500); background: #fef2f2;">
-    <div class="pdc-title" style="color: var(--red-600); border-bottom-color: var(--red-200);"><i class="fas fa-exclamation-triangle"></i> Danger Zone</div>
-    <div class="pdc-grid" style="margin-top: 15px;">
-        <div class="pdc-item pdc-item-full" style="grid-column: span 2;">
-            <h4 style="color: var(--gray-800); font-weight: 600; margin-bottom: 8px;">Delete Account</h4>
-            <p style="color: var(--gray-600); font-size: 13.5px; margin-bottom: 15px; line-height: 1.5;">
-                Permanently delete your account and all associated data. This action is irreversible. All your messages, matches, and profile details will be immediately wiped from our servers in compliance with GDPR.
-            </p>
-            <button class="pca-btn pca-decline" onclick="confirmDeleteAccount()" style="padding: 10px 20px; display: inline-flex; align-items: center; gap: 8px; width: max-content;">
-                <i class="fas fa-trash-alt"></i> Delete My Account
-            </button>
-        </div>
+<!-- Card 6: Request for Profile Deletion -->
+<div class="profile-details-card" style="border-left: 4px solid #f59e0b;">
+    <div class="pdc-title" style="color: var(--gray-800); border-bottom-color: #fde68a;">
+        <i class="fas fa-user-times" style="color: #d97706;"></i> Request for Profile Deletion
     </div>
-</div>
-
-<!-- Delete Account Modal -->
-<div id="deleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-    <div style="background: white; padding: 24px; border-radius: 8px; max-width: 400px; width: 90%; text-align: center;">
-        <i class="fas fa-exclamation-circle" style="font-size: 48px; color: var(--red-500); margin-bottom: 16px;"></i>
-        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">Are you absolutely sure?</h3>
-        <p style="font-size: 14px; color: var(--gray-600); margin-bottom: 20px;">
-            This action cannot be undone. This will permanently delete your profile, messages, photos, and all associated data. 
-            <br><br>Please type <strong>DELETE</strong> to confirm.
+    <div style="margin-top: 10px;">
+        <p style="color: var(--gray-600); font-size: 13.5px; margin-bottom: 14px; line-height: 1.6;">
+            For security and record integrity, individual members cannot delete their profile directly. If you wish to remove your profile, please submit a deletion request with your reason. Our Super Admin team will review your request and permanently delete your profile upon approval.
         </p>
-        <input type="text" id="deleteConfirmInput" class="profile-input" placeholder="Type DELETE" onkeyup="checkDeleteInput()" style="margin-bottom: 20px; text-align: center;">
-        <div style="display: flex; gap: 12px; justify-content: center;">
-            <button class="pca-btn" onclick="document.getElementById('deleteModal').style.display = 'none'" style="background: var(--gray-200); color: var(--gray-800);">Cancel</button>
-            <form method="POST" action="{% url 'delete_account' %}">
-                {% csrf_token %}
-                <button type="submit" id="deleteConfirmBtn" class="pca-btn pca-decline" disabled style="opacity: 0.5; cursor: not-allowed;">Confirm Delete</button>
-            </form>
+
+        {% if pending_deletion_request %}
+        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px 16px;">
+            <div style="display: flex; align-items: center; gap: 8px; color: #92400e; font-weight: 700; font-size: 14px; margin-bottom: 6px;">
+                <i class="fas fa-hourglass-half"></i> Deletion Request Pending Review
+            </div>
+            <p style="margin: 0 0 6px; font-size: 13px; color: #78350f;">
+                <strong>Submitted on:</strong> {{ pending_deletion_request.created_at|date:"M d, Y h:i A" }}
+            </p>
+            <p style="margin: 0; font-size: 13px; color: #78350f; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; max-height: 180px; overflow-y: auto;">
+                <strong>Reason:</strong> {{ pending_deletion_request.reason }}
+            </p>
         </div>
+        {% else %}
+            {% if latest_deletion_request and latest_deletion_request.status == 'rejected' %}
+            <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px;">
+                <div style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 4px;">
+                    <i class="fas fa-info-circle"></i> Previous Request Rejected ({{ latest_deletion_request.reviewed_at|date:"M d, Y" }})
+                </div>
+                {% if latest_deletion_request.admin_notes %}
+                <p style="margin: 0; font-size: 12.5px; color: #7f1d1d;"><strong>Admin Notes:</strong> {{ latest_deletion_request.admin_notes }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+            <button type="button" class="pca-btn" onclick="openDeletionRequestModal()" style="padding: 10px 20px; display: inline-flex; align-items: center; gap: 8px; width: max-content; background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                <i class="fas fa-paper-plane"></i> Request for Profile Deletion
+            </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Request Profile Deletion Modal -->
+<div id="deletionRequestModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.55); z-index: 1000; align-items: center; justify-content: center; padding: 16px;" onclick="if(event.target===this)closeDeletionRequestModal()">
+    <div style="background: white; padding: 26px; border-radius: 12px; max-width: 480px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h3 style="font-size: 18px; font-weight: 700; color: var(--gray-800); margin: 0;">
+                <i class="fas fa-user-times" style="color: #d97706; margin-right: 6px;"></i> Request for Profile Deletion
+            </h3>
+            <button type="button" onclick="closeDeletionRequestModal()" style="background: none; border: none; font-size: 20px; color: var(--gray-500); cursor: pointer;">&times;</button>
+        </div>
+        <p style="font-size: 13.5px; color: var(--gray-600); margin-bottom: 16px; line-height: 1.5;">
+            Your request will be sent to the Super Admin for review. Only the Super Admin can approve and permanently delete your profile.
+        </p>
+        <form method="POST" action="{% url 'request_profile_deletion' %}" id="deletionRequestForm">
+            {% csrf_token %}
+            <label for="deletionReasonInput" style="display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px;">
+                Reason for requesting deletion <span style="color: #dc2626;">*</span>
+            </label>
+            <textarea id="deletionReasonInput" name="reason" class="profile-textarea" rows="4" required minlength="5" placeholder="Please share why you would like your profile to be deleted (e.g., marriage fixed, taking a break, etc.)..." style="margin-bottom: 18px;"></textarea>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="pca-btn" onclick="closeDeletionRequestModal()" style="background: var(--gray-200); color: var(--gray-800); padding: 9px 18px;">Cancel</button>
+                <button type="submit" class="pca-btn" style="background: #d97706; color: white; border: none; padding: 9px 18px; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fas fa-paper-plane"></i> Submit Request
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}
@@ -907,12 +1092,25 @@
             'fullName', 'height', 'weight', 'complexion', 'maritalStatus', 'foodPreference', 'motherTongue', 'gender', 'about',
             'denomination', 'parish', 'education', 'additionalQualifications', 'willingnessToRelocate', 'profession', 'jobTitle', 'company', 'nationality', 'languagesKnown', 'isBaptized',
             'salvationExperience', 'churchNameAddress', 'pastorDetails', 'churchMembershipStatus', 'churchAttendanceFrequency', 'ministryInvolvement', 'willingPremaritalTraining',
-            'income', 'city', 'state', 'email', 'phone', 'employmentStatus',
+            'income', 'workLocation', 'city', 'state', 'email', 'phone', 'employmentStatus',
             'physicalDisability', 'currentAddress', 'permanentAddress', 'hobbiesInterests', 'familyValues',
             'fatherName', 'fatherOccupation', 'motherName', 'motherOccupation', 'hasSiblings', 'brothersMarried', 'brothersUnmarried', 'sistersMarried', 'sistersUnmarried', 'siblingDetails', 
             'familyBackground', 'nativePlace', 'familyCurrentAddress',
             'partnerPreferences', 'prefState', 'prefCity', 'prefAgeMin', 'prefAgeMax', 'prefHeightMin', 'prefHeightMax', 'prefMaritalStatus', 'prefEmploymentStatus', 'prefDenomination', 'prefMotherTongue'
         ];
+
+        const vDob = document.getElementById('v-dob');
+        if (vDob && user.dobDisplay) {
+            vDob.textContent = user.dobDisplay;
+        }
+        const iDob = document.getElementById('i-dob');
+        if (iDob && user.dob) {
+            iDob.value = user.dob;
+        }
+        const vBranchState = document.getElementById('v-branchState');
+        if (vBranchState) {
+            vBranchState.textContent = user.branchState || 'Not assigned';
+        }
 
         fields.forEach(field => {
             const viewEl = document.getElementById(`v-${field}`);
@@ -1012,7 +1210,7 @@
             'fullName', 'dob', 'height', 'weight', 'complexion', 'maritalStatus', 'foodPreference', 'motherTongue', 'gender', 'about',
             'denomination', 'parish', 'education', 'additionalQualifications', 'willingnessToRelocate', 'profession', 'jobTitle', 'company', 'nationality', 'languagesKnown', 'isBaptized',
             'salvationExperience', 'churchNameAddress', 'pastorDetails', 'churchMembershipStatus', 'churchAttendanceFrequency', 'ministryInvolvement', 'willingPremaritalTraining',
-            'income', 'city', 'state', 'email', 'phone', 'photo', 'isPhotoBlurred', 'employmentStatus',
+            'income', 'workLocation', 'city', 'state', 'email', 'phone', 'photo', 'isPhotoBlurred', 'employmentStatus',
             'physicalDisability', 'currentAddress', 'permanentAddress', 'hobbiesInterests', 'familyValues',
             'fatherName', 'fatherOccupation', 'motherName', 'motherOccupation', 'hasSiblings', 'brothersMarried', 'brothersUnmarried', 'sistersMarried', 'sistersUnmarried', 'siblingDetails', 
             'familyBackground', 'nativePlace', 'familyCurrentAddress',
@@ -1042,7 +1240,7 @@
             'fullName', 'dob', 'height', 'weight', 'complexion', 'maritalStatus', 'foodPreference', 'motherTongue', 'gender', 'about',
             'denomination', 'parish', 'education', 'additionalQualifications', 'willingnessToRelocate', 'profession', 'jobTitle', 'company', 'nationality', 'languagesKnown', 'isBaptized',
             'salvationExperience', 'churchNameAddress', 'pastorDetails', 'churchMembershipStatus', 'churchAttendanceFrequency', 'ministryInvolvement', 'willingPremaritalTraining',
-            'income', 'city', 'state', 'email', 'employmentStatus', 'isPhotoBlurred',
+            'income', 'workLocation', 'city', 'state', 'email', 'employmentStatus', 'isPhotoBlurred',
             'physicalDisability', 'currentAddress', 'permanentAddress', 'hobbiesInterests', 'familyValues',
             'fatherName', 'fatherOccupation', 'motherName', 'motherOccupation', 'hasSiblings', 'brothersMarried', 'brothersUnmarried', 'sistersMarried', 'sistersUnmarried', 'siblingDetails', 
             'familyBackground', 'nativePlace', 'familyCurrentAddress',
@@ -1059,17 +1257,6 @@
                 formData.append(field, val);
             }
         }
-
-        // Add documents if selected
-        const docs = ['doc_aadhaar', 'doc_passport', 'doc_church'];
-        docs.forEach(doc => {
-            const inputEl = document.getElementById(`i-${doc}`);
-            if (inputEl && inputEl.files && inputEl.files.length > 0) {
-                // map doc_church to doc_church_certificate for the backend
-                const formKey = doc === 'doc_church' ? 'doc_church_certificate' : doc;
-                formData.append(formKey, inputEl.files[0]);
-            }
-        });
 
         // Add file if selected
         const photoInput = document.getElementById('i-photo');
@@ -1120,6 +1307,13 @@
                     updatedUser.isPhotoBlurred = data.is_photo_blurred;
                 }
 
+                if (data.dob_display) {
+                    updatedUser.dobDisplay = data.dob_display;
+                }
+                if (data.age !== undefined) {
+                    updatedUser.age = data.age;
+                }
+
                 // Clear the extra photos input on success
                 const extraPhotosInput = document.getElementById('i-extra-photos');
                 if (extraPhotosInput) extraPhotosInput.value = '';
@@ -1150,25 +1344,85 @@
         });
     }
 
-    function confirmDeleteAccount() {
-        const modal = document.getElementById('deleteModal');
-        modal.style.display = 'flex';
-        document.getElementById('deleteConfirmInput').value = '';
-        checkDeleteInput(); // Disable button initially
+    function uploadIdentityDocument(docType, inputEl) {
+        if (!inputEl || !inputEl.files || !inputEl.files.length) return;
+        const file = inputEl.files[0];
+
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+        if (file.type && !allowedTypes.includes(file.type)) {
+            showToast('Invalid file type. Please upload JPG, PNG, WebP, GIF, or PDF.', 'fa-exclamation-triangle');
+            inputEl.value = '';
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('File too large. Maximum allowed size is 5MB.', 'fa-exclamation-triangle');
+            inputEl.value = '';
+            return;
+        }
+
+        const progressEl = document.getElementById(`doc-progress-${docType}`);
+        const badgeEl = document.getElementById(`doc-badge-${docType}`);
+        const viewWrapEl = document.getElementById(`doc-view-wrap-${docType}`);
+        const reasonEl = document.getElementById(`doc-reason-${docType}`);
+        const btnLabelEl = document.getElementById(`doc-btn-label-${docType}`);
+
+        if (progressEl) progressEl.style.display = 'block';
+
+        const formData = new FormData();
+        formData.append('doc_type', docType);
+        formData.append('document_file', file);
+
+        fetch('/dashboard/upload-document/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (progressEl) progressEl.style.display = 'none';
+            inputEl.value = '';
+            if (data.success && data.doc) {
+                if (badgeEl) {
+                    badgeEl.className = 'doc-status-badge doc-status-pending';
+                    badgeEl.innerHTML = '<i class="fas fa-clock"></i> Pending Review';
+                }
+                if (viewWrapEl && data.doc.url) {
+                    viewWrapEl.innerHTML = `<a href="${data.doc.url}" target="_blank" class="doc-view-link"><i class="fas fa-external-link-alt"></i> View Document</a>`;
+                }
+                if (reasonEl) {
+                    reasonEl.style.display = 'none';
+                    reasonEl.innerHTML = '';
+                }
+                if (btnLabelEl) {
+                    btnLabelEl.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> <span>Replace Document</span>';
+                }
+                showToast(data.message || 'Document uploaded successfully!', 'fa-check-circle');
+            } else {
+                showToast(data.error || 'Failed to upload document.', 'fa-exclamation-triangle');
+            }
+        })
+        .catch(err => {
+            if (progressEl) progressEl.style.display = 'none';
+            inputEl.value = '';
+            console.error('Error uploading document:', err);
+            showToast('Network error uploading document.', 'fa-exclamation-triangle');
+        });
     }
 
-    function checkDeleteInput() {
-        const input = document.getElementById('deleteConfirmInput').value;
-        const btn = document.getElementById('deleteConfirmBtn');
-        if (input === 'DELETE') {
-            btn.disabled = false;
-            btn.style.opacity = '1';
-            btn.style.cursor = 'pointer';
-        } else {
-            btn.disabled = true;
-            btn.style.opacity = '0.5';
-            btn.style.cursor = 'not-allowed';
+    function openDeletionRequestModal() {
+        const modal = document.getElementById('deletionRequestModal');
+        if (modal) {
+            modal.style.display = 'flex';
+            const input = document.getElementById('deletionReasonInput');
+            if (input) input.focus();
         }
+    }
+
+    function closeDeletionRequestModal() {
+        const modal = document.getElementById('deletionRequestModal');
+        if (modal) modal.style.display = 'none';
     }
 
     function initLocationDropdowns() {
